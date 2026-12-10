@@ -1,6 +1,7 @@
 "use client";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Check, ExternalLink, ImagePlus, Search, Sparkles, Tag, X, LayoutGrid, ShieldCheck, Trash2 } from "lucide-react";
 import { COLOR_FAMILIES, ASSET_ORIGINS, LICENSES } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,16 @@ export function LibraryView() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [detail, setDetail] = useState<LibraryAsset | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const search = useSearchParams();
+
+  // Deep link from the extension toast / other pages: /library?asset=<id>
+  useEffect(() => {
+    const id = search.get("asset");
+    if (!id) return;
+    apiFetch<LibraryAsset>(`/api/assets/${id}`).then(setDetail).catch(() => undefined);
+    const origin = search.get("origin");
+    if (origin) setFilters((f) => ({ ...f, origin }));
+  }, [search]);
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(q), 300);

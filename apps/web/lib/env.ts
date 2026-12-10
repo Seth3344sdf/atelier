@@ -72,6 +72,8 @@ const schema = z.object({
   NEXT_PUBLIC_DROPBOX_APP_KEY: z.string().optional(),
   OPENVERSE_API_URL: z.string().url().default("https://api.openverse.org/v1"),
 
+  /** Dev/test only: hosts that may resolve to private IPs for server-side image fetches (ignored in production). */
+  REMOTE_FETCH_ALLOW_HOSTS: z.string().default(""),
   ADMIN_EMAILS: z.string().default(""),
   FEATURE_LORA_TRAINING: bool,
   BRAND_MATCH_THRESHOLD: z.coerce.number().min(0).max(1).default(0.6),

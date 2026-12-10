@@ -68,3 +68,11 @@ export function clientIp(req: Request): string {
     "unknown"
   );
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Validate a route param as a UUID (404 rather than a Postgres cast error). */
+export function uuidParam(v: string | undefined): string {
+  if (!v || !UUID_RE.test(v)) throw notFound();
+  return v;
+}

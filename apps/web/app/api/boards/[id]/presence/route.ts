@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { route, parseBody } from "@/lib/http";
+import { route, parseBody, uuidParam } from "@/lib/http";
 import { apiUser } from "@/lib/api-auth";
 import { getBoard, touchPresence } from "@/lib/boards";
 
@@ -15,7 +15,7 @@ const schema = z.object({
 /** Polling presence fallback used when Supabase Realtime isn't configured. */
 export const POST = route<Ctx>(async (req, { params }) => {
   const user = await apiUser();
-  const { id } = await params;
+  const id = uuidParam((await params).id);
   const body = await parseBody(req, schema);
   await getBoard(user.id, id); // RLS: must be able to read the board
   const others = touchPresence(id, { userId: user.id, name: user.email.split("@")[0] ?? "someone", color: body.color, cursor: body.cursor });

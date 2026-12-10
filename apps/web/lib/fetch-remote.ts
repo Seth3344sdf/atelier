@@ -2,6 +2,7 @@ import "server-only";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { MAX_IMAGE_BYTES } from "@atelier/shared";
+import { env } from "./env";
 
 export class RemoteFetchError extends Error {}
 
@@ -18,6 +19,12 @@ function isPrivateIp(ip: string): boolean {
   return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80");
 }
 
+function devAllowed(host: string): boolean {
+  const e = env();
+  if (e.NODE_ENV === "production" || !e.REMOTE_FETCH_ALLOW_HOSTS) return false;
+  return e.REMOTE_FETCH_ALLOW_HOSTS.split(",").map((h) => h.trim()).includes(host);
+}
+
 export async function assertPublicUrl(raw: string): Promise<URL> {
   let url: URL;
   try {
@@ -28,6 +35,7 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
   if (url.protocol !== "https:" && url.protocol !== "http:") throw new RemoteFetchError("only http(s) URLs are allowed");
   if (url.username || url.password) throw new RemoteFetchError("credentials in URL are not allowed");
   const host = url.hostname.replace(/^\[|\]$/g, "");
+  if (devAllowed(host)) return url;
   if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) throw new RemoteFetchError("private host");
   const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => []);
   if (addrs.length === 0) throw new RemoteFetchError("host does not resolve");
