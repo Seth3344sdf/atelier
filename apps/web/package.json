@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "worker": "tsx scripts/worker.ts",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "predev": "node scripts/copy-tldraw-assets.mjs",
+    "prebuild": "node scripts/copy-tldraw-assets.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -30,6 +32,7 @@
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.47.10",
     "@tanstack/react-query": "^5.62.11",
+    "@tldraw/assets": "3.15.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "inngest": "^3.27.5",

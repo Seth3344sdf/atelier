@@ -1,0 +1,98 @@
+# Atelier
+
+The creative workspace for brands: save references (Cosmos/Pinterest-style, legally), arrange them on a board, learn the brand's taste, and generate on-brand images and ad packs in every size.
+
+> Status: milestones **M0–M4** are built and verified (see "What works"). M5–M12 are in progress — this file is updated per milestone.
+
+## Repository layout
+
+```
+apps/
+  web/          Next.js 15 (App Router) — UI, API routes, jobs, providers
+  extension/    Chrome MV3 extension (Vite + CRXJS + React)
+packages/
+  db/           SQL migrations (Supabase-compatible), local auth shim, migration runner, RLS tests
+  shared/       Zod schemas, size presets, colour maths, plans, seed requirements
+DECISIONS.md    Why things are the way they are
+.env.example    Every environment variable, all optional except DATABASE_URL/AUTH_SECRET
+```
+
+## Quick start (local, no external accounts)
+
+Requirements: Node 22, pnpm 10, Postgres 16 with pgvector (or the Supabase CLI).
+
+```bash
+pnpm install
+```
+
+```bash
+cp .env.example apps/web/.env.local   # then set AUTH_SECRET to 32+ random characters and DATABASE_URL
+```
+
+```bash
+pnpm db:migrate
+```
+
+```bash
+pnpm --filter @atelier/web dev
+```
+
+Open http://localhost:3000, sign in with any email — in dev without an email provider the magic link is shown on the page. A workspace with 10 free credits is created on first sign-in.
+
+### With Supabase
+
+`supabase start` (or a hosted project), then set `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Auth (magic link + Google), Storage (private buckets) and Realtime presence switch over automatically. Migrations live in `packages/db/supabase/migrations` and can also be applied with `supabase db push`.
+
+## What works (verified)
+
+| Milestone | What | How it was verified |
+|---|---|---|
+| M0 | Monorepo, schema with RLS on every table, auth (Supabase or local magic link), workspace bootstrap trigger, credits ledger | 14 RLS tests (`packages/db`), sign-in → workspace created in a browser |
+| M1 | Library: masonry grid, infinite scroll, search, filters (tag, origin, licence, colour, board), find-similar, multi-select bulk tag / add to board / mark brand-owned / delete, uploads with "what are these?" | Playwright run: upload → cards in ~3s with palette + tags; search/tag/similar/bulk tag |
+| M2 | Chrome extension: hover ✦ Save on images ≥150px, context menu, screenshot-of-selection, popup (status, workspace/board pickers, last 5 saves), options, token hand-off | Extension loaded in Chromium: connect → hover-save → visible via API in 0.6s, in Library with source link; screenshot save; bad token → 401 |
+| M3 | Imports: ZIP (own exports, manifest-aware), Google Drive Picker, Dropbox Chooser, Are.na OAuth (own channels), Openverse (CC0/PD, licence re-checked), Unsplash (hotlink + attribution + download trigger) | ZIP import in browser; unit tests for manifest, size cap, Openverse licence gating. Drive/Dropbox/Are.na/Unsplash need keys — UI shows "not configured" |
+| M4 | Board: tldraw with image cards, notes, swatches, frames, generation slots; library drag-in; grid/masonry auto-arrange; swatches from images; tagging; autosave; presence; "Make campaign" on moodboards | Playwright: create board → drag 20 images → 2 frames → tag → reload → 20 images, 2×10 frames, 20 tagged |
+
+## Tests
+
+```bash
+pnpm --filter @atelier/db test          # RLS (needs a Postgres test DB: atelier_test)
+```
+
+```bash
+pnpm --filter @atelier/web test         # unit tests
+```
+
+```bash
+pnpm --filter @atelier/extension test   # extension unit tests
+```
+
+## Chrome extension
+
+```bash
+VITE_APP_URL=http://localhost:3000 pnpm --filter @atelier/extension build
+```
+
+Load `apps/extension/dist` via chrome://extensions → Developer mode → Load unpacked. Click the icon → "Connect your Atelier account".
+
+## Integrations (all optional)
+
+| Feature | Variables |
+|---|---|
+| Claude (image analysis, taste brief) | `ANTHROPIC_API_KEY` (model `claude-opus-5-5` by default) |
+| Image generation/editing (Nano Banana, Flux, inpaint, expand, remove-bg, upscale) | `FAL_KEY` |
+| CLIP embeddings | `REPLICATE_API_TOKEN` or `FAL_KEY` |
+| Email | `RESEND_API_KEY`, `EMAIL_FROM` |
+| Billing | `STRIPE_*` |
+| Google Drive Picker | `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_GOOGLE_API_KEY`, `NEXT_PUBLIC_GOOGLE_APP_ID` |
+| Dropbox Chooser | `NEXT_PUBLIC_DROPBOX_APP_KEY` |
+| Are.na | `ARENA_CLIENT_ID`, `ARENA_CLIENT_SECRET` (redirect URI `${APP_URL}/api/import/arena/callback`) |
+| Unsplash | `UNSPLASH_ACCESS_KEY` |
+| Background jobs | `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` (otherwise an inline runner is used) |
+| tldraw production licence | `NEXT_PUBLIC_TLDRAW_LICENSE_KEY` |
+
+Without keys, local fallbacks are used and labelled in the UI.
+
+## Legal model in one paragraph
+
+Images enter only through user-initiated, legal routes (one-at-a-time extension saves, your own uploads/exports, files you pick in Drive/Dropbox, your own Are.na channels, CC0/public-domain Openverse, hotlinked Unsplash). Every asset records origin, source URLs, licence, attribution and `allow_ai_training` (false by default, and impossible for saved third-party images). Workspace data is private by Postgres RLS. Saved web images are used only as temporary references during generation and never to train anything. See `/copyright` for the DMCA process.

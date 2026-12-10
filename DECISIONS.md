@@ -1,0 +1,68 @@
+# DECISIONS
+
+Decisions made while building Atelier, with the reason for each. Newest sections are appended per milestone.
+
+## Environment this was built in
+
+| Constraint | Effect |
+|---|---|
+| Docker image pulls blocked (registry CDN 403) | `supabase start` cannot run here. Built against plain Postgres 16 + pgvector 0.6 with a small **auth shim** (`packages/db/supabase/local-shim.sql`) that recreates `auth.users`, `auth.uid()`, `auth.jwt()` and the `anon/authenticated/service_role` roles. The same migrations run unchanged on Supabase (the shim is skipped when `auth.users` already exists). |
+| No API keys (Anthropic, fal, Replicate, Stripe, Resend, Google, Dropbox, Are.na, Unsplash) | Every provider has a real implementation **and** a local fallback chosen automatically when its key is missing. Fallbacks are labelled in the UI ("LOCAL PREVIEW") so nobody mistakes them for real output. |
+| Outbound network limited (fal.run, api.openverse.org, cdn.tldraw.com blocked) | Openverse search shows a clear "unreachable" error state; tldraw assets are **self-hosted** from `@tldraw/assets` (copied to `public/tldraw-assets` on `predev`/`prebuild`) — better for production anyway. |
+| No git remote attached | Work is committed locally; see README "Pushing". |
+
+## Architecture
+
+- **Monorepo**: pnpm workspaces + Turborepo. `apps/web` (Next.js 15 App Router), `apps/extension` (MV3, Vite + CRXJS + React), `packages/db` (SQL migrations, migration runner, RLS tests), `packages/shared` (Zod schemas, size presets, colour maths, plans, seed requirements).
+- **Data access**: server code talks to Postgres directly with `postgres` (porsager). Every user-scoped query runs inside `withUser()`/`asUser()`, which opens a transaction, sets `request.jwt.claims` and `set local role authenticated`. **RLS is therefore enforced by Postgres on every request**, exactly as PostgREST would, rather than relying on app-level `where workspace_id = …`. A `serviceDb()` connection (bypasses RLS) is used only by jobs, webhooks, admin and the extension-token lookup.
+- **Why not supabase-js for data**: one code path that works identically on Supabase and on plain Postgres, transactions (credits reservation + generation insert are atomic), and pgvector queries without RPC wrappers. Supabase is still used for Auth, Storage and Realtime when configured.
+- **Auth**: Supabase Auth (magic link + Google OAuth via `@supabase/ssr`) when `NEXT_PUBLIC_SUPABASE_*` is set. Otherwise a local magic-link implementation (HS256 JWT cookie via `jose`, link tokens stored hashed in `auth.dev_magic_links`, 20-minute TTL). In dev with no email provider the link is shown on the login page (`AUTH_DEV_SHOW_LINK`); never in production.
+- **Storage**: `StorageDriver` interface. Supabase Storage (private buckets `assets`, `exports`, signed URLs) or a local filesystem driver serving HMAC-signed, expiring URLs from `/api/files/...` with a path-traversal guard.
+- **Jobs**: `enqueue()` always writes a row to `jobs` (progress UI reads it). With `INNGEST_EVENT_KEY` set it sends an Inngest event (functions in `apps/web/inngest`); otherwise an inline runner drains the table with `FOR UPDATE SKIP LOCKED`, concurrency 3, 3 attempts, stale-lock reclaim. Same handlers either way.
+- **Workspace bootstrap**: an `auth.users` insert trigger creates profile, workspace, owner membership, brand kit and 10 free credits — so the same thing happens for Supabase Auth and local auth.
+
+## Security & legal (hard constraints)
+
+- **No scraping, no bulk import from other sites.** The only web-fetch paths are: one user-chosen image URL from the extension; Dropbox Chooser direct links (host allowlisted to `dl.dropboxusercontent.com`); Drive files via the Picker's `drive.file` token; Are.na image blocks of the user's own channels via OAuth; Openverse images after a server-side licence re-check. The board's URL paste handler is disabled (it would unfurl remote pages).
+- **SSRF**: `fetchImage` resolves DNS and rejects private/loopback/link-local/CGNAT addresses, re-checks every redirect, allows only image content types (no SVG), streams with a 20MB cap, sends no cookies. `REMOTE_FETCH_ALLOW_HOSTS` exists for local e2e tests only and is ignored when `NODE_ENV=production`.
+- **Provenance on every asset**: `origin`, `source_url`, `source_page_url`, `license`, `attribution_text`, `allow_ai_training` (default false). A CHECK constraint makes `allow_ai_training = true` impossible unless the licence is `owned` or `generated`; the bulk "mark brand-owned" action requires an explicit ownership attestation and is audited.
+- **Saved web images are never training data.** They are used only as transient references at generation time. The LoRA trainer (feature-flagged placeholder) selects only `allow_ai_training` owned/generated assets of the same workspace. There is no shared/global model; taste profiles are per workspace.
+- **Tokens**: extension tokens (`atx_…`), invite tokens and magic-link tokens are stored only as salted SHA-256 hashes. Extension tokens are scoped (`save`, `read`), revocable, and revoked automatically on suspension. The Are.na OAuth token is never persisted: it lives in an AES-256-GCM sealed, httpOnly, 1-hour cookie scoped to `/api/import/arena`.
+- **Privileged columns**: column-level grants stop authenticated users from changing plan, credits, founding status etc.; credits only move through the `adjust_credits()` SECURITY DEFINER function (atomic, idempotent per Stripe event, not executable by `authenticated`).
+
+## Assets & library (M1)
+
+- **Dedupe** by SHA-256 of the original bytes, per workspace (partial unique index). A re-save of a removed (DMCA) image is refused.
+- Uploaded images are normalised (EXIF-rotated, metadata stripped, GIF → PNG and AVIF → JPEG, animated images keep the first frame) and get a 480px WebP thumbnail. SVG is rejected (script risk), and decompression bombs are rejected by a 100-megapixel input cap.
+- **Analysis**: palette = k-means in CIE Lab seeded by node-vibrant swatches (6 colours with proportions) → 12 colour families for filtering; tags/caption from the vision LLM (Claude, strict JSON schema + Zod, one corrective retry) or the local heuristic analyser.
+- **Search**: Postgres full-text over caption/tags/title (generated `tsvector`) with tag/ILIKE fallback; "find similar" uses pgvector HNSW cosine via `match_assets()` (SECURITY INVOKER, so RLS applies).
+- **Embeddings**: 768-d. CLIP via Replicate or fal when configured; the local fallback is a deterministic 768-d Lab colour-layout vector (16×16×3). It's good at "looks similar" (palette/composition) and is clearly not semantic — documented as a dev fallback.
+
+## Extension (M2)
+
+- MV3 with the minimum permissions: `contextMenus`, `storage`, `activeTab`, host permission only for the Atelier origin. No `cookies`, `tabs`, `history`, `<all_urls>` host permission or `scripting`.
+- **Hand-off**: the popup opens `/extension/connect?ext=<id>` on Atelier; the signed-in page mints a scoped token and passes it via `chrome.runtime.sendMessage` (allowed only from the Atelier origin by `externally_connectable`, and the service worker re-checks `sender.origin`). Fallback: the token is shown once to paste into Options.
+- **One image per gesture**: hover button (images rendered ≥150px on both sides, configurable), image context menu, or "Save screenshot of selection" (context menu / popup / Alt+Shift+S → drag a rectangle → `captureVisibleTab` → crop in the service worker with `OffscreenCanvas` → upload). No "save all", no board import.
+- The server downloads the image itself (the extension never uploads arbitrary page bytes except the user's screenshot), stores it as `license = third_party_saved`, `origin = extension`, private to the workspace.
+- In-page UI lives in a **closed shadow root** so pages can't restyle or read it.
+
+## Imports & stock (M3)
+
+- **ZIP**: only the user's own exports (e.g. Cosmos Premium). Up to 500MB/2,000 entries; each entry is stream-decompressed with a 20MB cap (zip-bomb safe). Any JSON/CSV manifest inside the ZIP is used for source links (keys like `filename`/`url`/`source`/`title`); `javascript:` and other non-http URLs are dropped. Nothing referenced by the manifest is fetched.
+- **"These images are…" picker** on every import: inspiration (not ours → `third_party_saved`) vs our past work / product / logo (→ `owned`, optional training opt-in).
+- **Google Drive**: Google Picker + Identity Services with the `drive.file` scope (access only to picked files); the access token is used once server-side and not stored.
+- **Dropbox**: Chooser with `linkType: "direct"`; the server accepts only `https://dl.dropboxusercontent.com` links.
+- **Are.na**: official OAuth; only channels owned by the authenticated Are.na user are listed/importable; max 500 image blocks per import.
+- **Openverse**: default licence filter `cc0,pdm` (stored as `cc0`); CC BY only when the user ticks the box (stored as `cc_by` with attribution text). The licence is **re-fetched server-side** before saving — the client's claim is never trusted.
+- **Unsplash**: hotlinked only. We store `hotlink_url` and never write the bytes to storage; attribution ("Photo by X on Unsplash" with UTM links) is stored; the `download_location` endpoint is hit each time a photo is added. Palette/embedding are computed from a transient in-memory fetch and only the derived data is kept.
+
+## Board (M4)
+
+- **tldraw 3.15** with custom shapes: `atelier-image` (image card referencing an asset id — signed URLs are resolved at render time from a client store, never baked into the snapshot because they expire), `atelier-note` (sticky note), `atelier-swatch` (colour swatch), `atelier-slot` (generation slot that polls its generation and fills itself). **Group frames use tldraw's native `frame` shape**: it already provides real parenting, clipping, titles and drag-in/out, so a custom copy would only be worse.
+- **Persistence**: the tldraw document snapshot is saved to `boards.tldraw_snapshot` (debounced 1s autosave + flush on unmount/unload), and every shape is **mirrored to `board_items`** (kind, asset, page-space x/y/w/h/rotation, z, parent frame, note text). The mirror is what the library's "board" filter, board covers, campaigns and the template gallery query.
+- Library items sent to a board from elsewhere (extension board picker, bulk "add to board") are queued as `board_items` with no `shape_id`; the board materialises them into shapes on next open and the server deletes the queue rows on the following save.
+- Files dropped/pasted onto the board are uploaded to the library (never embedded as data URLs). URL paste/unfurl is disabled.
+- **Presence**: Supabase Realtime presence channel (`board:<id>`) when configured; otherwise a 2-second polling fallback with an in-memory per-process room (fine for one dev server; production uses Realtime). Document edits are last-write-wins — presence shows who else is there.
+- Shortcuts: Alt+N note, Alt+F frame selection, Alt+G grid, Alt+M masonry, Alt+S swatches, Alt+T tag, Alt+I generate; tldraw's own shortcuts are untouched.
+- New frames are created with an explicit page parent: tldraw otherwise auto-nests a new shape inside any frame containing its origin point (found by the e2e test).
+- tldraw requires a licence key in production (`NEXT_PUBLIC_TLDRAW_LICENSE_KEY`); without it the "made with tldraw" watermark shows.

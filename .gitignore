@@ -13,3 +13,4 @@ apps/extension/release
 coverage
 *.tsbuildinfo
 next-env.d.ts
+apps/web/public/tldraw-assets

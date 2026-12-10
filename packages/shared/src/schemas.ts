@@ -157,7 +157,7 @@ export const generateRequestSchema = z
     size_preset: sizePresetSchema.default("ig_post"),
     num_outputs: z.number().int().min(1).max(12).default(4),
     quality: z.enum(["draft", "final"]).default("final"),
-    reference_asset_ids: z.array(uuid).max(10).default([]),
+    reference_asset_ids: z.array(uuid).max(14).default([]),
     source_asset_id: uuid.nullable().optional(),
     /** PNG mask for inpaint: white = repaint. */
     mask_data_url: z
