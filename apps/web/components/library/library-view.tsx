@@ -2,7 +2,8 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Check, ExternalLink, ImagePlus, Search, Sparkles, Tag, X, LayoutGrid, ShieldCheck, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Check, ExternalLink, ImagePlus, Search, Sparkles, Tag, X, LayoutGrid, ShieldCheck, Trash2, Wand2 } from "lucide-react";
 import { COLOR_FAMILIES, ASSET_ORIGINS, LICENSES } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
 import { Badge, EmptyState, ErrorState, Input, PageHeader, Select, Skeleton, Spinner } from "@/components/ui/primitives";
@@ -304,6 +305,7 @@ export function LibraryView() {
 }
 
 function AssetDetail({ asset, onClose, onSimilar }: { asset: LibraryAsset | null; onClose: () => void; onSimilar: (a: LibraryAsset) => void }) {
+  const ws = useWorkspace();
   return (
     <Dialog open={Boolean(asset)} onOpenChange={(o) => !o && onClose()}>
       {asset && (
@@ -327,7 +329,10 @@ function AssetDetail({ asset, onClose, onSimilar }: { asset: LibraryAsset | null
                 </div>
               )}
               <div className="flex flex-wrap gap-1">{asset.tags.map((t) => <Badge key={t}>{t}</Badge>)}</div>
-              <Button variant="outline" size="sm" onClick={() => onSimilar(asset)}><Sparkles /> Find similar</Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => onSimilar(asset)}><Sparkles /> Find similar</Button>
+                <Button variant="outline" size="sm" asChild><Link href={`/w/${ws.slug}/studio?mode=variation&source=${asset.id}`} data-testid="open-in-studio"><Wand2 /> Open in Studio</Link></Button>
+              </div>
             </div>
           </div>
         </DialogContent>

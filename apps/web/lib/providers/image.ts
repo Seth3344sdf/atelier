@@ -156,42 +156,34 @@ export async function localCompose(opts: { width: number; height: number; palett
   const c2 = pick(pal, variant + 1, "#f5f5f4");
   const accent = pick(pal, variant + 2, "#e11d48");
   const angle = [0, 45, 90, 135][variant % 4]!;
-  const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-    <defs><linearGradient id="g" gradientTransform="rotate(${angle} .5 .5)"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-    <rect width="100%" height="100%" fill="url(#g)"/></svg>`);
-  const layers: sharp.OverlayOptions[] = [];
   const ref = opts.references.length ? opts.references[variant % opts.references.length]! : null;
-  const pad = Math.round(Math.min(W, H) * 0.07);
-  const heroW = Math.round(W - pad * 2);
-  const heroH = Math.round(H * (variant % 2 === 0 ? 0.62 : 0.55));
+  // Full-bleed taste reference (different crop per variant) with a light brand-colour grade,
+  // or a brand gradient when there are no references.
+  const positions = [sharp.strategy.attention, sharp.strategy.entropy, "centre", "north", "south"] as const;
+  let base: Buffer;
   if (ref) {
-    const [r, g, b] = hexToRgb(c1);
-    const hero = await sharp(ref.buffer)
-      .rotate()
-      .resize(heroW, heroH, { fit: "cover", position: sharp.strategy.attention })
-      .modulate({ saturation: 0.9 })
-      .tint({ r: Math.round((r + 255 * 2) / 3), g: Math.round((g + 255 * 2) / 3), b: Math.round((b + 255 * 2) / 3) })
-      .png()
-      .toBuffer();
-    const radius = Math.round(Math.min(heroW, heroH) * 0.04);
-    const mask = Buffer.from(`<svg width="${heroW}" height="${heroH}"><rect width="${heroW}" height="${heroH}" rx="${radius}" ry="${radius}"/></svg>`);
-    const rounded = await sharp(hero).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
-    layers.push({ input: rounded, left: pad, top: variant % 2 === 0 ? pad : H - heroH - pad });
+    let img = sharp(ref.buffer).rotate().resize(W, H, { fit: "cover", position: positions[variant % positions.length] });
+    if (variant % 3 === 1) img = img.flop();
+    base = await img.modulate({ saturation: 1.02, brightness: 1 + ((variant % 3) - 1) * 0.03 }).png().toBuffer();
+  } else {
+    base = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="${c2}"/></svg>`)).png().toBuffer();
   }
+  const pad = Math.round(Math.min(W, H) * 0.07);
   const fontSize = Math.max(14, Math.round(Math.min(W, H) * 0.045));
-  const textY = variant % 2 === 0 ? Math.min(H - pad, pad + heroH + pad + fontSize) : pad + fontSize * 1.5;
+  const bandH = Math.round(fontSize * 3.2);
+  const top = variant % 2 === 1;
+  const bandY = top ? pad : H - pad - bandH;
   const words = opts.caption.split(/\s+/).slice(0, 9).join(" ");
-  const textColor = contrastText(variant % 2 === 0 ? c2 : c1);
-  layers.push({
-    input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-      <rect x="${pad}" y="${textY - fontSize * 1.6}" width="${Math.round(fontSize * 0.5)}" height="${Math.round(fontSize * 2)}" fill="${accent}"/>
-      <text x="${pad + fontSize}" y="${textY}" font-family="Helvetica, Arial, sans-serif" font-size="${fontSize}" font-weight="700" fill="${textColor}">${esc(words)}</text>
-      <text x="${W - pad}" y="${H - Math.round(pad / 2)}" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="${Math.max(9, Math.round(fontSize * 0.35))}" fill="${textColor}" opacity="0.6">LOCAL PREVIEW</text>
-    </svg>`),
-    left: 0,
-    top: 0,
-  });
-  return sharp(bg).composite(layers).png().toBuffer();
+  const textColor = contrastText(c1);
+  const overlay = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+    <defs><linearGradient id="g" gradientTransform="rotate(${angle} .5 .5)"><stop offset="0" stop-color="${c1}" stop-opacity="${ref ? 0.16 : 1}"/><stop offset="1" stop-color="${c2}" stop-opacity="${ref ? 0.06 : 1}"/></linearGradient></defs>
+    <rect width="100%" height="100%" fill="url(#g)"/>
+    <rect x="${pad}" y="${bandY}" width="${Math.round(W * 0.62)}" height="${bandH}" rx="${Math.round(fontSize * 0.3)}" fill="${c1}" opacity="0.88"/>
+    <rect x="${pad}" y="${bandY}" width="${Math.round(fontSize * 0.35)}" height="${bandH}" fill="${accent}"/>
+    <text x="${pad + fontSize}" y="${bandY + bandH / 2 + fontSize * 0.35}" font-family="Helvetica, Arial, sans-serif" font-size="${fontSize}" font-weight="700" fill="${textColor}">${esc(words.length > 34 ? `${words.slice(0, 33)}…` : words)}</text>
+    <text x="${W - pad}" y="${H - Math.round(pad / 3)}" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="${Math.max(9, Math.round(fontSize * 0.35))}" fill="#ffffff" opacity="0.75">LOCAL PREVIEW</text>
+  </svg>`);
+  return sharp(base).composite([{ input: overlay, left: 0, top: 0 }]).png().toBuffer();
 }
 
 /** The user's own instruction from an assembled prompt ("Task: … for Brand: <instruction>"). */

@@ -51,7 +51,7 @@ export function BrandMatchBadge({ score, flagged }: { score: number | null; flag
   if (score == null) return null;
   const low = flagged ?? score < TASTE_RULES.brandMatchThreshold;
   return (
-    <Badge tone={low ? "warning" : "success"} data-testid="brand-match" title={low ? "Below your brand-match threshold" : "Brand match"}>
+    <Badge tone={low ? "warning" : "success"} className="bg-white/95 shadow-sm" data-testid="brand-match" title={low ? "Below your brand-match threshold — check before using" : "Brand match"}>
       {low && <AlertTriangle className="mr-1 size-3" />}
       {Math.round(score * 100)}% brand
     </Badge>

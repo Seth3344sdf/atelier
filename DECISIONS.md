@@ -77,3 +77,12 @@ Decisions made while building Atelier, with the reason for each. Newest sections
 - **Restoring a taste version** copies it into a new version (source `edit`), so history is append-only and auditable.
 - **LoRA** stays a placeholder behind `FEATURE_LORA_TRAINING`; when enabled it only ever considers active assets with `allow_ai_training = true` and an owned/generated licence.
 - Onboarding is owner-only (workspace updates are owner-only under RLS); editors and viewers land in the library.
+
+## Studio (M7)
+
+- **One pipeline for every mode.** `planGeneration()` validates the request against the workspace (source, references, board, campaign), assembles the prompt and prices it without writing anything; `/api/generate/preview` returns that plan for the Advanced drawer, and `startGeneration()` reuses it, then writes the generation row and the credit reservation in one transaction. `/api/edit` is the same pipeline restricted to modes that need a source image.
+- **Exact sizes**: generate/variation/expand run at the provider's closest supported aspect ratio and are then smart-cropped (subject-aware) or expanded to the requested pixels; edit/inpaint/remove-bg/upscale keep the source's size (upscale multiplies it).
+- **Brand match** = 0.6 × embedding similarity to the taste centroid (cosine 0.5→0, 0.9→1) + 0.4 × palette similarity; below `BRAND_MATCH_THRESHOLD` (0.6) the output is flagged ⚠ but never hidden.
+- **Local preview provider**: without `FAL_KEY`, outputs are full-bleed, brand-graded crops of the taste references with a caption band and a "LOCAL PREVIEW" mark. An earlier card-on-gradient layout scored ~0.35 brand match, so it misrepresented the scoring; the current one scores 0.77–0.95 on on-brand references and still flags off-brand ones.
+- Inpaint masks are painted client-side at ≤1024px and exported at the source's exact pixel size (white = repaint), stored privately next to the generation.
+- Viewers can browse Studio history but cannot generate (API returns 403; button disabled).

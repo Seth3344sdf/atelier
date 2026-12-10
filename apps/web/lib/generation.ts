@@ -16,7 +16,7 @@ import { enqueue } from "./jobs";
 import { ingestImage, loadAssetBytes, type AssetRow } from "./assets";
 import { imageProvider, type RefImage } from "./providers/image";
 import { activeTaste } from "./taste/repo";
-import { assemblePrompt, brandMatch, pickReferences } from "./taste/prompt";
+import { assemblePrompt, brandMatch, pickReferences, type AssembledPrompt } from "./taste/prompt";
 import { fitToSize } from "./fit";
 import { embedAssetNow, analyzeAssetNow } from "./processing";
 import { env } from "./env";
@@ -38,11 +38,22 @@ interface KitRow {
   colors: { hex: string; role?: string }[];
 }
 
+export interface GenerationPlan {
+  kind: GenerationKind;
+  numOutputs: number;
+  credits: number;
+  size: { id: string; width: number; height: number; label: string };
+  assembled: AssembledPrompt;
+  refs: string[];
+  tasteId: string | null;
+  model: string;
+}
+
 /**
- * Validate, assemble the prompt, reserve credits and enqueue. The generation
- * row and the credit reservation are written in one transaction.
+ * Validate the request against the workspace and assemble the final prompt.
+ * No writes: the Studio's advanced drawer previews this before you spend credits.
  */
-export async function startGeneration(userId: string, req: GenerateRequest): Promise<{ generationId: string; finalPrompt: string; negativePrompt: string; credits: number }> {
+export async function planGeneration(req: GenerateRequest): Promise<GenerationPlan> {
   const sql = serviceDb();
   const kind = kindForMode(req.mode);
   const numOutputs = outputsFor(req.mode, req.num_outputs);
@@ -62,6 +73,10 @@ export async function startGeneration(userId: string, req: GenerateRequest): Pro
   if (req.board_id) {
     const [b] = await sql`select id from boards where id = ${req.board_id} and workspace_id = ${req.workspace_id}`;
     if (!b) throw notFound("Board not found");
+  }
+  if (req.campaign_id) {
+    const [c] = await sql`select id from campaigns where id = ${req.campaign_id} and workspace_id = ${req.workspace_id}`;
+    if (!c) throw notFound("Campaign not found");
   }
 
   const taste = req.use_taste ? await activeTaste(req.workspace_id) : null;
@@ -84,14 +99,24 @@ export async function startGeneration(userId: string, req: GenerateRequest): Pro
   const refs = ["generate", "references", "variation", "edit"].includes(req.mode)
     ? pickReferences(req.reference_asset_ids, req.mode === "edit" ? [] : taste?.reference_asset_ids ?? [], req.source_asset_id ? 9 : 10)
     : [];
+  const model = imageProvider().modelFor(kind === "variation" ? "edit" : kind === "generate" ? "generate" : kind, req.quality, refs.length > 0);
+  return { kind, numOutputs, credits, size, assembled, refs, tasteId: taste?.id ?? null, model };
+}
 
+/**
+ * Validate, assemble the prompt, reserve credits and enqueue. The generation
+ * row and the credit reservation are written in one transaction.
+ */
+export async function startGeneration(userId: string, req: GenerateRequest): Promise<{ generationId: string; finalPrompt: string; negativePrompt: string; credits: number; width: number; height: number }> {
+  const sql = serviceDb();
+  const { kind, numOutputs, credits, size, assembled, refs, tasteId, model } = await planGeneration(req);
   const generationId = await sql.begin(async (tx: TxSql) => {
     const [g] = await tx<{ id: string }[]>`
       insert into generations (workspace_id, board_id, campaign_id, user_id, kind, prompt, final_prompt, negative_prompt, model,
         size_preset, width, height, num_outputs, source_asset_id, reference_asset_ids, taste_profile_id, credits_used, params)
       values (${req.workspace_id}, ${req.board_id ?? null}, ${req.campaign_id ?? null}, ${userId}, ${kind}, ${req.prompt},
-        ${assembled.finalPrompt}, ${assembled.negativePrompt}, ${imageProvider().modelFor(kind === "variation" ? "edit" : kind === "generate" ? "generate" : kind, req.quality, refs.length > 0)},
-        ${size.id}, ${size.width}, ${size.height}, ${numOutputs}, ${req.source_asset_id ?? null}, ${refs}, ${taste?.id ?? null},
+        ${assembled.finalPrompt}, ${assembled.negativePrompt}, ${model},
+        ${size.id}, ${size.width}, ${size.height}, ${numOutputs}, ${req.source_asset_id ?? null}, ${refs}, ${tasteId},
         ${credits}, ${tx.json({ mode: req.mode, quality: req.quality, upscale_factor: req.upscale_factor, has_mask: Boolean(req.mask_data_url), anchor: req.anchor ?? null } as never)})
       returning id`;
     await adjustCredits(req.workspace_id, -credits, `reserve:${req.mode}`, { generationId: g!.id, tx });
@@ -104,7 +129,7 @@ export async function startGeneration(userId: string, req: GenerateRequest): Pro
     await storage().put("assets", `${req.workspace_id}/masks/${generationId}.png`, mask, "image/png");
   }
   await enqueue("runGeneration", { generationId }, req.workspace_id);
-  return { generationId, finalPrompt: assembled.finalPrompt, negativePrompt: assembled.negativePrompt, credits };
+  return { generationId, finalPrompt: assembled.finalPrompt, negativePrompt: assembled.negativePrompt, credits, width: size.width, height: size.height };
 }
 
 interface GenRow {
