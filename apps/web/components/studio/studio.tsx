@@ -13,6 +13,7 @@ import { apiFetch, cn, formatDate } from "@/lib/utils";
 import { useWorkspace, canEdit } from "@/components/shell/workspace-context";
 import { AssetPicker, type PickedAsset } from "./asset-picker";
 import { MaskPainter } from "./mask-painter";
+import { ExportDialog } from "@/components/export/export-dialog";
 import { BrandMatchBadge, GenerationGrid, RateButtons, type GenOutput, type Generation } from "./generation-grid";
 
 interface ModeDef {
@@ -69,6 +70,7 @@ export function Studio() {
   const [current, setCurrent] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<{ g: Generation; o: GenOutput } | null>(null);
+  const [exportFor, setExportFor] = useState<string | null>(null);
   const def = MODES.find((m) => m.id === mode)!;
 
   // Deep link: /studio?mode=edit&source=<asset id>
@@ -260,7 +262,8 @@ export function Studio() {
       <AssetPicker open={picker === "source"} onOpenChange={(o) => !o && setPicker(null)} title="Choose a source image" onPick={(a) => { setSource(a[0] ?? null); setMask(null); }} />
       <AssetPicker open={picker === "refs"} onOpenChange={(o) => !o && setPicker(null)} title="Pick references" multiple max={14} initial={refs} onPick={setRefs} />
 
-      <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
+      {exportFor && <ExportDialog open onOpenChange={(o) => !o && setExportFor(null)} assetIds={[exportFor]} defaultName="studio" />}
+      <Dialog open={open !== null && !exportFor} onOpenChange={(o) => !o && setOpen(null)}>
         {open && (
           <DialogContent title="Generated image" description={open.g.prompt || open.g.mode} wide>
             <div className="grid gap-4 md:grid-cols-[1fr_240px]">
@@ -281,8 +284,9 @@ export function Studio() {
                     <Button size="sm" variant="outline" onClick={() => useAsSource(open.o, "upscale")}><ZoomIn /> Upscale</Button>
                   </div>
                 )}
+                <Button size="sm" onClick={() => setExportFor(open.o.id)} data-testid="export-output"><Download /> Export all sizes</Button>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="ghost" asChild><a href={open.o.url} download><Download /> Download</a></Button>
+                  <Button size="sm" variant="ghost" asChild><a href={open.o.url} download><Download /> Original</a></Button>
                   <Button size="sm" variant="ghost" asChild><Link href={`/w/${ws.slug}/library?asset=${open.o.id}`}>In library</Link></Button>
                 </div>
               </div>

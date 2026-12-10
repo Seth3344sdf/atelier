@@ -55,6 +55,8 @@ Open http://localhost:3000, sign in with any email — in dev without an email p
 | M5 | Taste engine: per-workspace profile (palette with roles, mood, subjects, lighting, composition, 8–14 references, 120–200-word brief, avoid list), versioned; auto-rebuild at 15 assets then every 10 new images/ratings; Taste page with editable brief (→ new version), history + restore, feedback counts, LoRA card behind `FEATURE_LORA_TRAINING` | Playwright: 40 images → taste v5, palette led by the brand terracotta `#c3512f`, 125-word brief; edit → v6; restore → v7. Unit tests for weights, roles, mood/avoid exclusivity |
 | M6 | Onboarding: 7 resumable steps (brand → 20 inspiration → 10 past work → 5 products + logo → colours (pre-filled from your images) & fonts → 3 "never" examples + avoid words → build) with a live seed meter; ends with a starter pack of 8 Instagram posts (credits granted once) | Playwright: full flow in **0.33–0.42 min** with local providers; 8 outputs at 1080×1350; approving one writes `taste_feedback` |
 | M7 | Studio: 8 modes (generate, from references, variations, edit, inpaint with a mask painter, expand, remove background, upscale 2×/4×), size presets + prompt starters, draft/final, taste on/off, advanced drawer showing the exact assembled prompt/negative/model/size/cost, history, brand-match % per output, 👍/👎/♥ feeding the taste loop, "Open in Studio" from the library, generation slots on boards | Playwright: "Generate 4 Instagram posts of our product on a beach" → 4 × 1080×1350 in **4.5–8.5 s** (local provider), prompt contains the brand palette; approve → `taste_feedback`; expand → 1080×1920, inpaint, remove-bg, upscale → 2160×2700, variations; out of credits → 402; board slots fill in 15 s and persist |
+| M8 | Export: one image → any of 13 presets (8 by default) in one ZIP; smart crop (subject-aware) or AI expand per size; optional logo / text overlay in brand fonts and colours; files named `brand_campaign_preset_WxH.ext`; Exports page with 1-hour signed download links; "Export sizes" from Studio, the library bulk bar and campaigns | Playwright: product photo × 8 presets in **8.0 s**, every file the exact size, subject fully visible in **8/8** (contact sheet checked by eye) |
+| M9 | Campaigns: moodboard → brief + channels (Instagram, Facebook, TikTok, LinkedIn, X, Pinterest, YouTube, display) → 12 options → pick favourites → every size for the chosen channels → ZIP. Billing: Stripe Checkout for plans and credit top-ups, customer portal, idempotent webhook, founding-brand trial + lifetime coupon, Team seat sync, daily monthly-credit grants, plan limits (images / boards / seats). Settings: general (usage vs limits, showcase opt-in), brand kit, members & invites, billing (plans, ledger), extension tokens | Playwright: campaign with 3 channels → 12 options in 19 s → 3 favourites → 18 files, 18/18 subject visible. Settings: invite blocked on Free (402), allowed on Pro, teammate accepts and both see each other's presence on a board. 10 webhook/credit unit tests incl. a signed payload, retries and trial double-grant |
 
 ## Tests
 
@@ -86,12 +88,12 @@ Load `apps/extension/dist` via chrome://extensions → Developer mode → Load u
 | Image generation/editing (Nano Banana, Flux, inpaint, expand, remove-bg, upscale) | `FAL_KEY` |
 | CLIP embeddings | `REPLICATE_API_TOKEN` or `FAL_KEY` |
 | Email | `RESEND_API_KEY`, `EMAIL_FROM` |
-| Billing | `STRIPE_*` |
+| Billing | `STRIPE_*` (webhook: `${APP_URL}/api/stripe/webhook`, events listed in `.env.example`) |
 | Google Drive Picker | `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_GOOGLE_API_KEY`, `NEXT_PUBLIC_GOOGLE_APP_ID` |
 | Dropbox Chooser | `NEXT_PUBLIC_DROPBOX_APP_KEY` |
 | Are.na | `ARENA_CLIENT_ID`, `ARENA_CLIENT_SECRET` (redirect URI `${APP_URL}/api/import/arena/callback`) |
 | Unsplash | `UNSPLASH_ACCESS_KEY` |
-| Background jobs | `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` (otherwise an inline runner is used) |
+| Background jobs | `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` (otherwise an inline runner is used). Endpoint `/api/inngest`; includes a daily monthly-credits cron |
 | tldraw production licence | `NEXT_PUBLIC_TLDRAW_LICENSE_KEY` |
 
 Without keys, local fallbacks are used and labelled in the UI.

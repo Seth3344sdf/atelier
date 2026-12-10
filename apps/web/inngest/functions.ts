@@ -1,6 +1,7 @@
 import "server-only";
 import { inngest } from "./client";
 import { runJob, type JobPayloads, type JobType } from "@/lib/jobs";
+import { grantMonthlyCredits } from "@/lib/billing";
 import "./handlers";
 
 function fn<T extends JobType>(type: T, opts: { concurrency?: number; retries?: number } = {}) {
@@ -27,4 +28,11 @@ export const runGeneration = fn("runGeneration", { concurrency: 5, retries: 0 })
 export const runExport = fn("runExport", { concurrency: 3, retries: 1 });
 export const conciergeBuild = fn("conciergeBuild", { retries: 0 });
 
-export const functions = [embedAsset, analyzeAsset, rebuildTaste, runGeneration, runExport, conciergeBuild];
+/** Daily: Free-plan monthly credits and founding brands' free-period credits (idempotent). */
+export const monthlyCredits = inngest.createFunction(
+  { id: "monthly-credits", retries: 2 },
+  { cron: "TZ=UTC 17 3 * * *" },
+  async ({ step }) => step.run("grant", () => grantMonthlyCredits()),
+);
+
+export const functions = [embedAsset, analyzeAsset, rebuildTaste, runGeneration, runExport, conciergeBuild, monthlyCredits];

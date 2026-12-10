@@ -4,6 +4,7 @@ import { uuid } from "@atelier/shared";
 import { route, parseBody, badRequest } from "@/lib/http";
 import { apiUser } from "@/lib/api-auth";
 import { assertWorkspace } from "@/lib/workspace";
+import { assertBoardQuota } from "@/lib/plan-limits";
 import { asUser } from "@/lib/db";
 import { listBoards } from "@/lib/boards";
 
@@ -30,6 +31,7 @@ export const POST = route(async (req) => {
   const user = await apiUser();
   const body = await parseBody(req, createSchema);
   await assertWorkspace(user, body.workspace_id, "editor");
+  await assertBoardQuota(body.workspace_id);
   const board = await asUser(user.id, async (tx) => {
     let snapshot: unknown = null;
     if (body.template_id) {

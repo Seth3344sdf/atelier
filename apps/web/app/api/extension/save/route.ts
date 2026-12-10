@@ -59,7 +59,8 @@ export const POST = route(async (req) => {
     );
   } catch (e) {
     if (e instanceof RemoteFetchError || e instanceof IngestError) {
-      return withExtensionCors(NextResponse.json({ error: "save_failed", message: e.message }, { status: 422 }), req);
+      const limit = e instanceof IngestError && e.code === "plan_limit";
+      return withExtensionCors(NextResponse.json({ error: limit ? "plan_limit" : "save_failed", message: e.message }, { status: limit ? 402 : 422 }), req);
     }
     throw e;
   }

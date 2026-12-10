@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { MAX_IMAGE_BYTES, type AssetOrigin, type License } from "@atelier/shared";
 import { asUser, serviceDb, type TxSql } from "./db";
+import { assertAssetQuota, PlanLimitError } from "./plan-limits";
 import { sha256Hex } from "./crypto";
 import { extensionFor, makeThumbnail, normalizeImage, probeImage } from "./image";
 import { storage } from "./storage";
@@ -39,7 +40,11 @@ export interface IngestResult {
   duplicate: boolean;
 }
 
-export class IngestError extends Error {}
+export class IngestError extends Error {
+  constructor(message: string, public code: "invalid" | "plan_limit" = "invalid") {
+    super(message);
+  }
+}
 
 /**
  * The single entry point for bytes becoming an asset: validates (MIME sniff,
@@ -68,6 +73,15 @@ export async function ingestImage(input: IngestInput): Promise<IngestResult> {
     if (existing[0].status === "removed") throw new IngestError("this image was removed following a copyright notice");
     if (input.boardId) await placeOnBoard(input.workspaceId, input.boardId, [existing[0].id], input.userId, input.asService);
     return { id: existing[0].id, duplicate: true };
+  }
+
+  if (input.origin !== "generated") {
+    try {
+      await assertAssetQuota(input.workspaceId);
+    } catch (e) {
+      if (e instanceof PlanLimitError) throw new IngestError(e.message, "plan_limit");
+      throw e;
+    }
   }
 
   const id = randomUUID();

@@ -86,3 +86,23 @@ Decisions made while building Atelier, with the reason for each. Newest sections
 - **Local preview provider**: without `FAL_KEY`, outputs are full-bleed, brand-graded crops of the taste references with a caption band and a "LOCAL PREVIEW" mark. An earlier card-on-gradient layout scored ~0.35 brand match, so it misrepresented the scoring; the current one scores 0.77–0.95 on on-brand references and still flags off-brand ones.
 - Inpaint masks are painted client-side at ≤1024px and exported at the source's exact pixel size (white = repaint), stored privately next to the generation.
 - Viewers can browse Studio history but cannot generate (API returns 403; button disabled).
+
+## Export & campaigns (M8–M9)
+
+- **Exports are jobs.** `startExport()` validates every asset and the campaign against the workspace, then `runExport` renders each asset × preset with `fitToSize` (smart crop, or AI expand where the aspect change is large and the user chose it), adds the optional logo/text overlay, and writes one ZIP to the private `exports` bucket. Downloads are 1-hour signed URLs; nothing is public.
+- **Filenames** are `brand_campaign_preset_WxH.ext`, slugified, so a ZIP can be dropped straight into an ad manager.
+- **Channels → presets** live in `@atelier/shared` (`CHANNELS`), so the campaign wizard, the export dialog and the server agree on sizes.
+- **Campaign = moodboard + brief.** Options are generated at the first channel's first preset with the moodboard (minus never-examples, max 14) as references, then exported to every preset of every chosen channel. Favourites are stored as approved `campaign_items` and also written to `taste_feedback`.
+- A campaign that is already `done` stays `done` when favourites change; re-exporting moves it through `exporting` → `done` again.
+
+## Billing (M9)
+
+- **Stripe is optional.** Without `STRIPE_SECRET_KEY` the Billing tab shows plans, credits and the ledger with a "not configured" banner, and checkout answers 503. Credits keep working.
+- **Credits only change through `adjust_credits()`.** Every Stripe-driven change carries the Stripe event id (unique in `credit_ledger`), and the webhook inserts into `stripe_events` in the same transaction as the change, so retries are no-ops and a failure rolls back cleanly for Stripe to retry. Top-up amounts come from config, never from checkout metadata.
+- **Monthly credits** come from `invoice.paid` (`subscription_create` / `subscription_cycle`). Plan credits **roll over**; Free credits do not stack (a daily job tops Free up to 10 once per calendar month; the signup grant counts as that month's).
+- **Founding brands** (max 50): Pro limits and Pro's 400 credits every 30 days during the 6-month free period, granted by the daily job. If they pick a plan, Checkout starts a trial that ends at `founding_expires_at` and applies the 50%-forever coupon. Stripe bills a trial as one $0 period, so the $0 trial-start invoice doesn't grant if the job already did that month.
+- **Team** is billed per seat: the Stripe quantity follows the member count (on accept/remove, prorated); `customer.subscription.updated` writes the confirmed seats back.
+- **Plan limits** are enforced server-side: saved images (generated ones don't count) at ingest, including Unsplash hotlinks; boards at creation; members + pending invites at invite time. Limit errors are 402 `plan_limit` with an upgrade message.
+- **Switching plans** goes through the Stripe customer portal, which handles proration; Checkout is only used for the first subscription and for top-ups.
+- Invites: owners invite editors/viewers by email (Resend, or the link is shown in dev). Re-inviting the same address replaces the pending invite; it doesn't take a second seat.
+

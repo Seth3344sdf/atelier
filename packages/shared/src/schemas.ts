@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SIZE_PRESETS } from "./sizes";
+import { SIZE_PRESETS, CHANNEL_IDS, type ChannelId } from "./sizes";
 
 export const uuid = z.string().uuid();
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "hex colour like #aabbcc");
@@ -239,7 +239,7 @@ export const tasteEditSchema = z.object({
 export const campaignCreateSchema = z.object({
   workspace_id: uuid,
   source_board_id: uuid,
-  name: z.string().min(1).max(80),
-  brief: z.string().min(5).max(2000),
-  channels: z.array(z.string().min(1).max(40)).min(1).max(10),
+  name: z.string().trim().min(1).max(80),
+  brief: z.string().trim().min(5).max(2000),
+  channels: z.array(z.enum(CHANNEL_IDS as [ChannelId, ...ChannelId[]])).min(1).max(8),
 });

@@ -3,7 +3,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Check, ExternalLink, ImagePlus, Search, Sparkles, Tag, X, LayoutGrid, ShieldCheck, Trash2, Wand2 } from "lucide-react";
+import { Check, ExternalLink, ImagePlus, Search, Sparkles, Tag, X, LayoutGrid, ShieldCheck, Trash2, Wand2, Download } from "lucide-react";
 import { COLOR_FAMILIES, ASSET_ORIGINS, LICENSES } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
 import { Badge, EmptyState, ErrorState, Input, PageHeader, Select, Skeleton, Spinner } from "@/components/ui/primitives";
@@ -13,6 +13,7 @@ import { apiFetch, cn } from "@/lib/utils";
 import { canEdit, useWorkspace } from "@/components/shell/workspace-context";
 import { UploadDialog } from "./upload-dialog";
 import { ImportMenu } from "./import-menu";
+import { ExportDialog } from "@/components/export/export-dialog";
 
 export interface LibraryAsset {
   id: string;
@@ -60,6 +61,7 @@ export function LibraryView() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [detail, setDetail] = useState<LibraryAsset | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   // Deep link from the extension toast / other pages: /library?asset=<id>
   useEffect(() => {
@@ -232,6 +234,7 @@ export function LibraryView() {
             {boards.data?.boards.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </Select>
           <Button size="sm" variant="outline" onClick={bulkOwned}><ShieldCheck /> Mark brand-owned</Button>
+          <Button size="sm" variant="outline" onClick={() => setExportOpen(true)} disabled={selected.size > 50} title={selected.size > 50 ? "Export up to 50 images at a time" : undefined} data-testid="bulk-export"><Download /> Export sizes</Button>
           <Button size="sm" variant="ghost" onClick={bulkDelete}><Trash2 /> Delete</Button>
           <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Clear</Button>
         </div>
@@ -299,6 +302,7 @@ export function LibraryView() {
       {list.isFetchingNextPage && <div className="flex justify-center"><Spinner /></div>}
 
       <UploadDialog open={uploadOpen} onOpenChange={setUploadOpen} />
+      <ExportDialog open={exportOpen} onOpenChange={setExportOpen} assetIds={[...selected]} />
       <AssetDetail asset={detail} onClose={() => setDetail(null)} onSimilar={(a) => { setDetail(null); setSimilarTo(a); }} />
     </div>
   );

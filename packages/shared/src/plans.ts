@@ -50,7 +50,7 @@ export const PLANS: Record<PlanId, Plan> = {
     maxBoards: null,
     maxAssets: 50000,
     maxSeats: 3,
-    features: ["50,000 saved images", "400 credits / month", "Campaigns", "Up to 3 members"],
+    features: ["50,000 saved images", "400 credits / month", "Everything in Creator", "Up to 3 members"],
   },
   team: {
     id: "team",

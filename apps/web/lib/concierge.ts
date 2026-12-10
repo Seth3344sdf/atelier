@@ -108,7 +108,7 @@ export async function createConciergeWorkspace(opts: {
 }
 
 /** Invite link (Resend). Accepting transfers ownership to the founder. */
-export async function sendInvite(opts: { workspaceId: string; email: string; role: "owner" | "editor" | "viewer"; invitedBy: string }): Promise<string> {
+export async function sendInvite(opts: { workspaceId: string; email: string; role: "owner" | "editor" | "viewer"; invitedBy: string; kind?: "concierge" | "member" }): Promise<string> {
   const sql = serviceDb();
   const token = randomToken();
   await sql`insert into workspace_invites (workspace_id, email, role, token_hash, created_by)
@@ -119,14 +119,17 @@ export async function sendInvite(opts: { workspaceId: string; email: string; rol
     to: opts.email,
     kind: "invite",
     subject: `You're invited to ${ws?.name ?? "a workspace"} on Atelier`,
-    html: `<p>Your Atelier workspace <strong>${escapeHtml(ws?.name ?? "")}</strong> is ready — taste profile and a starter ad pack included.</p>
+    html: opts.kind === "member"
+      ? `<p>You've been invited to join <strong>${escapeHtml(ws?.name ?? "")}</strong> on Atelier as ${opts.role === "viewer" ? "a viewer" : "an editor"}.</p>
+      <p><a href="${url}">Accept invite</a> (valid 14 days)</p>`
+      : `<p>Your Atelier workspace <strong>${escapeHtml(ws?.name ?? "")}</strong> is ready — taste profile and a starter ad pack included.</p>
       <p><a href="${url}">Accept invite</a> (valid 14 days)</p>`,
   });
   await audit({ workspaceId: opts.workspaceId, actorId: opts.invitedBy, action: "invite.sent", meta: { email: opts.email, role: opts.role } });
   return url;
 }
 
-export async function acceptInvite(token: string, user: { id: string; email: string }): Promise<{ slug: string } | null> {
+export async function acceptInvite(token: string, user: { id: string; email: string }): Promise<{ slug: string; workspaceId: string } | null> {
   const sql = serviceDb();
   return sql.begin(async (tx) => {
     const [inv] = await tx<{ id: string; workspace_id: string; email: string; role: "owner" | "editor" | "viewer" }[]>`
@@ -139,7 +142,7 @@ export async function acceptInvite(token: string, user: { id: string; email: str
       on conflict (workspace_id, user_id) do update set role = excluded.role`;
     if (inv.role === "owner") await tx`update workspaces set owner_id = ${user.id} where id = ${inv.workspace_id}`;
     const [ws] = await tx<{ slug: string }[]>`select slug from workspaces where id = ${inv.workspace_id}`;
-    return { slug: ws!.slug };
+    return { slug: ws!.slug, workspaceId: inv.workspace_id };
   });
 }
 

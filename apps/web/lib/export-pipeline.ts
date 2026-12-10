@@ -2,14 +2,14 @@ import "server-only";
 import JSZip from "jszip";
 import sharp from "sharp";
 import { contrastText, exportFileName, resolveSize, SOCIAL_PRESET_IDS, type ExportRequest, type Box } from "@atelier/shared";
-import { serviceDb } from "./db";
+import { serviceDb, asUser } from "./db";
+import { badRequest, notFound } from "./http";
 import { loadAssetBytes, type AssetRow } from "./assets";
 import { encode, fitToSize } from "./fit";
 import { storage } from "./storage";
 import { enqueue } from "./jobs";
 import { imageProvider } from "./providers/image";
 import { adjustCredits } from "./credits";
-import { env } from "./env";
 
 export function expandPresets(req: Pick<ExportRequest, "presets" | "all_social">): string[] {
   const list = req.all_social ? [...SOCIAL_PRESET_IDS, ...req.presets] : req.presets;
@@ -21,7 +21,11 @@ export async function startExport(userId: string, req: ExportRequest): Promise<{
   const presets = expandPresets(req);
   for (const p of presets) resolveSize(p); // validates
   const owned = await sql<{ id: string }[]>`select id from assets where id = any(${req.asset_ids}) and workspace_id = ${req.workspace_id} and status = 'active'`;
-  if (owned.length !== new Set(req.asset_ids).size) throw new Error("some assets are not in this workspace");
+  if (owned.length !== new Set(req.asset_ids).size) throw badRequest("Some images are not in this workspace");
+  if (req.campaign_id) {
+    const [c] = await sql`select id from campaigns where id = ${req.campaign_id} and workspace_id = ${req.workspace_id}`;
+    if (!c) throw notFound("Campaign not found");
+  }
   const [row] = await sql<{ id: string }[]>`
     insert into exports (workspace_id, campaign_id, created_by, asset_ids, presets, format, options)
     values (${req.workspace_id}, ${req.campaign_id ?? null}, ${userId}, ${req.asset_ids}, ${presets}, ${req.format},
@@ -159,6 +163,7 @@ export async function runExport(exportId: string): Promise<void> {
       await storage().put("exports", path, single[0]!.data, fileFormat === "jpg" ? "image/jpeg" : `image/${fileFormat}`);
     }
     await sql`update exports set status = 'done', storage_path = ${path}, files = ${sql.json(files as never)} where id = ${exportId}`;
+    await sql`update campaigns set status = 'done' where id = (select campaign_id from exports where id = ${exportId}) and status = 'exporting'`;
   } catch (err) {
     await sql`update exports set status = 'failed', error = ${err instanceof Error ? err.message.slice(0, 1000) : String(err)} where id = ${exportId}`;
     throw err;
@@ -170,4 +175,31 @@ export function exportDownloadName(path: string): string {
 }
 
 export const EXPORT_URL_TTL = 3600;
-export const _envCheck = () => env().APP_URL;
+
+export interface ExportView {
+  id: string;
+  campaign_id: string | null;
+  status: "queued" | "running" | "done" | "failed";
+  presets: string[];
+  format: string;
+  asset_ids: string[];
+  files: ExportedFile[];
+  error: string | null;
+  created_at: Date;
+  options: { campaign_name?: string; fit?: string; file_format?: string };
+  download_url: string | null;
+  file_name: string | null;
+}
+
+/** Exports visible to the user (RLS), with a short-lived signed download URL when done. */
+export async function readExports(userId: string, where: { id?: string; workspaceId?: string; limit?: number }): Promise<ExportView[]> {
+  const rows = await asUser(userId, (tx) => tx<(Omit<ExportView, "download_url" | "file_name"> & { storage_path: string | null })[]>`
+    select id, campaign_id, status, presets, format, asset_ids, files, error, created_at, options, storage_path from exports
+    where true ${where.id ? tx`and id = ${where.id}` : tx``} ${where.workspaceId ? tx`and workspace_id = ${where.workspaceId}` : tx``}
+    order by created_at desc limit ${where.limit ?? 50}`);
+  return Promise.all(rows.map(async ({ storage_path, ...r }) => ({
+    ...r,
+    file_name: storage_path ? exportDownloadName(storage_path) : null,
+    download_url: storage_path && r.status === "done" ? await storage().signedUrl("exports", storage_path, EXPORT_URL_TTL, exportDownloadName(storage_path)) : null,
+  })));
+}

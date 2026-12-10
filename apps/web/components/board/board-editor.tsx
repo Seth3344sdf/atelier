@@ -15,7 +15,7 @@ import { toast } from "@/components/ui/toast";
 import { apiFetch, cn } from "@/lib/utils";
 import { canEdit, useWorkspace } from "@/components/shell/workspace-context";
 import { fitBox, gridLayout, masonryLayout } from "@/lib/board-layout";
-import { SIZE_PRESETS } from "@atelier/shared";
+import { SIZE_PRESETS, CHANNELS, CHANNEL_IDS, type ChannelId } from "@atelier/shared";
 import { useBoardAssets, type BoardAsset } from "./asset-store";
 import { NOTE_COLORS, shapeUtils, type ImageCardShape, type NoteShape, type SlotShape, type SwatchShape } from "./shapes";
 
@@ -608,9 +608,9 @@ function MakeCampaign({ open, onOpenChange, boardId, boardName }: { open: boolea
   const router = useRouter();
   const [name, setName] = useState(`${boardName} campaign`);
   const [brief, setBrief] = useState("");
-  const [channels, setChannels] = useState<string[]>(["instagram"]);
+  const [channels, setChannels] = useState<ChannelId[]>(["instagram"]);
   const [busy, setBusy] = useState(false);
-  const all = ["instagram", "facebook", "pinterest", "tiktok", "linkedin", "x", "web"];
+  const all = CHANNEL_IDS;
   async function go() {
     setBusy(true);
     try {
@@ -627,15 +627,15 @@ function MakeCampaign({ open, onOpenChange, boardId, boardName }: { open: boolea
       <DialogContent title="Make a campaign from this moodboard" description="We’ll generate 12 options in your brand style, you pick favourites, and we expand them to every size.">
         <div className="grid gap-3">
           <Input value={name} onChange={(e) => setName(e.target.value)} aria-label="Campaign name" />
-          <Textarea value={brief} onChange={(e) => setBrief(e.target.value)} placeholder="Summer launch of our cold brew — playful, sunny, outdoors" aria-label="Brief" />
+          <Textarea data-testid="campaign-brief" value={brief} onChange={(e) => setBrief(e.target.value)} placeholder="Summer launch of our cold brew — playful, sunny, outdoors" aria-label="Brief" />
           <div className="flex flex-wrap gap-2">
             {all.map((c) => (
               <label key={c} className="flex items-center gap-1 text-sm">
-                <input type="checkbox" checked={channels.includes(c)} onChange={(e) => setChannels((s) => (e.target.checked ? [...s, c] : s.filter((x) => x !== c)))} /> {c}
+                <input type="checkbox" checked={channels.includes(c)} onChange={(e) => setChannels((s) => (e.target.checked ? [...s, c] : s.filter((x) => x !== c)))} data-testid={`channel-${c}`} /> {CHANNELS[c].label}
               </label>
             ))}
           </div>
-          <div className="flex justify-end"><Button onClick={go} loading={busy} disabled={brief.trim().length < 5 || channels.length === 0}>Create campaign</Button></div>
+          <div className="flex justify-end"><Button onClick={go} loading={busy} disabled={brief.trim().length < 5 || channels.length === 0} data-testid="create-campaign">Create campaign</Button></div>
         </div>
       </DialogContent>
     </Dialog>

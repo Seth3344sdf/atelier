@@ -11,6 +11,7 @@ export const LIMITS = {
   dmca: { limit: 5, windowSeconds: 3600 },
   stock: { limit: 60, windowSeconds: 60 },
   import: { limit: 10, windowSeconds: 600 },
+  invite: { limit: 20, windowSeconds: 3600 },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

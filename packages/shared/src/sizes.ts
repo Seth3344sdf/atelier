@@ -218,3 +218,32 @@ export function exportFileName(
       .slice(0, 40) || "untitled";
   return `${slug(brand)}_${slug(campaign)}_${presetId.replace(/[^a-z0-9_]+/gi, "-")}_${width}x${height}.${ext}`;
 }
+
+/** Campaign channels → the export presets each one needs. */
+export const CHANNELS = {
+  instagram: { label: "Instagram", presets: ["ig_post", "ig_square", "story"] },
+  facebook: { label: "Facebook", presets: ["fb_feed", "fb_ig_landscape"] },
+  tiktok: { label: "TikTok / Reels", presets: ["story"] },
+  linkedin: { label: "LinkedIn", presets: ["linkedin_post", "linkedin_landscape"] },
+  x: { label: "X", presets: ["x_post"] },
+  pinterest: { label: "Pinterest", presets: ["pinterest_pin"] },
+  youtube: { label: "YouTube", presets: ["youtube_thumb"] },
+  display: { label: "Display ads", presets: ["display_300x250", "display_728x90", "display_160x600"] },
+} as const satisfies Record<string, { label: string; presets: readonly SizePresetId[] }>;
+export type ChannelId = keyof typeof CHANNELS;
+export const CHANNEL_IDS = Object.keys(CHANNELS) as ChannelId[];
+
+export function presetsForChannels(channels: readonly string[]): SizePresetId[] {
+  const out: SizePresetId[] = [];
+  for (const c of channels) {
+    const def = CHANNELS[c as ChannelId];
+    if (def) for (const p of def.presets) if (!out.includes(p)) out.push(p);
+  }
+  return out;
+}
+
+/** The size a campaign generates at: the first channel's lead format (4:5 post by default). */
+export function campaignGenerationPreset(channels: readonly string[]): SizePresetId {
+  const first = channels.map((c) => CHANNELS[c as ChannelId]).find(Boolean);
+  return first?.presets[0] ?? "ig_post";
+}

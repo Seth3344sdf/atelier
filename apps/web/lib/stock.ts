@@ -4,6 +4,7 @@ import { z } from "zod";
 import { env } from "./env";
 import { HttpError } from "./http";
 import { asUser } from "./db";
+import { assertAssetQuota } from "./plan-limits";
 import { enqueue } from "./jobs";
 import { placeOnBoard } from "./assets";
 
@@ -141,6 +142,7 @@ export async function addUnsplashAsset(opts: { workspaceId: string; userId: stri
   const existing = await asUser(opts.userId, (tx) => tx<{ id: string }[]>`
     select id from assets where workspace_id = ${opts.workspaceId} and origin = 'stock_unsplash' and source_page_url = ${attr.photoUrl} and status = 'active'`);
   if (existing[0]) return { id: existing[0].id, duplicate: true };
+  await assertAssetQuota(opts.workspaceId);
   const id = randomUUID();
   const palette = photo.color ? [{ hex: photo.color.toLowerCase(), proportion: 1 }] : null;
   await asUser(opts.userId, (tx) => tx`
