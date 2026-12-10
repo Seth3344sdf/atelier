@@ -75,5 +75,5 @@ Decisions made while building Atelier, with the reason for each. Newest sections
 - **Colour suggestions** for the brand kit come from logo (×3), past work (×2) and product photos (×1) palettes, greedily de-duplicated (RGB distance > 48). Palette extraction now ignores transparent pixels (a transparent logo used to contribute black).
 - **Starter pack** (8 × `ig_post`, quality final) is granted, not charged: credits are added and reserved in the ledger as a pair, exactly once per workspace (row lock on the workspace + ledger check), and a retry returns the existing starter generation. The same function backs the admin concierge build.
 - **Restoring a taste version** copies it into a new version (source `edit`), so history is append-only and auditable.
-- **LoRA** stays a placeholder behind `FEATURE_LORA`; when enabled it only ever considers active assets with `allow_ai_training = true` and an owned/generated licence.
+- **LoRA** stays a placeholder behind `FEATURE_LORA_TRAINING`; when enabled it only ever considers active assets with `allow_ai_training = true` and an owned/generated licence.
 - Onboarding is owner-only (workspace updates are owner-only under RLS); editors and viewers land in the library.
