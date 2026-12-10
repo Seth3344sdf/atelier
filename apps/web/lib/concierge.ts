@@ -1,5 +1,5 @@
 import "server-only";
-import { seedMeter, SEED_REQUIREMENTS, type SeedCounts } from "@atelier/shared";
+import { seedMeter, SEED_REQUIREMENTS, FOUNDING, monthlyCreditsFor, type SeedCounts } from "@atelier/shared";
 import { serviceDb } from "./db";
 import { rebuildTaste } from "./taste/rebuild";
 import { adjustCredits } from "./credits";
@@ -9,6 +9,7 @@ import { hashToken, randomToken } from "./crypto";
 import { sendEmail, escapeHtml } from "./email";
 import { env } from "./env";
 import { audit } from "./audit";
+import { HttpError } from "./http";
 
 export const STARTER_PACK_SIZE = 8;
 
@@ -93,6 +94,14 @@ export async function createConciergeWorkspace(opts: {
 }): Promise<{ workspaceId: string; slug: string }> {
   const sql = serviceDb();
   const id = await sql.begin(async (tx) => {
+    if (opts.founding) {
+      // Serialise founding grants so the cap holds under concurrent creates.
+      await tx`select pg_advisory_xact_lock(hashtext('atelier:founding'))`;
+      const [c] = await tx<{ n: number }[]>`select count(*)::int as n from workspaces where founding_member`;
+      if ((c?.n ?? 0) >= FOUNDING.maxBrands) throw new HttpError(409, "founding_full", `All ${FOUNDING.maxBrands} founding spots are taken`);
+    }
+    const [taken] = await tx<{ n: number }[]>`select count(*)::int as n from workspaces where slug = ${opts.slug}`;
+    if (taken && taken.n > 0) throw new HttpError(409, "slug_taken", "That workspace URL is taken");
     const [ws] = await tx<{ id: string }[]>`
       insert into workspaces (slug, name, owner_id, founding_member, founding_expires_at, concierge_consent, concierge_consent_at)
       values (${opts.slug}, ${opts.brandName}, ${opts.adminId}, ${opts.founding},
@@ -103,6 +112,8 @@ export async function createConciergeWorkspace(opts: {
     return ws!.id;
   });
   await adjustCredits(id, 10, "signup_free_credits");
+  // Founding brands get Pro credits from day one; the daily grant job repeats this every 30 days.
+  if (opts.founding) await adjustCredits(id, monthlyCreditsFor("pro", 1), "grant:monthly:pro");
   await audit({ workspaceId: id, actorId: opts.adminId, action: "concierge.create_workspace", meta: { founderEmail: opts.founderEmail, founding: opts.founding } });
   return { workspaceId: id, slug: opts.slug };
 }
@@ -140,7 +151,27 @@ export async function acceptInvite(token: string, user: { id: string; email: str
     if (inv.email !== user.email.toLowerCase()) throw new Error("This invite was sent to a different email address");
     await tx`insert into workspace_members (workspace_id, user_id, role) values (${inv.workspace_id}, ${user.id}, ${inv.role})
       on conflict (workspace_id, user_id) do update set role = excluded.role`;
-    if (inv.role === "owner") await tx`update workspaces set owner_id = ${user.id} where id = ${inv.workspace_id}`;
+    if (inv.role === "owner") {
+      // Concierge hand-off: the founder becomes the owner and the admin who set
+      // the workspace up leaves it, so brand data stays private to the brand.
+      const [prev] = await tx<{ owner_id: string }[]>`select owner_id from workspaces where id = ${inv.workspace_id} for update`;
+      await tx`update workspaces set owner_id = ${user.id} where id = ${inv.workspace_id}`;
+      if (prev && prev.owner_id !== user.id) {
+        await tx`delete from workspace_members where workspace_id = ${inv.workspace_id} and user_id = ${prev.owner_id}`;
+        await tx`insert into audit_logs (workspace_id, actor_id, action, target_type, target_id)
+          values (${inv.workspace_id}, ${user.id}, 'concierge.handoff', 'user', ${prev.owner_id})`;
+      }
+      // The concierge already did onboarding; skip the wizard once a taste profile exists.
+      await tx`update workspaces set onboarding_completed_at = coalesce(onboarding_completed_at, now()), onboarding_step = 7
+        where id = ${inv.workspace_id} and concierge_consent is not null
+          and exists (select 1 from taste_profiles where workspace_id = ${inv.workspace_id})`;
+      // Signing up to accept created an empty personal workspace; remove it if it's untouched.
+      await tx`delete from workspaces w where w.owner_id = ${user.id} and w.id <> ${inv.workspace_id}
+        and w.onboarding_completed_at is null and w.created_at > now() - interval '1 day' and w.concierge_consent is null
+        and not exists (select 1 from assets a where a.workspace_id = w.id)
+        and not exists (select 1 from boards b where b.workspace_id = w.id)
+        and (select count(*) from workspace_members m where m.workspace_id = w.id) = 1`;
+    }
     const [ws] = await tx<{ slug: string }[]>`select slug from workspaces where id = ${inv.workspace_id}`;
     return { slug: ws!.slug, workspaceId: inv.workspace_id };
   });

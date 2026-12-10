@@ -20,7 +20,7 @@ import { useBoardAssets, type BoardAsset } from "./asset-store";
 import { NOTE_COLORS, shapeUtils, type ImageCardShape, type NoteShape, type SlotShape, type SwatchShape } from "./shapes";
 
 interface BoardResponse {
-  board: { id: string; workspace_id: string; name: string; is_moodboard: boolean; tldraw_snapshot: Record<string, unknown> | null; updated_at: string };
+  board: { id: string; workspace_id: string; name: string; is_moodboard: boolean; is_template: boolean; tldraw_snapshot: Record<string, unknown> | null; updated_at: string };
   pending: { id: string; asset_id: string }[];
   assets: BoardAsset[];
   role: "owner" | "editor" | "viewer";
@@ -392,6 +392,25 @@ function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onToggleP
               />
               Moodboard
             </label>
+            {ws.role === "owner" && (
+              <label className="flex items-center gap-1 text-xs text-muted-foreground" title="Template boards appear in the template gallery while your workspace's showcase is on (Settings → General). Only CC0, generated and brand-owned images are shown.">
+                <input
+                  type="checkbox"
+                  data-testid="board-template-toggle"
+                  defaultChecked={board.is_template}
+                  onChange={(e) => {
+                    const on = e.target.checked;
+                    void apiFetch(`/api/boards/${board.id}`, { method: "PATCH", body: JSON.stringify({ is_template: on, ...(on ? { template_category: "moodboard" } : {}) }) })
+                      .then(() => {
+                        void qc.invalidateQueries({ queryKey: ["board", board.id] });
+                        toast.info(on ? "Marked as a template. It's listed in the gallery while your showcase is on (Settings → General)." : "No longer a template.");
+                      })
+                      .catch((err) => toast.error(err));
+                  }}
+                />
+                Template
+              </label>
+            )}
             {board.is_moodboard && <Button size="sm" onClick={() => setCampaignOpen(true)} data-testid="make-campaign"><Megaphone /> Make campaign</Button>}
           </div>
         </>

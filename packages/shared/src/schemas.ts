@@ -15,6 +15,7 @@ export const ASSET_ORIGINS = [
   "stock_unsplash",
   "generated",
   "edited",
+  "template",
 ] as const;
 export type AssetOrigin = (typeof ASSET_ORIGINS)[number];
 

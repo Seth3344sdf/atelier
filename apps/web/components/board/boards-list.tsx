@@ -34,7 +34,8 @@ export function BoardsList() {
   async function create(templateId?: string, templateName?: string) {
     setBusy(true);
     try {
-      const r = await apiFetch<{ id: string }>("/api/boards", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, name: name.trim() || templateName || "Untitled board", is_moodboard: moodboard, template_id: templateId }) });
+      const r = await apiFetch<{ id: string; copied?: number; skipped?: number }>("/api/boards", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, name: (templateId ? templateName : name.trim()) || "Untitled board", is_moodboard: templateId ? true : moodboard, template_id: templateId }) });
+      if (templateId) toast.success(`Template copied${r.copied ? ` with ${r.copied} image${r.copied === 1 ? "" : "s"}` : ""}${r.skipped ? ` (${r.skipped} couldn't be copied)` : ""}`);
       router.push(`/w/${ws.slug}/boards/${r.id}`);
     } catch (e) {
       toast.error(e);
