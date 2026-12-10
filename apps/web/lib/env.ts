@@ -66,6 +66,10 @@ const schema = z.object({
   ARENA_CLIENT_ID: z.string().optional(),
   ARENA_CLIENT_SECRET: z.string().optional(),
   UNSPLASH_ACCESS_KEY: z.string().optional(),
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string().optional(),
+  NEXT_PUBLIC_GOOGLE_API_KEY: z.string().optional(),
+  NEXT_PUBLIC_GOOGLE_APP_ID: z.string().optional(),
+  NEXT_PUBLIC_DROPBOX_APP_KEY: z.string().optional(),
   OPENVERSE_API_URL: z.string().url().default("https://api.openverse.org/v1"),
 
   ADMIN_EMAILS: z.string().default(""),

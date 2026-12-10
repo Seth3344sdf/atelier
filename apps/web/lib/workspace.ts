@@ -68,6 +68,7 @@ const RANK: Record<Role, number> = { viewer: 0, editor: 1, owner: 2 };
 
 /** For API routes: assert membership with at least `min` role. */
 export async function assertWorkspace(user: SessionUser, workspaceId: string, min: Role = "editor"): Promise<{ ws: Workspace; role: Role }> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(workspaceId)) throw new HttpError(400, "bad_request", "workspace_id must be a UUID");
   const found = await findWorkspace(user.id, workspaceId);
   if (!found) throw new HttpError(404, "not_found", "Workspace not found");
   if (RANK[found.role] < RANK[min]) throw forbidden(`Requires ${min} role`);
