@@ -68,3 +68,11 @@ describe("brand match", () => {
     expect(far.score).toBeCloseTo(0.4, 1);
   });
 });
+
+describe("local preview caption", () => {
+  it("shows the user's instruction, not the assembled prompt header", async () => {
+    const { previewCaption } = await import("@/lib/providers/image");
+    expect(previewCaption("Task: Create an original, on-brand image for Solace: A vase on a beach, golden hour\nStyle: …")).toBe("A vase on a beach");
+    expect(previewCaption("Just a plain prompt. More")).toBe("Just a plain prompt");
+  });
+});

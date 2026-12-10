@@ -79,9 +79,11 @@ export function extensionFor(mime: string): string {
 // node-vibrant's swatches when available. Returns 6 swatches with proportions.
 // ---------------------------------------------------------------------------
 export async function extractPalette(buf: Buffer, k = 6): Promise<PaletteEntry[]> {
-  const { data, info } = await sharp(buf).rotate().resize(64, 64, { fit: "inside" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  // Keep alpha so transparent pixels (logos, cut-outs) don't count as black.
+  const { data, info } = await sharp(buf).rotate().resize(64, 64, { fit: "inside" }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const pixels: LAB[] = [];
   for (let i = 0; i < data.length; i += info.channels) {
+    if (data[i + 3]! < 128) continue;
     pixels.push(rgbToLab([data[i]!, data[i + 1]!, data[i + 2]!]));
   }
   let seeds: LAB[] = [];

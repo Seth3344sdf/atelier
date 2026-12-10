@@ -17,7 +17,8 @@ export async function seedCounts(workspaceId: string): Promise<SeedCounts> {
   const [r] = await sql<{ inspiration: number; past: number; product: number; logo: number; colors: number; fonts: number; never: number }[]>`
     select
       (select count(*)::int from assets where workspace_id = ${workspaceId} and status = 'active' and not is_brand_owned and not is_past_work
-         and not is_product_photo and not is_logo and origin not in ('generated','edited')) as inspiration,
+         and not is_product_photo and not is_logo and origin not in ('generated','edited')
+         and id <> all(coalesce((select never_example_asset_ids from brand_kits where workspace_id = ${workspaceId}), '{}'::uuid[]))) as inspiration,
       (select count(*)::int from assets where workspace_id = ${workspaceId} and status = 'active' and is_past_work) as past,
       (select count(*)::int from assets where workspace_id = ${workspaceId} and status = 'active' and is_product_photo) as product,
       (select case when logo_asset_id is not null then 1 else 0 end from brand_kits where workspace_id = ${workspaceId}) as logo,
@@ -46,11 +47,21 @@ export async function runConciergeBuild(workspaceId: string, adminId: string): P
   await generateStarterPack(workspaceId, adminId, "starter_pack:concierge");
 }
 
-/** Generates the first pack of on-brand ads; the credits for it are granted, not charged. */
+/**
+ * Generates the first pack of on-brand ads. The credits for it are granted,
+ * not charged, exactly once per workspace (row lock + ledger check), and an
+ * existing starter pack is returned instead of generating a second one.
+ */
 export async function generateStarterPack(workspaceId: string, userId: string, reason: string): Promise<string> {
   const sql = serviceDb();
+  const existing = await starterGenerationId(workspaceId);
+  if (existing) return existing;
+  await sql.begin(async (tx) => {
+    await tx`select id from workspaces where id = ${workspaceId} for update`;
+    const [g] = await tx`select 1 from credit_ledger where workspace_id = ${workspaceId} and reason like 'grant:starter_pack:%' limit 1`;
+    if (!g) await adjustCredits(workspaceId, STARTER_PACK_SIZE, `grant:${reason}`, { tx });
+  });
   const [kit] = await sql<{ brand_name: string | null; industry: string | null }[]>`select brand_name, industry from brand_kits where workspace_id = ${workspaceId}`;
-  await adjustCredits(workspaceId, STARTER_PACK_SIZE, `grant:${reason}`);
   const req = generateRequestSchema.parse({
     workspace_id: workspaceId,
     mode: "generate",
@@ -60,7 +71,15 @@ export async function generateStarterPack(workspaceId: string, userId: string, r
     quality: "final",
   });
   const { generationId } = await startGeneration(userId, req);
+  await sql`update generations set params = params || '{"starter_pack": true}'::jsonb where id = ${generationId}`;
   return generationId;
+}
+
+export async function starterGenerationId(workspaceId: string): Promise<string | null> {
+  const [g] = await serviceDb()<{ id: string }[]>`
+    select id from generations where workspace_id = ${workspaceId} and params ? 'starter_pack' and status <> 'failed'
+    order by created_at desc limit 1`;
+  return g?.id ?? null;
 }
 
 /** Admin creates a brand workspace for a recruited founder (consent recorded). */

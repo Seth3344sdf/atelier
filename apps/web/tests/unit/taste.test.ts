@@ -75,6 +75,21 @@ describe("taste aggregation", () => {
     expect(cosineSim(agg.centroid!, vec(0))).toBeGreaterThan(0.99);
   });
 
+  it("never lists a term as both brand mood and avoid", () => {
+    const assets = [
+      ...Array.from({ length: 8 }, (_, i) => asset(`b${i}`, "brand", ["#c2512f"], vec(0), ["calm", "warm", "muted", "grounded", "minimal"])),
+      asset("i1", "inspiration", ["#222222"], vec(1), ["moody", "dramatic"]),
+      ...Array.from({ length: 3 }, (_, i) => asset(`r${i}`, "rejected", ["#00ff66"], vec(3), ["moody", "dramatic", "energetic", "calm"])),
+    ];
+    const agg = aggregateTaste(assets, kit);
+    const mood = agg.mood.map((m) => m.term);
+    expect(mood).toContain("calm");
+    expect(mood).not.toContain("dramatic");
+    expect(agg.rejectedPatterns).toContain("dramatic");
+    expect(agg.rejectedPatterns).not.toContain("calm");
+    for (const t of agg.rejectedPatterns) expect(mood).not.toContain(t);
+  });
+
   it("rebuild thresholds: first at 15, then every 10 or on feedback", () => {
     expect(shouldRebuild({ assetCount: 14, lastSourceCount: null, newFeedbackSinceLast: 0 })).toBe(false);
     expect(shouldRebuild({ assetCount: 15, lastSourceCount: null, newFeedbackSinceLast: 0 })).toBe(true);

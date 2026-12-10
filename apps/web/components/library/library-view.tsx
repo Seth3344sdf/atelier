@@ -45,20 +45,26 @@ export function LibraryView() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState("");
-  const [filters, setFilters] = useState<{ tag?: string; origin?: string; license?: string; color?: string; board_id?: string }>({});
+  const search = useSearchParams();
+  // Filters can be deep-linked: /library?origin=generated&tag=summer&board_id=…
+  const [filters, setFilters] = useState<{ tag?: string; origin?: string; license?: string; color?: string; board_id?: string }>(() => {
+    const f: Record<string, string> = {};
+    for (const k of ["tag", "origin", "license", "color", "board_id"]) {
+      const v = search.get(k);
+      if (v) f[k] = v;
+    }
+    return f;
+  });
   const [similarTo, setSimilarTo] = useState<LibraryAsset | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [detail, setDetail] = useState<LibraryAsset | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
-  const search = useSearchParams();
 
   // Deep link from the extension toast / other pages: /library?asset=<id>
   useEffect(() => {
     const id = search.get("asset");
     if (!id) return;
     apiFetch<LibraryAsset>(`/api/assets/${id}`).then(setDetail).catch(() => undefined);
-    const origin = search.get("origin");
-    if (origin) setFilters((f) => ({ ...f, origin }));
   }, [search]);
 
   useEffect(() => {

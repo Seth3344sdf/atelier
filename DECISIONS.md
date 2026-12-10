@@ -66,3 +66,14 @@ Decisions made while building Atelier, with the reason for each. Newest sections
 - Shortcuts: Alt+N note, Alt+F frame selection, Alt+G grid, Alt+M masonry, Alt+S swatches, Alt+T tag, Alt+I generate; tldraw's own shortcuts are untouched.
 - New frames are created with an explicit page parent: tldraw otherwise auto-nests a new shape inside any frame containing its origin point (found by the e2e test).
 - tldraw requires a licence key in production (`NEXT_PUBLIC_TLDRAW_LICENSE_KEY`); without it the "made with tldraw" watermark shows.
+
+## Taste & onboarding (M5–M6)
+
+- **Freshness of the onboarding build**: step 7 records the active taste version before it asks for a forced rebuild and only reveals once a *newer* version exists and no rebuild job is queued or running. Auto-rebuilds (every 10 uploads) run during steps 2–4, so "the latest profile" is not necessarily the one built with the brand kit.
+- **"Never" examples** are uploaded as ordinary private inspiration and then listed in `brand_kits.never_example_asset_ids`. The taste build gives them weight class `rejected` (weight 0 in palette/centroid/references; their mood/style terms feed the avoid list). The seed meter's inspiration count excludes them.
+- **Mood vs avoid**: a term can't be both. The top-5 positive moods and the positive style keywords win; weaker positive moods that are characteristic of rejections are dropped from the mood list.
+- **Colour suggestions** for the brand kit come from logo (×3), past work (×2) and product photos (×1) palettes, greedily de-duplicated (RGB distance > 48). Palette extraction now ignores transparent pixels (a transparent logo used to contribute black).
+- **Starter pack** (8 × `ig_post`, quality final) is granted, not charged: credits are added and reserved in the ledger as a pair, exactly once per workspace (row lock on the workspace + ledger check), and a retry returns the existing starter generation. The same function backs the admin concierge build.
+- **Restoring a taste version** copies it into a new version (source `edit`), so history is append-only and auditable.
+- **LoRA** stays a placeholder behind `FEATURE_LORA`; when enabled it only ever considers active assets with `allow_ai_training = true` and an owned/generated licence.
+- Onboarding is owner-only (workspace updates are owner-only under RLS); editors and viewers land in the library.

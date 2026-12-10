@@ -252,9 +252,15 @@ export function aggregateTaste(assets: TasteSourceAsset[], kit: BrandKitInput): 
   const centroid = weightedCentroid(positive);
   const rejected = topTerms(assets, (x) => [...(x.style_keywords ?? []), ...(x.mood ?? [])], 6, ["rejected"]).map((t) => t.term);
   const positiveKw = new Set(topTerms(positive, (x) => x.style_keywords, 12).map((t) => t.term));
+  const moodAll = topTerms(positive, (x) => x.mood, 8);
+  // A term can't be both "the brand" and "avoid": strong positive terms win,
+  // weaker positive moods that are characteristic of rejections are dropped.
+  const strong = new Set([...positiveKw, ...moodAll.slice(0, 5).map((t) => t.term)]);
+  const rejectedPatterns = rejected.filter((t) => !strong.has(t));
+  const rejectedSet = new Set(rejectedPatterns);
   return {
     palette: aggregatePalette(positive, kit),
-    mood: topTerms(positive, (x) => x.mood, 8),
+    mood: moodAll.filter((t) => !rejectedSet.has(t.term)),
     subjects: topTerms(positive, (x) => x.subjects, 8),
     styleKeywords: topTerms(positive, (x) => x.style_keywords, 12),
     lighting: topTerms(positive, (x) => (x.lighting ? [x.lighting] : []), 3),
@@ -264,7 +270,7 @@ export function aggregateTaste(assets: TasteSourceAsset[], kit: BrandKitInput): 
       observed: topTerms(positive, (x) => (x.typography_observed ? [x.typography_observed] : []), 3).map((t) => t.term),
     },
     // Only patterns that are characteristic of rejections, not of the brand itself.
-    rejectedPatterns: rejected.filter((t) => !positiveKw.has(t)),
+    rejectedPatterns,
     centroid,
     referenceIds: selectReferences(positive, centroid),
     sourceCount: positive.length,

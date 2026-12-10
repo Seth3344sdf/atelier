@@ -194,6 +194,13 @@ export async function localCompose(opts: { width: number; height: number; palett
   return sharp(bg).composite(layers).png().toBuffer();
 }
 
+/** The user's own instruction from an assembled prompt ("Task: … for Brand: <instruction>"). */
+export function previewCaption(prompt: string): string {
+  const first = prompt.split("\n")[0] ?? "";
+  const m = /^Task:[^:]*:\s*(.+)$/.exec(first);
+  return (m?.[1] ?? first).split(/[.,]/)[0]?.trim() ?? "";
+}
+
 class LocalImage implements ImageProvider {
   name = "local";
   modelFor(op: ImageOp) {
@@ -206,7 +213,7 @@ class LocalImage implements ImageProvider {
     return this.call("generate", workspaceId, () =>
       Promise.all(
         Array.from({ length: input.numImages }, (_, i) =>
-          localCompose({ width: input.width, height: input.height, palette: input.palette, references: input.references, caption: input.prompt.split(/[.\n]/)[0] ?? "", variant: (input.seed ?? 0) + i }),
+          localCompose({ width: input.width, height: input.height, palette: input.palette, references: input.references, caption: previewCaption(input.prompt), variant: (input.seed ?? 0) + i }),
         ),
       ),
     );

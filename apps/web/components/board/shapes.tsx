@@ -159,12 +159,12 @@ function Slot({ shape, util }: { shape: SlotShape; util: GenerationSlotUtil }) {
         const g = (await r.json()) as GenStatus;
         if (stop) return;
         const out = g.outputs[index];
-        if (g.status === "succeeded" && out) {
+        if (g.status === "done" && out) {
           add([{ ...out, source_page_url: null, license: "generated" }]);
           util.editor.updateShape<SlotShape>({ id: shape.id, type: "atelier-slot", props: { status: "done", assetId: out.id } });
           return;
         }
-        if (g.status === "failed" || (g.status === "succeeded" && !out)) {
+        if (g.status === "failed" || (g.status === "done" && !out)) {
           util.editor.updateShape<SlotShape>({ id: shape.id, type: "atelier-slot", props: { status: "failed" } });
           return;
         }
