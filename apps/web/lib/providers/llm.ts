@@ -18,7 +18,8 @@ import {
 } from "@atelier/shared";
 import { env } from "../env";
 import { findSubjectBox, imageStats, type ImageStats } from "../image";
-import { aiCall, AiPermanentError, anthropicCost } from "./call";
+import { claudeStructured } from "../ai/claude";
+import { aiCall } from "./call";
 
 export interface AnalyzeInput {
   buffer: Buffer;
@@ -285,40 +286,7 @@ export class AnthropicLLM implements LLMProvider {
     maxTokens?: number;
     timeoutMs?: number;
   }): Promise<T> {
-    const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: opts.content }];
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const res = await aiCall(
-        { provider: this.name, model: this.model, operation: opts.operation, workspaceId: opts.workspaceId, timeoutMs: opts.timeoutMs },
-        async (signal) => {
-          const r = await this.client.beta.messages.create(
-            {
-              model: this.model,
-              max_tokens: opts.maxTokens ?? 4000,
-              betas: ["server-side-fallback-2026-07-01"],
-              fallbacks: "default",
-              system: opts.system,
-              output_config: { effort: opts.effort, format: { type: "json_schema", schema: opts.jsonSchema } },
-              messages,
-            },
-            { signal },
-          );
-          return { result: r, costUsd: anthropicCost(r.model, r.usage.input_tokens, r.usage.output_tokens) };
-        },
-      );
-      if (res.stop_reason === "refusal") throw new AiPermanentError("model declined the request");
-      const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-      let problem: string;
-      try {
-        const parsed = opts.zod.safeParse(JSON.parse(text));
-        if (parsed.success) return parsed.data;
-        problem = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
-      } catch {
-        problem = "response was not valid JSON";
-      }
-      messages.push({ role: "assistant", content: text || "(empty)" });
-      messages.push({ role: "user", content: `That output was invalid (${problem}). Return corrected JSON only.` });
-    }
-    throw new AiPermanentError(`${opts.operation}: invalid structured output after retry`);
+    return claudeStructured({ ...opts, client: this.client, model: this.model });
   }
 
   async analyzeImage(input: AnalyzeInput, workspaceId?: string | null): Promise<AssetAnalysis> {
