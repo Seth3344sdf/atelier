@@ -41,7 +41,7 @@ export default function Landing() {
       <section className="mx-auto max-w-6xl px-6 pb-24 pt-14 md:pt-20">
         <p className="eyebrow text-muted-foreground">The creative workspace for brands</p>
         <h1 className="text-chrome mt-6 max-w-4xl font-serif text-[56px] leading-[0.98] md:text-[92px]">
-          Your taste, learned.<br className="hidden md:block" /> Your visuals, <em className="text-holo italic">on brand.</em>
+          Your taste, learned.<br /> Your visuals, <em className="text-holo whitespace-nowrap italic">on brand.</em>
         </h1>
         <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
           <p className="max-w-lg text-[17px] leading-relaxed text-muted-foreground">
