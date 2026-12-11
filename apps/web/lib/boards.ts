@@ -86,12 +86,15 @@ export async function getBoard(userId: string, boardId: string) {
     if (!board) throw notFound("Board not found");
     const pending = await tx<{ id: string; asset_id: string }[]>`
       select id, asset_id from board_items where board_id = ${boardId} and shape_id is null and asset_id is not null order by z, id`;
+    // Notes queued without a shape yet (seeded boards, templates): shown once, then saved as shapes.
+    const pendingNotes = await tx<{ id: string; note: string }[]>`
+      select id, note from board_items where board_id = ${boardId} and shape_id is null and kind = 'note' and coalesce(note, '') <> '' order by z, id`;
     // Every asset referenced by the snapshot or pending placements, with fresh signed URLs.
     const referenced = await tx<AssetRow[]>`
       select ${tx.unsafe(ASSET_COLUMNS)} from assets
       where workspace_id = ${board.workspace_id} and status = 'active'
         and id in (select asset_id from board_items where board_id = ${boardId} and asset_id is not null)`;
-    return { board, pending, assets: await withUrls(referenced) };
+    return { board, pending, pending_notes: pendingNotes, assets: await withUrls(referenced) };
   });
 }
 

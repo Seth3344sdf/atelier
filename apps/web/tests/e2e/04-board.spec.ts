@@ -41,6 +41,9 @@ test("board: 20 images, 2 frames and tags persist after reload", async ({ browse
   }
   const canvas = page.getByTestId("board-canvas");
   await expect(canvas).toBeVisible();
+  // Drop targets assume the full canvas width.
+  if (await page.getByTestId("assistant-panel").isVisible()) await page.getByTestId("toggle-assistant").click();
+  await expect(page.getByTestId("assistant-panel")).toBeHidden();
   await page.waitForFunction(() => Boolean((window as unknown as Partial<EditorWindow>).__atelierEditor));
   // Synthetic HTML5 drag-and-drop occasionally loses a drop in headless Chromium, so each
   // drop is confirmed in the editor (and the drag repeated once if it never landed).
@@ -85,4 +88,56 @@ test("board: 20 images, 2 frames and tags persist after reload", async ({ browse
   expect(((await tagged.json()) as { items: unknown[] }).items).toHaveLength(20);
   const onBoard = await page.request.get(`/api/assets?workspace_id=${wsId}&board_id=${boardId}`);
   expect(((await onBoard.json()) as { items: unknown[] }).items).toHaveLength(20);
+});
+
+test("board assistant: quick actions, attachments, and a clear answer without Claude", async ({ browser }) => {
+  const { page, slug, wsId } = await newBrand(browser, "assist");
+  await page.goto(`/w/${slug}/boards`);
+  await page.getByTestId("new-board").click();
+  await page.fill('input[aria-label="Board name"]', "Assistant board");
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.waitForURL(/boards\/[0-9a-f-]{36}/);
+  const boardId = page.url().split("/").pop()!;
+  await uploadFiles(page, wsId, images(0, 6), { boardId });
+  await page.reload();
+  await expect(page.getByTestId("board-image")).toHaveCount(6, { timeout: 60_000 });
+  await page.waitForFunction(() => Boolean((window as unknown as Partial<EditorWindow>).__atelierEditor));
+
+  // Closed by default on a narrow window like this one; the toolbar button opens it.
+  const panel = page.getByTestId("assistant-panel");
+  if (!(await panel.isVisible())) await page.getByTestId("toggle-assistant").click();
+  await expect(panel).toBeVisible();
+  const count = (type: string) =>
+    page.evaluate((t) => (window as unknown as EditorWindow).__atelierEditor.getCurrentPageShapes().filter((s) => s.type === t).length, type);
+
+  // Quick actions work on the selection, without AI, and undo in one step.
+  expect(await selectImages(page, 0, 2)).toBe(2);
+  await panel.getByRole("button", { name: "Swatches" }).click();
+  await expect.poll(() => count("atelier-swatch")).toBeGreaterThan(0);
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => count("atelier-swatch")).toBe(0);
+  expect(await selectImages(page, 0, 3)).toBe(3);
+  await panel.getByRole("button", { name: "Frame" }).click();
+  await expect.poll(() => count("frame")).toBe(1);
+  await panel.getByRole("button", { name: "Sort by colour" }).click();
+  await expect.poll(() => count("atelier-image")).toBe(6);
+
+  // An attached image is saved to the library and shown in the composer.
+  await panel.locator("input[type=file]").setInputFiles(images(6, 7));
+  await expect(page.getByTestId("assistant-attachments").locator("img")).toHaveCount(1, { timeout: 30_000 });
+
+  // This test server runs without Claude: the assistant says so instead of failing.
+  await page.getByTestId("assistant-input").fill("Sort everything by colour");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("assistant-messages")).toContainText("needs a Claude API key", { timeout: 30_000 });
+  await expect(page.getByTestId("assistant-attachments")).toHaveCount(0);
+
+  // Closing is remembered.
+  await panel.getByRole("button", { name: "Close assistant" }).click();
+  await expect(panel).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId("board-image")).toHaveCount(6, { timeout: 60_000 });
+  await expect(page.getByTestId("assistant-panel")).toBeHidden();
+  await page.getByTestId("toggle-assistant").click();
+  await expect(page.getByTestId("assistant-panel")).toBeVisible();
 });

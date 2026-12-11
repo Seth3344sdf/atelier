@@ -3,10 +3,10 @@ import "tldraw/tldraw.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createShapeId, Tldraw, useEditor, useValue, type Editor, type TLShape, type TLShapeId, type TLShapePartial } from "tldraw";
+import { createShapeId, Tldraw, useEditor, useValue, type Editor, type TLShapeId } from "tldraw";
 import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
 import { getAssetUrls } from "@tldraw/assets/selfHosted";
-import { ArrowLeft, Frame, Grid3x3, LayoutDashboard, Megaphone, PanelLeft, Palette, Search, StickyNote, Tag, Wand2 } from "lucide-react";
+import { ArrowLeft, Frame, Grid3x3, LayoutDashboard, Megaphone, PanelLeft, Palette, Search, Sparkles, StickyNote, Tag, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Input, Spinner, Textarea } from "@/components/ui/primitives";
@@ -14,14 +14,18 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { apiFetch, cn } from "@/lib/utils";
 import { canEdit, useWorkspace } from "@/components/shell/workspace-context";
-import { fitBox, gridLayout, masonryLayout } from "@/lib/board-layout";
+import { findFreeSpot, fitBox, gridLayout } from "@/lib/board-layout";
 import { SIZE_PRESETS, CHANNELS, CHANNEL_IDS, type ChannelId } from "@atelier/shared";
 import { useBoardAssets, type BoardAsset } from "./asset-store";
-import { NOTE_COLORS, shapeUtils, type ImageCardShape, type NoteShape, type SlotShape, type SwatchShape } from "./shapes";
+import { NOTE_COLORS, shapeUtils, type ImageCardShape, type NoteShape, type SlotShape } from "./shapes";
+import { occupied, placeImages } from "./placement";
+import { addNote as addNoteAt, arrangeShapes, frameShapes, imageShapes, noteSize, pullSwatches } from "./board-actions";
+import { AssistantPanel } from "./assistant-panel";
 
 interface BoardResponse {
   board: { id: string; workspace_id: string; name: string; is_moodboard: boolean; is_template: boolean; tldraw_snapshot: Record<string, unknown> | null; updated_at: string };
   pending: { id: string; asset_id: string }[];
+  pending_notes?: { id: string; note: string }[];
   assets: BoardAsset[];
   role: "owner" | "editor" | "viewer";
 }
@@ -70,10 +74,6 @@ function deriveItems(editor: Editor): ItemRow[] {
   });
 }
 
-function imageShapes(editor: Editor, ids?: TLShapeId[]): ImageCardShape[] {
-  const list = ids ? ids.map((id) => editor.getShape(id)).filter((s): s is TLShape => Boolean(s)) : editor.getSelectedShapes();
-  return list.filter((s): s is ImageCardShape => s.type === "atelier-image");
-}
 
 export function BoardEditor({ boardId }: { boardId: string }) {
   const ws = useWorkspace();
@@ -81,6 +81,29 @@ export function BoardEditor({ boardId }: { boardId: string }) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [saveState, setSaveState] = useState<"saved" | "dirty" | "saving" | "error">("saved");
   const [panelOpen, setPanelOpen] = useState(true);
+  // The assistant stays as the user left it, across boards.
+  const [assistantOpen, setAssistantOpenState] = useState(true);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("atelier:assistant-open");
+      // Unless the user chose, open it only where the canvas keeps room to work beside two panels.
+      if (saved === "0" || (saved === null && window.innerWidth < 1400)) setAssistantOpenState(false);
+    } catch {
+      // storage unavailable: default open
+    }
+  }, []);
+  const setAssistantOpen = useCallback((next: boolean | ((v: boolean) => boolean)) => {
+    setAssistantOpenState((v) => {
+      const value = typeof next === "function" ? next(v) : next;
+      try {
+        localStorage.setItem("atelier:assistant-open", value ? "1" : "0");
+      } catch {
+        // ignore
+      }
+      return value;
+    });
+  }, []);
+  const toggleAssistant = useCallback(() => setAssistantOpen((v) => !v), [setAssistantOpen]);
   const materialized = useRef<string[]>([]);
 
   const q = useQuery({
@@ -119,7 +142,10 @@ export function BoardEditor({ boardId }: { boardId: string }) {
       () => {
         setSaveState("dirty");
         if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => void save(), 1000);
+        timer.current = setTimeout(() => {
+          timer.current = null;
+          void save();
+        }, 1000);
       },
       { source: "user", scope: "document" },
     );
@@ -145,13 +171,17 @@ export function BoardEditor({ boardId }: { boardId: string }) {
     if (!editor || readonly || materialized.current.length === 0) return;
     setSaveState("dirty");
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => void save(), 300);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      void save();
+    }, 300);
   }, [editor, save, readonly]);
 
   const onMount = useCallback(
     (ed: Editor) => {
       const data = q.data!;
-      ed.user.updateUserPreferences({ colorScheme: "dark" }); // the canvas matches the room
+      // The canvas matches the room; alignment guides on while dragging (Ctrl/⌘ while dragging turns them off).
+      ed.user.updateUserPreferences({ colorScheme: "dark", isSnapMode: true });
       if (data.board.tldraw_snapshot) {
         try {
           ed.loadSnapshot({ document: data.board.tldraw_snapshot as never });
@@ -173,12 +203,23 @@ export function BoardEditor({ boardId }: { boardId: string }) {
         const assets = useBoardAssets.getState().assets;
         const placed = gridLayout(
           todo.map((p) => ({ id: p.asset_id, ...fitBox(assets[p.asset_id]?.width ?? null, assets[p.asset_id]?.height ?? null, 240) })),
-          { originX: bounds ? bounds.maxX + 80 : 0, originY: bounds ? bounds.minY : 0, columns: 4, cell: 240 },
+          { originX: bounds ? bounds.maxX + 80 : 0, originY: bounds ? bounds.minY : 0, columns: 4, cell: 240, gap: 20 },
         );
         if (placed.length) {
           ed.createShapes<ImageCardShape>(placed.map((p) => ({ id: createShapeId(), type: "atelier-image", x: p.x, y: p.y, props: { assetId: p.id, w: p.w, h: p.h } })));
         }
         materialized.current = data.pending.map((p) => p.id);
+      }
+      const notes = data.pending_notes ?? [];
+      if (notes.length && !readonly) {
+        const written = new Set(ed.getCurrentPageShapes().filter((s) => s.type === "atelier-note").map((s) => (s as NoteShape).props.text));
+        for (const n of notes.filter((x) => !written.has(x.note))) {
+          const { w, h } = noteSize(n.note);
+          const b = ed.getCurrentPageBounds();
+          const at = findFreeSpot(occupied(ed), w, h, b ? { x: b.maxX + 40 + w / 2, y: b.minY + h / 2 } : { x: w / 2, y: h / 2 });
+          ed.createShape<NoteShape>({ id: createShapeId(), type: "atelier-note", x: at.x, y: at.y, props: { w, h, text: n.note, color: NOTE_COLORS[0]! } });
+        }
+        materialized.current = [...materialized.current, ...notes.map((x) => x.id)];
       }
       // Dropped/pasted files are uploaded to the library (never embedded as data URLs).
       ed.registerExternalContentHandler("files", async ({ files, point }) => {
@@ -187,14 +228,19 @@ export function BoardEditor({ boardId }: { boardId: string }) {
         const fd = new FormData();
         fd.set("workspace_id", ws.id);
         fd.set("kind", "inspiration");
-        for (const f of images.slice(0, 20)) fd.append("files", f);
+        const batch = images.slice(0, 20);
+        for (const f of batch) fd.append("files", f);
+        if (files.length > batch.length) toast.info(`Adding the first ${batch.length} images; drop the rest in another go.`);
+        toast.info(`Uploading ${batch.length} image${batch.length > 1 ? "s" : ""} to your library…`);
         try {
           const r = await apiFetch<{ results: { id?: string; error?: string }[] }>("/api/upload", { method: "POST", body: fd });
+          const failed = r.results.filter((x) => x.error);
+          if (failed.length) toast.error(`${failed.length} file${failed.length > 1 ? "s" : ""} couldn't be added: ${failed[0]!.error}`);
           const ids = r.results.map((x) => x.id).filter((x): x is string => Boolean(x));
           const fresh = await Promise.all(ids.map((id) => apiFetch<BoardAsset>(`/api/assets/${id}`)));
           useBoardAssets.getState().add(fresh);
-          const origin = point ?? ed.getViewportPageBounds().center;
-          ed.createShapes<ImageCardShape>(fresh.map((a, i) => ({ id: createShapeId(), type: "atelier-image", x: origin.x + i * 30, y: origin.y + i * 30, props: { assetId: a.id, ...fitBox(a.width, a.height) } })));
+          // Centred on the drop point, as a tidy grid rather than a pile.
+          placeImages(ed, fresh.map((a) => ({ assetId: a.id, width: a.width, height: a.height })), { at: point, exact: Boolean(point), select: true });
         } catch (e) {
           toast.error(e);
         }
@@ -222,6 +268,8 @@ export function BoardEditor({ boardId }: { boardId: string }) {
         saveState={saveState}
         panelOpen={panelOpen}
         onTogglePanel={() => setPanelOpen((v) => !v)}
+        assistantOpen={assistantOpen}
+        onToggleAssistant={toggleAssistant}
       />
       <div className="flex min-h-0 flex-1">
         {panelOpen && !readonly && <LibraryPanel editor={editor} />}
@@ -242,8 +290,7 @@ export function BoardEditor({ boardId }: { boardId: string }) {
             const a = JSON.parse(raw) as BoardAsset;
             useBoardAssets.getState().add([a]);
             const p = editor.screenToPage({ x: e.clientX, y: e.clientY });
-            const box = fitBox(a.width, a.height);
-            editor.createShape<ImageCardShape>({ id: createShapeId(), type: "atelier-image", x: p.x - box.w / 2, y: p.y - box.h / 2, props: { assetId: a.id, ...box } });
+            placeImages(editor, [{ assetId: a.id, width: a.width, height: a.height }], { at: p, exact: true, select: true });
           }}
         >
           <Tldraw
@@ -251,9 +298,10 @@ export function BoardEditor({ boardId }: { boardId: string }) {
             onMount={onMount}
             licenseKey={process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY}
             assetUrls={TLDRAW_ASSETS}
-            components={{ PageMenu: null, InFrontOfTheCanvas: () => <Presence boardId={boardId} /> }}
+            components={{ PageMenu: null, InFrontOfTheCanvas: () => <><EmptyHint readonly={readonly} /><Presence boardId={boardId} /></> }}
           />
         </div>
+        {assistantOpen && !readonly && editor && <AssistantPanel editor={editor} boardId={boardId} onClose={() => setAssistantOpen(false)} />}
       </div>
     </div>
   );
@@ -262,7 +310,10 @@ export function BoardEditor({ boardId }: { boardId: string }) {
 // ---------------------------------------------------------------------------
 // Toolbar
 // ---------------------------------------------------------------------------
-function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onTogglePanel }: { board: BoardResponse["board"]; editor: Editor | null; readonly: boolean; saveState: string; panelOpen: boolean; onTogglePanel: () => void }) {
+function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onTogglePanel, assistantOpen, onToggleAssistant }: {
+  board: BoardResponse["board"]; editor: Editor | null; readonly: boolean; saveState: string;
+  panelOpen: boolean; onTogglePanel: () => void; assistantOpen: boolean; onToggleAssistant: () => void;
+}) {
   const ws = useWorkspace();
   const qc = useQueryClient();
   const [genOpen, setGenOpen] = useState(false);
@@ -271,76 +322,24 @@ function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onToggleP
   const selectionCount = useValue("sel", () => editor?.getSelectedShapeIds().length ?? 0, [editor]);
 
   const addNote = useCallback(() => {
-    if (!editor) return;
-    const c = editor.getViewportPageBounds().center;
-    const id = createShapeId();
-    editor.createShape<NoteShape>({ id, type: "atelier-note", x: c.x - 100, y: c.y - 80, props: { color: NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)]! } });
-    editor.select(id);
-    editor.setEditingShape(id);
+    if (editor) addNoteAt(editor, "", { edit: true });
   }, [editor]);
 
   const swatches = useCallback(() => {
     if (!editor) return;
-    const imgs = imageShapes(editor);
-    if (!imgs.length) return toast.info("Select one or more images to pull swatches from");
-    const assets = useBoardAssets.getState().assets;
-    const shapes: TLShapePartial<SwatchShape>[] = [];
-    for (const img of imgs) {
-      const b = editor.getShapePageBounds(img.id)!;
-      const pal = (assets[img.props.assetId]?.palette ?? []).slice(0, 5);
-      if (!pal.length) toast.info("Palette not ready yet for one image — try again in a moment");
-      pal.forEach((p, i) => shapes.push({ id: createShapeId(), type: "atelier-swatch", x: b.minX + i * 72, y: b.maxY + 16, props: { w: 64, h: 84, hex: p.hex, label: `${Math.round(p.proportion * 100)}%` } }));
-    }
-    editor.createShapes(shapes);
+    if (!pullSwatches(editor)) toast.info("Select one or more images to pull swatches from");
   }, [editor]);
 
   const frame = useCallback(() => {
     if (!editor) return;
-    const ids = editor.getSelectedShapeIds().filter((id) => editor.getShape(id)?.type !== "frame");
-    if (ids.length < 1) return toast.info("Select the shapes to group into a frame");
-    const b = editor.getSelectionPageBounds()!;
-    const id = createShapeId();
-    const pad = 32;
-    const count = editor.getCurrentPageShapes().filter((s) => s.type === "frame").length;
-    // Explicit page parent: otherwise tldraw nests the new frame inside any frame that contains its origin.
-    editor.createShape({ id, type: "frame", parentId: editor.getCurrentPageId(), x: b.minX - pad, y: b.minY - pad - 8, props: { w: b.width + pad * 2, h: b.height + pad * 2 + 8, name: `Group ${count + 1}` } });
-    editor.sendToBack([id]);
-    editor.reparentShapes(ids, id);
+    const id = frameShapes(editor, editor.getSelectedShapeIds());
+    if (!id) return toast.info("Select the shapes to group into a frame");
     editor.select(id);
   }, [editor]);
 
   const arrange = useCallback(
     (mode: "grid" | "masonry") => {
-      if (!editor) return;
-      const sel = editor.getSelectedShapes();
-      // Arrange inside a selected frame, the current selection, or everything at the top level.
-      const frameSel = sel.length === 1 && sel[0]!.type === "frame" ? sel[0]! : null;
-      const targets = frameSel
-        ? editor.getSortedChildIdsForParent(frameSel.id).map((id) => editor.getShape(id)!).filter((s) => s.type !== "frame")
-        : sel.length > 1
-          ? sel
-          : editor.getCurrentPageShapesSorted().filter((s) => s.parentId === editor.getCurrentPageId() && s.type !== "frame");
-      if (targets.length < 2) return;
-      const local = frameSel !== null;
-      const bounds = local ? { minX: 32, minY: 40 } : editor.getSelectionPageBounds() ?? editor.getCurrentPageBounds() ?? { minX: 0, minY: 0 };
-      const items = targets.map((s) => ({ id: s.id, w: (s.props as { w: number }).w, h: (s.props as { h: number }).h }));
-      const placed = mode === "grid" ? gridLayout(items, { originX: bounds.minX, originY: bounds.minY }) : masonryLayout(items, { originX: bounds.minX, originY: bounds.minY });
-      editor.run(() => {
-        for (const p of placed) {
-          const s = editor.getShape(p.id as TLShapeId)!;
-          const resizable = s.type === "atelier-image" || s.type === "atelier-slot";
-          if (local) editor.updateShape({ id: s.id, type: s.type, x: p.x, y: p.y, rotation: 0, ...(resizable ? { props: { w: p.w, h: p.h } } : {}) });
-          else {
-            const parentPoint = editor.getPointInParentSpace(s.id, { x: p.x, y: p.y });
-            editor.updateShape({ id: s.id, type: s.type, x: parentPoint.x, y: parentPoint.y, rotation: 0, ...(resizable ? { props: { w: p.w, h: p.h } } : {}) });
-          }
-        }
-        if (frameSel) {
-          const maxX = Math.max(...placed.map((p) => p.x + p.w)) + 32;
-          const maxY = Math.max(...placed.map((p) => p.y + p.h)) + 32;
-          editor.updateShape({ id: frameSel.id, type: "frame", props: { w: maxX, h: maxY } });
-        }
-      });
+      if (editor) arrangeShapes(editor, mode);
     },
     [editor],
   );
@@ -368,7 +367,7 @@ function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onToggleP
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || editor.getEditingShapeId()) return;
       const k = e.code;
-      const map: Record<string, () => void> = { KeyN: addNote, KeyF: frame, KeyG: () => arrange("grid"), KeyM: () => arrange("masonry"), KeyS: swatches, KeyT: () => void tag(), KeyI: () => setGenOpen(true) };
+      const map: Record<string, () => void> = { KeyN: addNote, KeyF: frame, KeyG: () => arrange("grid"), KeyM: () => arrange("masonry"), KeyS: swatches, KeyT: () => void tag(), KeyI: () => setGenOpen(true), KeyA: onToggleAssistant };
       if (map[k]) {
         e.preventDefault();
         map[k]!();
@@ -376,7 +375,7 @@ function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onToggleP
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [editor, readonly, addNote, frame, arrange, swatches, tag]);
+  }, [editor, readonly, addNote, frame, arrange, swatches, tag, onToggleAssistant]);
 
   async function rename() {
     if (name.trim() && name !== board.name) await apiFetch(`/api/boards/${board.id}`, { method: "PATCH", body: JSON.stringify({ name: name.trim() }) }).catch((e) => toast.error(e));
@@ -401,6 +400,10 @@ function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onToggleP
           <Tool icon={Wand2} label="Generate onto the board (Alt+I)" onClick={() => setGenOpen(true)} />
           {selectionCount > 0 && <span className="ml-1 text-xs text-muted-foreground">{selectionCount} selected</span>}
           <div className="ml-auto flex items-center gap-2">
+            <button type="button" onClick={onToggleAssistant} aria-pressed={assistantOpen} data-testid="toggle-assistant" title="Assistant (Alt+A)"
+              className={cn("flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors", assistantOpen ? "border-ink/30 bg-ink/[0.07] text-ink" : "border-border text-muted-foreground hover:text-ink")}>
+              <Sparkles className="size-3.5" /> Assistant
+            </button>
             <label className="flex items-center gap-1 text-xs text-muted-foreground">
               <input
                 type="checkbox"
@@ -465,12 +468,10 @@ function LibraryPanel({ editor }: { editor: Editor | null }) {
   });
   const items = list.data?.pages.flatMap((p) => p.items) ?? [];
 
-  function addAtCenter(a: BoardAsset, offset = 0) {
+  function add(a: BoardAsset) {
     if (!editor) return;
     useBoardAssets.getState().add([a]);
-    const c = editor.getViewportPageBounds().center;
-    const box = fitBox(a.width, a.height);
-    editor.createShape<ImageCardShape>({ id: createShapeId(), type: "atelier-image", x: c.x - box.w / 2 + offset, y: c.y - box.h / 2 + offset, props: { assetId: a.id, ...box } });
+    placeImages(editor, [{ assetId: a.id, width: a.width, height: a.height }], { select: true });
   }
 
   return (
@@ -484,20 +485,26 @@ function LibraryPanel({ editor }: { editor: Editor | null }) {
       </div>
       <div className="grid flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto p-2" data-testid="library-panel">
         {list.isLoading && <Spinner />}
-        {items.map((a, i) => (
-          <img
+        {items.map((a) => (
+          <button
             key={a.id}
-            src={a.thumb_url}
-            alt={a.caption ?? ""}
+            type="button"
             draggable
             data-testid="panel-asset"
+            aria-label={`Add ${a.caption ?? "image"} to the board`}
+            title="Drag onto the board, or double-click (Enter) to add it"
             onDragStart={(e) => {
               e.dataTransfer.setData(ASSET_MIME, JSON.stringify(a));
               e.dataTransfer.effectAllowed = "copy";
+              const img = e.currentTarget.querySelector("img");
+              if (img) e.dataTransfer.setDragImage(img, img.width / 2, img.height / 2);
             }}
-            onDoubleClick={() => addAtCenter(a, (i % 5) * 20)}
-            className="aspect-square w-full cursor-grab rounded border object-cover"
-          />
+            onDoubleClick={() => add(a)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(a); } }}
+            className="group relative aspect-square w-full cursor-grab overflow-hidden rounded border border-border transition-[border-color,transform] duration-150 hover:border-ink/40 active:cursor-grabbing active:scale-[0.97]"
+          >
+            <img src={a.thumb_url} alt="" draggable={false} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
+          </button>
         ))}
         {list.hasNextPage && (
           <button className="col-span-2 py-2 text-xs underline" onClick={() => void list.fetchNextPage()}>Load more</button>
@@ -505,6 +512,28 @@ function LibraryPanel({ editor }: { editor: Editor | null }) {
         {!list.isLoading && items.length === 0 && <p className="col-span-2 p-2 text-xs text-muted-foreground">No images yet.</p>}
       </div>
     </aside>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Empty board: how to start, and how to move around.
+// ---------------------------------------------------------------------------
+function EmptyHint({ readonly }: { readonly: boolean }) {
+  const editor = useEditor();
+  const empty = useValue("empty", () => editor.getCurrentPageShapeIds().size === 0, [editor]);
+  if (!empty) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[200] grid place-items-center p-8" data-testid="board-empty-hint">
+      <div className="max-w-md text-center">
+        <p className="font-serif text-[30px] leading-tight text-ink">{readonly ? "Nothing on this board yet" : "Start your board"}</p>
+        {!readonly && (
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            Drag images in from the library, drop files from your computer, or ask the assistant to pull a starting set together.
+          </p>
+        )}
+        <p className="eyebrow mt-5 text-muted-foreground">Scroll to pan · Pinch or ⌘/Ctrl + scroll to zoom · Space + drag to move</p>
+      </div>
+    </div>
   );
 }
 

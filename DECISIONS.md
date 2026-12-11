@@ -154,7 +154,7 @@ Decisions made while building Atelier, with the reason for each. Newest sections
 - **Fallbacks everywhere.** The harness runs only with the Claude provider, a real image provider and `TASTE_HARNESS=on`. Any failure falls back silently and logs a warning: heuristic profile, assembled prompt, embedding brand match. Every call goes through `aiCall` (timeout, retries, cost log), uses structured outputs validated by Zod with one corrective retry, and the server-side refusal fallback. A refusal is not retried.
 - **Cost per action** (estimates at Opus 5.5 list prices of $4/$20 per million tokens): learning about $0.15–0.30 per rebuild; directing about $0.03; judging about $0.05 per set of four; a refinement round about $0.05 plus the regenerated images.
 - **Measured, not claimed.** `scripts/taste-eval.ts <slug>` hides 25% of a brand's own images and learns from the rest. A blind judge then scores the hidden images against the same number of other workspaces' images, given only the written grammar. The heuristic v1 brief is judged the same way as a baseline. It reports ROC AUC, accuracy at the threshold, mean scores and the run's cost. `--dry-run` prints the plan and an estimate. Caveat: on the seeded data the "other" images are stock photos, an easy contrast; a real test needs two brands that look alike.
-- **Not yet run against the real API.** This session has no Claude key. Unit tests cover the request shapes, validation and retry, refusal, the example picking, reference choice and refinement merging with a fake client (`tests/unit/taste-harness.test.ts`).
+- **Run against the real API.** On the demo brand, learning took 69 s and $0.26. The eval (learn from 28 images, hide 10, add 10 from other workspaces; $0.50) gave the Claude grammar an AUC of 1.00, against 0.49 for the v1 heuristic brief. Mean scores were 46 for hidden brand images and 5 for others. The scores separate well but are not calibrated (hidden brand images average 46, not 85+); small sample, easy negatives. Unit tests cover the request shapes, validation and retry, refusal, the example picking, reference choice and refinement merging with a fake client (`tests/unit/taste-harness.test.ts`).
 - **Prompt hygiene, found with real fal.ai output.** The format line said "Instagram post", and the model drew an Instagram header into a picture. It now describes the frame ("one full-bleed portrait image, 1080×1350px … no app interface"). A new line asks for no lettering unless the task requests it. The local brief offers recurring subjects as motifs, not as "build every frame around".
 - **Tests never spend money.** The Playwright suite now starts its own dev server on port 3100 with every AI provider forced to local, instead of reusing a dev server that may hold real keys.
 - **fal.ai in the cloud sandbox.** The key is a network secret on the environment, and the proxy adds it to `queue.fal.run` and `rest.fal.ai`. `.env.local` holds `FAL_KEY=proxy-injected`, and the dev server runs with `NODE_USE_ENV_PROXY=1` so Node's fetch uses the proxy. `v3.fal.media` and `v3b.fal.media` (the result CDN) are allowed hosts. Embeddings stay local.
@@ -182,3 +182,43 @@ Decisions made while building Atelier, with the reason for each. Newest sections
 - **Create (Studio).** "New image" or "Edit an image" replaces eight mode tabs. The six edit tools only appear once you are editing, next to a large "choose an image" target. Dropdowns became chips (`FormatPicker`, `Segmented`, `Toggle` in `components/ui/choice.tsx`); "More options" holds the specific references and the exact prompt. Generate is pinned to the bottom of the panel and says what is missing. Results read as images with one caption line.
 - **Library.** Tabs for the common origins (All, Saved, Uploaded, Generated, Stock), search, and a "Filters" button with an active count that opens tag, origin, licence, board and colour. Deep-linked filters open the panel. Cards are image-first: tags appear on hover; status badges (analysing, owned, brand match, similarity) stay visible.
 - **Landing.** The three pairings as the hero, each plate captioned like a mission photograph with its source; then the product in three frames (untreated references → the learned look → one plate cropped to Story, Post and Square), four more plates, three principles (private by default, no scraping, your look stays yours) and a closing call to action.
+
+## Board feel and the board assistant (post-M12)
+- **Performance was already fine; feel was not.** Measured in headless Chromium, 12 and 162 cards both pan, zoom and drag at a 16.7 ms median frame (60 fps), with no frame over 34 ms. So the work went into how the board behaves, not raw speed.
+- **Feel.**
+  - Cards fade in when their thumbnail arrives, and lift (scale 1.015, deeper shadow) while dragged.
+  - Snapping is on.
+  - Cards swap in the original once they are shown above 560 device pixels wide. Only cards in view do this, so zooming into one corner of a 160-image board loads one original, not 160.
+  - New images (drops, library double-click, "more like this", the assistant) land in the nearest free space and settle in over 320 ms. They never land on top of other cards (`findFreeSpot`).
+  - Arrange animates (380 ms), except when the assistant applies a batch. An empty board shows a hint.
+  - Scrolling the library or the assistant never moves the canvas.
+- **The assistant** (`lib/board-assistant.ts`, `components/board/assistant-panel.tsx`, `POST /api/boards/:id/assistant`).
+  - A chat beside the canvas, open by default where the window is at least 1400 px wide and remembered after that.
+  - Claude gets the board as compact text: every shape with id, type, position, size, caption, top colours, tags, note text, frame and selection, plus the viewport. It also gets the brand's learned essence and any images attached to the message (512 px).
+  - Tools, all strict:
+    - `search_library`, `find_similar` and `look_at` (up to 6 images) run on the server.
+    - `edit_board` returns actions: arrange, frame, note, swatches, add_images, delete, select, zoom_to.
+    - `generate_images` starts a normal generation with the brand's taste and places slots that fill in. It costs credits, so the prompt says to use it only when asked.
+  - Manual loop, up to 8 turns, effort `low`, through `aiCall` (cost log, timeout, retry) with the server-side refusal fallback.
+  - One request costs about $0.03–0.08 and takes 11–17 s (measured).
+- **The browser applies the edits, as one undo step.**
+  - The canvas state lives in the browser and autosaves from there, so the server only validates.
+  - Shape ids must be on the board; asset ids must be in the workspace; hexes must be well-formed; text is bounded.
+  - Claude drops tldraw's `shape:` prefix about half the time, so both forms are accepted (`resolveShapeId`).
+  - Unknown ids are reported back to Claude ("2 shape ids were not on the board"), so it does not claim changes that did not happen.
+  - The reply lists what changed ("arranged 12 in a grid · added a note · added 6 swatches") with an Undo link.
+- **Layout rules for assistant edits.**
+  - Several groups in one reply (several arranges, or several frames, however Claude ordered them) are laid out side by side on one row, each clear of everything else. A frame never covers shapes that are not in it.
+  - Notes are sized to their text. Notes and swatches anchored to an image inside a frame go beside or under the frame.
+  - Afterwards the camera frames everything that changed. Without a `zoom_to` it moves only when something landed off-screen, and never zooms in.
+  - Three canned cases cover this with the real canvas code and no Claude call: interleaved frames, frame per group, one frame around scattered images.
+- **Attachments.**
+  - Images dropped, pasted or attached in the panel upload to the library as inspiration, the same as any upload: private, training off.
+  - Dragging a library card into the panel attaches it without re-uploading.
+- **Quick actions without AI:** Tidy, Sort by colour (hue of the most saturated significant colour; neutrals last, light to dark), Frame, Swatches, More like this.
+- **Without Claude** (no key, or `LLM_PROVIDER=local` as in e2e), the assistant says it needs a key, and the quick actions still work.
+- **Conversation** is kept per board in the browser (last 30 messages), not on the server.
+- **Fixed on the way.**
+  - Seeded and template notes (`board_items` rows with no shape) were never shown. They now appear once and are saved as shapes.
+  - The leave-page warning showed after every save; the save timer now clears when it fires.
+

@@ -1,11 +1,13 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   BaseBoxShapeUtil,
   HTMLContainer,
   T,
   stopEventPropagation,
+  useEditor,
   useIsEditing,
+  useValue,
   type RecordProps,
   type TLBaseShape,
 } from "tldraw";
@@ -33,15 +35,51 @@ export class ImageCardUtil extends BaseBoxShapeUtil<ImageCardShape> {
   }
 }
 
+/** Thumbnails are 480px wide: past this many device pixels on screen, load the original. */
+const THUMB_LIMIT = 560;
+
 function ImageCard({ shape }: { shape: ImageCardShape }) {
+  const editor = useEditor();
   const asset = useBoardAssets((s) => s.assets[shape.props.assetId]);
+  // Booleans, so a card re-renders only when it crosses a threshold, not on every zoom frame.
+  // Only cards in view fetch their original: zooming into one corner of a big board stays light.
+  const sharp = useValue(
+    "needs-original",
+    () => shape.props.w * editor.getZoomLevel() * (window.devicePixelRatio || 1) > THUMB_LIMIT && !editor.getCulledShapes().has(shape.id),
+    [editor, shape.id, shape.props.w],
+  );
+  const lifted = useValue("lifted", () => editor.isIn("select.translating") && editor.getSelectedShapeIds().includes(shape.id), [editor, shape.id]);
+  const [wantOriginal, setWantOriginal] = useState(false);
+  const [thumbReady, setThumbReady] = useState(false);
+  const [originalReady, setOriginalReady] = useState(false);
+  // Once the original is loaded it stays: zooming back out must not flicker.
+  useEffect(() => {
+    if (sharp) setWantOriginal(true);
+  }, [sharp]);
+  const fill = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" } as const;
   return (
-    <HTMLContainer style={{ width: shape.props.w, height: shape.props.h, borderRadius: 6, overflow: "hidden", background: "#eee", boxShadow: "0 1px 4px rgba(0,0,0,.15)" }}>
-      {asset ? (
-        <img src={shape.props.w > 480 ? asset.url : asset.thumb_url} alt={asset.caption ?? ""} draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} data-testid="board-image" />
-      ) : (
-        <div style={{ display: "grid", placeItems: "center", height: "100%", color: "#999", fontSize: 12 }}>image unavailable</div>
-      )}
+    <HTMLContainer style={{ width: shape.props.w, height: shape.props.h }}>
+      <div
+        style={{
+          position: "relative", width: "100%", height: "100%", borderRadius: 6, overflow: "hidden", background: "#1c1c22",
+          boxShadow: lifted ? "0 18px 40px -12px rgba(0,0,0,.75), 0 0 0 1px rgba(242,239,232,.12)" : "0 2px 10px -4px rgba(0,0,0,.6)",
+          transform: lifted ? "scale(1.015)" : "scale(1)",
+          transition: "transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms ease",
+        }}
+      >
+        {asset ? (
+          <>
+            <img src={asset.thumb_url} alt={asset.caption ?? ""} draggable={false} decoding="async" onLoad={() => setThumbReady(true)}
+              style={{ ...fill, opacity: thumbReady ? 1 : 0, transition: "opacity 260ms ease" }} data-testid="board-image" />
+            {wantOriginal && (
+              <img src={asset.url} alt="" aria-hidden draggable={false} decoding="async" onLoad={() => setOriginalReady(true)}
+                style={{ ...fill, opacity: originalReady ? 1 : 0, transition: "opacity 200ms ease" }} data-testid="board-image-original" />
+            )}
+          </>
+        ) : (
+          <div style={{ display: "grid", placeItems: "center", height: "100%", color: "#a3a099", fontSize: 12 }}>image unavailable</div>
+        )}
+      </div>
     </HTMLContainer>
   );
 }
@@ -181,14 +219,14 @@ function Slot({ shape, util }: { shape: SlotShape; util: GenerationSlotUtil }) {
   }, [generationId, status, index, assetId, add, util, shape.id]);
 
   return (
-    <HTMLContainer style={{ width: shape.props.w, height: shape.props.h, borderRadius: 6, overflow: "hidden", border: asset ? "none" : "2px dashed #c2512f", background: asset ? "#eee" : "#fff7f3" }} data-testid="generation-slot">
+    <HTMLContainer style={{ width: shape.props.w, height: shape.props.h, borderRadius: 6, overflow: "hidden", border: asset ? "none" : "1px dashed rgba(242,239,232,.28)", background: "#131317" }} data-testid="generation-slot">
       {asset ? (
         <img src={asset.thumb_url} alt={shape.props.prompt} draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />
       ) : (
-        <div style={{ display: "grid", placeItems: "center", height: "100%", padding: 16, textAlign: "center", font: "12px system-ui", color: "#8a3b22" }}>
+        <div style={{ display: "grid", placeItems: "center", height: "100%", padding: 16, textAlign: "center", font: "12px system-ui", color: "#f2efe8" }}>
           <div>
-            <div style={{ fontWeight: 600, marginBottom: 6 }}>{status === "failed" ? "Generation failed" : status === "running" ? "Generating…" : "Queued…"}</div>
-            <div style={{ color: "#a0705f" }}>{shape.props.prompt.slice(0, 120)}</div>
+            <div style={{ fontWeight: 600, marginBottom: 6, color: status === "failed" ? "#ff7a6b" : "#e6bf66" }}>{status === "failed" ? "Generation failed" : status === "running" ? "Generating…" : "Queued…"}</div>
+            <div style={{ color: "#a3a099" }}>{shape.props.prompt.slice(0, 120)}</div>
           </div>
         </div>
       )}
