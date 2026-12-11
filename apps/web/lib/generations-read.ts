@@ -21,10 +21,10 @@ export interface GenerationView {
   credits_used: number;
   created_at: Date;
   finished_at: Date | null;
-  outputs: (Pick<AssetRow, "id" | "width" | "height" | "palette" | "tags" | "caption"> & { url: string; thumb_url: string; brand_match: number | null; flagged: boolean; rating: string | null })[];
+  outputs: (Pick<AssetRow, "id" | "width" | "height" | "palette" | "tags" | "caption"> & { url: string; thumb_url: string; brand_match: number | null; flagged: boolean; rating: string | null; review: { note: string; defects: string[]; refined: boolean } | null })[];
 }
 
-type Row = Omit<GenerationView, "outputs" | "mode"> & { output_asset_ids: string[]; params: { mode?: string }; scores: { asset_id: string; flagged: boolean }[] | null };
+type Row = Omit<GenerationView, "outputs" | "mode"> & { output_asset_ids: string[]; params: { mode?: string }; scores: { asset_id: string; flagged: boolean; critic?: { note: string; defects: string[]; refined?: boolean } }[] | null };
 
 /** Generations with their output images (signed URLs) and the caller's current rating per output. */
 export async function readGenerations(userId: string, where: { id?: string; workspaceId?: string; campaignId?: string; limit?: number }): Promise<GenerationView[]> {
@@ -56,7 +56,9 @@ export async function readGenerations(userId: string, where: { id?: string; work
         const a = byId.get(id);
         if (!a) return [];
         const { storage_path: _s, thumb_path: _t, hotlink_url: _h, ...rest } = a;
-        return [{ ...rest, flagged: scores?.find((s) => s.asset_id === id)?.flagged ?? false, rating: rated.get(id) ?? null }];
+        const s = scores?.find((x) => x.asset_id === id);
+        const review = s?.critic ? { note: s.critic.note, defects: s.critic.defects, refined: Boolean(s.critic.refined) } : null;
+        return [{ ...rest, flagged: s?.flagged ?? false, rating: rated.get(id) ?? null, review }];
       }),
     }));
   });

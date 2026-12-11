@@ -76,6 +76,10 @@ const schema = z.object({
   ADMIN_EMAILS: z.string().default(""),
   FEATURE_LORA_TRAINING: bool,
   BRAND_MATCH_THRESHOLD: z.coerce.number().min(0).max(1).default(0.6),
+  /** Taste harness v2 (Claude learns, directs and judges). Runs only with the Claude provider and a real image provider. */
+  TASTE_HARNESS: z.enum(["on", "off"]).default("on"),
+  /** Rounds in which images Claude scores below the threshold are regenerated from its revised prompt (0 = never). */
+  TASTE_REFINE_ROUNDS: z.coerce.number().int().min(0).max(2).default(1),
 });
 
 export type Env = z.infer<typeof schema> & {

@@ -1,6 +1,6 @@
 import "server-only";
 import { serviceDb, parseVector, type TxSql } from "../db";
-import type { TastePaletteEntry } from "@atelier/shared";
+import type { StoredTasteGrammar, TastePaletteEntry } from "@atelier/shared";
 
 export interface TasteProfile {
   id: string;
@@ -19,13 +19,15 @@ export interface TasteProfile {
   centroid: number[] | null;
   reference_asset_ids: string[];
   source_asset_count: number;
+  /** Claude's visual grammar (taste harness v2); null for heuristic profiles. */
+  grammar: StoredTasteGrammar | null;
   created_at: Date;
 }
 
 type Row = Omit<TasteProfile, "centroid"> & { centroid_embedding: string | null };
 
 const COLS = `id, workspace_id, version, is_active, source, palette, composition, typography, mood, subjects, lighting,
-  style_brief, negative_brief, centroid_embedding::text as centroid_embedding, reference_asset_ids, source_asset_count, created_at`;
+  style_brief, negative_brief, centroid_embedding::text as centroid_embedding, reference_asset_ids, source_asset_count, grammar, created_at`;
 
 function map(r: Row): TasteProfile {
   const { centroid_embedding, ...rest } = r;

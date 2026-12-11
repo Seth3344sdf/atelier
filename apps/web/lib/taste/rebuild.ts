@@ -2,6 +2,7 @@ import "server-only";
 import { serviceDb, parseVector, toVector } from "../db";
 import { llmProvider } from "../providers/llm";
 import { aggregateTaste, shouldRebuild, type BrandKitInput, type TasteSourceAsset, type WeightClass } from "./aggregate";
+import { synthesizeGrammar } from "./harness";
 
 interface SourceRow {
   id: string;
@@ -57,7 +58,11 @@ export async function rebuildTaste(workspaceId: string, opts: { force?: boolean;
     return null;
   }
   const agg = aggregateTaste(assets, kit);
-  const brief = await llmProvider().writeTasteBrief(
+  // Taste harness v2: Claude reads the images themselves. Without it, the brief is written from the aggregates.
+  const grammar = await synthesizeGrammar(workspaceId, kit, agg);
+  const brief = grammar
+    ? { style_brief: grammar.style_brief, negative_brief: grammar.negative_brief, composition_rules: grammar.composition_rules, lighting_rules: grammar.lighting_rules }
+    : await llmProvider().writeTasteBrief(
     {
       brandName: kit.brand_name ?? "",
       industry: kit.industry ?? "",
@@ -74,19 +79,20 @@ export async function rebuildTaste(workspaceId: string, opts: { force?: boolean;
     },
     workspaceId,
   );
+  const mood = grammar ? grammar.mood.map((term, i, all) => ({ term, weight: (all.length - i) / all.length })) : agg.mood;
   return sql.begin(async (tx) => {
     await tx`select pg_advisory_xact_lock(hashtext(${`taste:${workspaceId}`}))`;
     const [v] = await tx<{ next: number }[]>`select coalesce(max(version), 0) + 1 as next from taste_profiles where workspace_id = ${workspaceId}`;
     await tx`update taste_profiles set is_active = false where workspace_id = ${workspaceId} and is_active`;
     const [row] = await tx<{ id: string }[]>`
       insert into taste_profiles (workspace_id, version, is_active, source, palette, composition, typography, mood, subjects,
-        lighting, style_brief, negative_brief, centroid_embedding, reference_asset_ids, source_asset_count)
+        lighting, style_brief, negative_brief, centroid_embedding, reference_asset_ids, source_asset_count, grammar)
       values (${workspaceId}, ${v!.next}, true, 'auto', ${tx.json(agg.palette as never)},
         ${tx.json({ rules: brief.composition_rules, observed: agg.composition } as never)},
-        ${tx.json(agg.typography as never)}, ${tx.json(agg.mood as never)}, ${tx.json(agg.subjects as never)},
+        ${tx.json(agg.typography as never)}, ${tx.json(mood as never)}, ${tx.json(agg.subjects as never)},
         ${tx.json({ rules: brief.lighting_rules, observed: agg.lighting } as never)},
         ${brief.style_brief}, ${brief.negative_brief}, ${agg.centroid ? toVector(agg.centroid) : null}::vector,
-        ${agg.referenceIds}, ${agg.sourceCount})
+        ${agg.referenceIds}, ${agg.sourceCount}, ${grammar ? tx.json(grammar as never) : null})
       returning id`;
     return row!.id;
   });
@@ -104,10 +110,10 @@ export async function editTaste(workspaceId: string, userId: string, edit: { sty
     const mood = edit.mood ? tx.json(edit.mood.map((term) => ({ term, weight: 1 / edit.mood!.length })) as never) : null;
     const [row] = await tx<{ id: string }[]>`
       insert into taste_profiles (workspace_id, version, is_active, source, palette, composition, typography, mood, subjects, lighting,
-        style_brief, negative_brief, centroid_embedding, reference_asset_ids, source_asset_count, created_by)
+        style_brief, negative_brief, centroid_embedding, reference_asset_ids, source_asset_count, created_by, grammar)
       select workspace_id, ${v!.next}, true, 'edit', coalesce(${edit.palette ? tx.json(edit.palette as never) : null}::jsonb, palette),
         composition, typography, coalesce(${mood}::jsonb, mood), subjects, lighting, ${edit.style_brief}, ${edit.negative_brief},
-        centroid_embedding, reference_asset_ids, source_asset_count, ${userId}
+        centroid_embedding, reference_asset_ids, source_asset_count, ${userId}, grammar
       from taste_profiles where id = ${cur.id}
       returning id`;
     return row!.id;
@@ -123,9 +129,9 @@ export async function restoreTaste(workspaceId: string, userId: string, profileI
     await tx`update taste_profiles set is_active = false where workspace_id = ${workspaceId} and is_active`;
     const [row] = await tx<{ id: string }[]>`
       insert into taste_profiles (workspace_id, version, is_active, source, palette, composition, typography, mood, subjects, lighting,
-        style_brief, negative_brief, centroid_embedding, reference_asset_ids, source_asset_count, created_by)
+        style_brief, negative_brief, centroid_embedding, reference_asset_ids, source_asset_count, created_by, grammar)
       select workspace_id, ${v!.next}, true, 'edit', palette, composition, typography, mood, subjects, lighting,
-        style_brief, negative_brief, centroid_embedding, reference_asset_ids, source_asset_count, ${userId}
+        style_brief, negative_brief, centroid_embedding, reference_asset_ids, source_asset_count, ${userId}, grammar
       from taste_profiles where id = ${profileId} and workspace_id = ${workspaceId}
       returning id`;
     if (!row) throw new Error("version not found");

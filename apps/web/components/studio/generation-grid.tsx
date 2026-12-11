@@ -18,6 +18,8 @@ export interface GenOutput {
   brand_match: number | null;
   flagged: boolean;
   rating: string | null;
+  /** Claude's review (taste harness): one-line note, defects, and whether it was regenerated. */
+  review?: { note: string; defects: string[]; refined: boolean } | null;
 }
 
 export interface Generation {
@@ -47,11 +49,14 @@ export function useGeneration(id: string | null) {
   });
 }
 
-export function BrandMatchBadge({ score, flagged }: { score: number | null; flagged?: boolean }) {
+export function BrandMatchBadge({ score, flagged, review }: { score: number | null; flagged?: boolean; review?: GenOutput["review"] }) {
   if (score == null) return null;
   const low = flagged ?? score < TASTE_RULES.brandMatchThreshold;
+  const why = review
+    ? `Claude's review: ${review.note}${review.defects.length ? ` (${review.defects.map((d) => d.replace(/_/g, " ")).join(", ")})` : ""}${review.refined ? " · regenerated once to fix the first attempt" : ""}`
+    : low ? "Below your brand-match threshold — check before using" : "Brand match";
   return (
-    <Badge tone={low ? "warning" : "success"} className="bg-white/95 shadow-sm" data-testid="brand-match" title={low ? "Below your brand-match threshold — check before using" : "Brand match"}>
+    <Badge tone={low ? "warning" : "success"} className="bg-white/95 shadow-sm" data-testid="brand-match" title={why}>
       {low && <AlertTriangle className="mr-1 size-3" />}
       {Math.round(score * 100)}% brand
     </Badge>
@@ -109,7 +114,7 @@ export function GenerationGrid({ generationId, columns = 4, selectable, selected
                 <img src={o.thumb_url} alt={o.caption ?? "Generated image"} className="w-full" style={{ aspectRatio: `${o.width ?? g.width}/${o.height ?? g.height}` }} />
               </button>
               <figcaption className="absolute inset-x-0 top-0 flex items-start justify-between p-2">
-                <BrandMatchBadge score={o.brand_match} flagged={o.flagged} />
+                <BrandMatchBadge score={o.brand_match} flagged={o.flagged} review={o.review} />
                 {selectable && <input type="checkbox" checked={selected?.has(o.id) ?? false} onChange={() => onToggle?.(o.id)} aria-label="Pick" className="size-4" />}
               </figcaption>
               <div className="absolute inset-x-0 bottom-0 flex justify-end p-2 opacity-100 transition md:opacity-0 md:group-hover:opacity-100">

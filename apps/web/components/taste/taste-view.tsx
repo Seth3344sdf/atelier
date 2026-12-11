@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { History, Pencil, RefreshCw, Sparkles, ThumbsDown, ThumbsUp, Heart, Cpu } from "lucide-react";
-import type { SeedMeter as Meter, TastePaletteEntry } from "@atelier/shared";
+import type { SeedMeter as Meter, StoredTasteGrammar, TastePaletteEntry } from "@atelier/shared";
 import { contrastText, TASTE_RULES } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, EmptyState, ErrorState, Label, PageHeader, Skeleton, Textarea, Input } from "@/components/ui/primitives";
@@ -19,6 +19,7 @@ interface Overview {
     composition: { rules?: string[]; observed?: Weighted[] }; lighting: { rules?: string[]; observed?: Weighted[] };
     typography: { fonts?: { family: string; role?: string }[]; observed?: string[] };
     style_brief: string; negative_brief: string; source_asset_count: number; created_at: string;
+    grammar: StoredTasteGrammar | null;
   } | null;
   history: { id: string; version: number; source: string; is_active: boolean; created_at: string; source_asset_count: number }[];
   references: { id: string; thumb_url: string; caption: string | null; origin: string }[];
@@ -98,6 +99,7 @@ export function TasteView() {
                 ))}
               </div>
             </section>
+            {t.grammar && <Grammar g={t.grammar} />}
             {editing ? (
               <BriefEditor t={t} onDone={() => { setEditing(false); void refresh(); }} />
             ) : (
@@ -154,6 +156,42 @@ export function TasteView() {
           </aside>
         </div>
       )}
+    </div>
+  );
+}
+
+/** What Claude learned from looking at the images together (taste harness v2). */
+function Grammar({ g }: { g: StoredTasteGrammar }) {
+  const confidence = { low: "Low confidence: add more of your own work", medium: "Medium confidence", high: "High confidence" }[g.confidence];
+  return (
+    <Card className="p-5" data-testid="taste-grammar">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="eyebrow text-muted-foreground">What Atelier learned</p>
+        <p className="text-xs text-muted-foreground">{confidence} · from {g.images_seen} images</p>
+      </div>
+      <p className="text-gold mt-3 inline-block font-serif text-[28px] italic leading-snug">{g.essence}</p>
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+        <List title="Signature moves" items={g.signature_moves} />
+        <List title="Never" items={g.never} />
+        {g.materials.length > 0 && <List title="Materials and finish" items={g.materials} />}
+        {g.motifs.length > 0 && <List title="Motifs, when invited" items={g.motifs.map((m) => `${m.motif}: ${m.use_when}`)} />}
+      </div>
+      <p className="mt-5 text-sm"><span className="font-medium">Palette use. </span><span className="text-muted-foreground">{g.palette_usage}</span></p>
+      {g.gaps.length > 0 && (
+        <div className="mt-5 rounded-md border border-border bg-background p-4">
+          <p className="eyebrow text-accent">To sharpen it, add</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{g.gaps.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function List({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div>
+      <h3 className="text-sm font-medium">{title}</h3>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">{items.map((x) => <li key={x}>{x}</li>)}</ul>
     </div>
   );
 }

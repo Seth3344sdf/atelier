@@ -51,6 +51,14 @@ pnpm db:seed --demo     # also demo@atelier.local with a 24-image library and a 
 
 The seed uses hand-picked images only: CC0 photographs (Openverse ids listed in `apps/web/scripts/seed.ts`) and public-domain or CC0 files from Wikimedia Commons (`apps/web/scripts/commons-sources.json`). Openverse rate-limits anonymous clients; if it refuses, set `SEED_OPENVERSE_CACHE` to a folder of saved Openverse responses (see DECISIONS.md, "Seed data and stock search").
 
+With `ANTHROPIC_API_KEY` set, Claude learns each brand's visual grammar from its images, writes every image prompt and reviews the results (see DECISIONS.md, "Taste harness v2"). To measure how well it learns a brand:
+
+```bash
+pnpm --filter @atelier/web exec tsx --conditions=react-server scripts/taste-eval.ts demo-studio --dry-run
+```
+
+Drop `--dry-run` to run it for real (about $0.70 of Claude credit on the demo).
+
 The plates on the public pages (botanical prints in holographic foil, NASA photographs in liquid chrome, medieval panels in gold leaf) are rendered from those Commons files by `apps/web/scripts/plates.ts`:
 
 ```bash

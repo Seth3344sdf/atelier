@@ -14,7 +14,7 @@ import { canEdit, useWorkspace } from "@/components/shell/workspace-context";
 import { GenerationGrid, type Generation } from "@/components/studio/generation-grid";
 
 interface TasteOverview {
-  active: { version: number; palette: TastePaletteEntry[]; mood: { term: string; weight: number }[]; source_asset_count: number } | null;
+  active: { version: number; palette: TastePaletteEntry[]; mood: { term: string; weight: number }[]; source_asset_count: number; grammar: { essence: string } | null } | null;
   seed: SeedMeter;
 }
 
@@ -213,7 +213,7 @@ function BrandCard({ data, loading }: { data?: TasteOverview; loading: boolean }
           <div className="mt-4 flex h-10 overflow-hidden rounded-sm">
             {t.palette.map((p) => <div key={p.hex} title={p.hex} style={{ background: p.hex, flexGrow: p.weight || 1 }} />)}
           </div>
-          <p className="text-gold mt-4 inline-block font-serif text-[24px] italic leading-snug">{t.mood.slice(0, 3).map((m) => m.term).join(", ")}</p>
+          <p className="text-gold mt-4 inline-block font-serif text-[24px] italic leading-snug">{t.grammar?.essence ?? t.mood.slice(0, 3).map((m) => m.term).join(", ")}</p>
           <p className="mt-1 text-xs text-muted-foreground">Learned from {t.source_asset_count} images · version {t.version}</p>
         </>
       ) : (

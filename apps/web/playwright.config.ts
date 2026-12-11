@@ -4,10 +4,15 @@ import { defineConfig, devices } from "@playwright/test";
  * End-to-end tests against the local stack (dev server + local Postgres), using the
  * local fallbacks: magic-link auth with the dev link shown, local storage, inline jobs
  * and the local image provider. See README → Tests for the required .env.local values.
+ * The suite starts its own dev server on port 3100 with every AI provider forced to the local
+ * fallback, so a run never reuses a dev server that has real fal.ai or Claude keys and never
+ * spends credit. (Real environment variables win over .env.local in Next.js.)
  * `pnpm dev` runs Turbopack: webpack dev restarted itself at its heap threshold mid-suite,
  * dropping in-flight requests.
  */
-const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const PORT = 3100;
+const BASE = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
+const LOCAL_ONLY = `APP_URL=${BASE} IMAGE_PROVIDER=local LLM_PROVIDER=local EMBEDDING_PROVIDER=local NEXT_TELEMETRY_DISABLED=1`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -28,5 +33,10 @@ export default defineConfig({
   },
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: "NODE_OPTIONS=--max-old-space-size=4096 pnpm dev", url: `${BASE}/login`, reuseExistingServer: true, timeout: 240_000 },
+    : {
+        command: `${LOCAL_ONLY} NODE_OPTIONS=--max-old-space-size=4096 pnpm exec next dev --turbopack -p ${PORT}`,
+        url: `${BASE}/login`,
+        reuseExistingServer: false,
+        timeout: 240_000,
+      },
 });

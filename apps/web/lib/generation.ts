@@ -19,6 +19,8 @@ import { activeTaste } from "./taste/repo";
 import { assemblePrompt, brandMatch, pickReferences, type AssembledPrompt } from "./taste/prompt";
 import { fitToSize } from "./fit";
 import { embedAssetNow, analyzeAssetNow } from "./processing";
+import { flaggedSlots, grammarText, harnessActive, loadClaudeImages, mergeRefinement, planPrompt, reviewOutputs } from "./taste/harness";
+import type { Critique } from "@atelier/shared";
 import { env } from "./env";
 import { badRequest, notFound } from "./http";
 
@@ -117,7 +119,7 @@ export async function startGeneration(userId: string, req: GenerateRequest): Pro
       values (${req.workspace_id}, ${req.board_id ?? null}, ${req.campaign_id ?? null}, ${userId}, ${kind}, ${req.prompt},
         ${assembled.finalPrompt}, ${assembled.negativePrompt}, ${model},
         ${size.id}, ${size.width}, ${size.height}, ${numOutputs}, ${req.source_asset_id ?? null}, ${refs}, ${tasteId},
-        ${credits}, ${tx.json({ mode: req.mode, quality: req.quality, upscale_factor: req.upscale_factor, has_mask: Boolean(req.mask_data_url), anchor: req.anchor ?? null } as never)})
+        ${credits}, ${tx.json({ mode: req.mode, quality: req.quality, upscale_factor: req.upscale_factor, has_mask: Boolean(req.mask_data_url), anchor: req.anchor ?? null, user_reference_ids: req.reference_asset_ids } as never)})
       returning id`;
     await adjustCredits(req.workspace_id, -credits, `reserve:${req.mode}`, { generationId: g!.id, tx });
     return g!.id;
@@ -133,6 +135,8 @@ export async function startGeneration(userId: string, req: GenerateRequest): Pro
 }
 
 interface GenRow {
+  prompt: string;
+  model: string;
   id: string;
   workspace_id: string;
   user_id: string | null;
@@ -148,7 +152,7 @@ interface GenRow {
   taste_profile_id: string | null;
   credits_used: number;
   status: string;
-  params: { mode: GenerationMode; quality: "draft" | "final"; upscale_factor?: 2 | 4; has_mask?: boolean };
+  params: { mode: GenerationMode; quality: "draft" | "final"; upscale_factor?: 2 | 4; has_mask?: boolean; user_reference_ids?: string[] };
 }
 
 async function loadRefs(ids: string[], maxSide = 1024): Promise<RefImage[]> {
@@ -189,21 +193,45 @@ export async function runGeneration(generationId: string): Promise<void> {
     const taste = g.taste_profile_id ? await activeTaste(g.workspace_id) : null;
     const [kit] = await sql<KitRow[]>`select brand_name, do_list, dont_list, fonts, colors from brand_kits where workspace_id = ${g.workspace_id}`;
     const palette = (taste?.palette.map((p) => p.hex) ?? []).concat(kit?.colors.map((c) => c.hex) ?? []);
-    const refs = await loadRefs(g.reference_asset_ids.filter((id) => id !== g.source_asset_id));
+    const ratio = closestAspectRatio(g.width, g.height);
+    // Taste harness v2: Claude directs (prompt + references) and later judges the outputs.
+    const harness = harnessActive(provider.name) && (mode === "generate" || mode === "references" || mode === "variation") && g.params.quality === "final";
+    let finalPrompt = g.final_prompt;
+    let negative = g.negative_prompt;
+    let refIds = g.reference_asset_ids.filter((id) => id !== g.source_asset_id);
+    const harnessLog: Record<string, unknown> = {};
+    if (harness) {
+      const plan = await planPrompt({
+        workspaceId: g.workspace_id, userPrompt: g.prompt, mode: mode as "generate" | "references" | "variation",
+        width: g.width, height: g.height, ratio, imageModel: g.model,
+        taste: taste ? { style_brief: taste.style_brief, negative_brief: taste.negative_brief, grammar: taste.grammar, palette: taste.palette } : null,
+        candidateIds: refIds, userSelectedIds: (g.params.user_reference_ids ?? []).filter((id) => id !== g.source_asset_id),
+      });
+      if (plan) {
+        Object.assign(harnessLog, { assembled_prompt: g.final_prompt, rationale: plan.rationale });
+        finalPrompt = plan.prompt;
+        negative = plan.avoid || negative;
+        refIds = plan.referenceIds;
+        await sql`update generations set final_prompt = ${finalPrompt}, negative_prompt = ${negative}, reference_asset_ids = ${refIds}
+          where id = ${g.id}`;
+      }
+    }
+    const refs = await loadRefs(refIds);
     const source = g.source_asset_id ? (await loadRefs([g.source_asset_id], 4096))[0] ?? null : null;
     if (g.source_asset_id && !source) throw new Error("source image unavailable");
     let outputs: Buffer[];
-    const ratio = closestAspectRatio(g.width, g.height);
+    const native = generationSizeForRatio(ratio);
+    const generateWith = (prompt: string, n: number) =>
+      provider.generate({ prompt, negativePrompt: negative ?? undefined, width: native.width, height: native.height, aspectRatio: ratio, numImages: n, references: refs, quality: g.params.quality, palette }, g.workspace_id);
     switch (mode) {
       case "generate":
       case "references": {
-        const native = generationSizeForRatio(ratio);
-        outputs = await provider.generate({ prompt: g.final_prompt, negativePrompt: g.negative_prompt ?? undefined, width: native.width, height: native.height, aspectRatio: ratio, numImages: g.num_outputs, references: refs, quality: g.params.quality, palette }, g.workspace_id);
+        outputs = await generateWith(finalPrompt, g.num_outputs);
         break;
       }
       case "variation":
       case "edit":
-        outputs = await provider.edit({ prompt: g.final_prompt, source: source!, references: refs, numImages: g.num_outputs, aspectRatio: ratio, palette }, g.workspace_id);
+        outputs = await provider.edit({ prompt: finalPrompt, source: source!, references: refs, numImages: g.num_outputs, aspectRatio: ratio, palette }, g.workspace_id);
         break;
       case "inpaint": {
         const { storage } = await import("./storage");
@@ -226,10 +254,42 @@ export async function runGeneration(generationId: string): Promise<void> {
 
     const exact = ["generate", "references", "variation", "expand"].includes(mode);
     const origin = ["generate", "references", "variation"].includes(mode) ? "generated" : "edited";
+    const sizeAll = (bufs: Buffer[]) => Promise.all(bufs.map(async (b) => (exact ? (await fitToSize(b, g.width, g.height, { mode: "smart" })).buffer : b)));
+    let finals = await sizeAll(outputs);
+
+    // judge, and once redo what falls short: the regenerated image replaces the original only if it scores higher.
+    let reviews: (Critique["outputs"][number] & { refined?: boolean })[] | null = null;
+    if (harness) {
+      const references = [...(await loadClaudeImages(refIds.slice(0, 3), 384)).values()];
+      const ctx = { workspaceId: g.workspace_id, userPrompt: g.prompt, brand: grammarText(taste), negativeBrief: negative ?? "", references };
+      const first = await reviewOutputs(finals, { ...ctx, prompt: finalPrompt });
+      if (first) {
+        reviews = first.outputs;
+        const flagged = flaggedSlots(first.outputs);
+        if (env().TASTE_REFINE_ROUNDS > 0 && flagged.length && mode !== "variation" && first.revised_prompt.trim() !== finalPrompt.trim()) {
+          try {
+            const again = await sizeAll((await generateWith(first.revised_prompt, flagged.length)).slice(0, flagged.length));
+            const second = await reviewOutputs(again, { ...ctx, prompt: first.revised_prompt });
+            if (second) {
+              const merged = mergeRefinement(
+                finals.map((item, i) => ({ item, review: first.outputs[i]! })),
+                flagged,
+                again.map((item, j) => ({ item, review: second.outputs[j]! })),
+              );
+              finals = merged.map((m) => m.item);
+              reviews = merged.map((m) => ({ ...m.review, refined: m.refined }));
+              Object.assign(harnessLog, { revised_prompt: first.revised_prompt, retried: flagged.length, replaced: merged.filter((m) => m.refined).length });
+            }
+          } catch (e) {
+            console.warn("[harness] refinement round failed, keeping the first set:", e instanceof Error ? e.message : e);
+          }
+        }
+      }
+    }
+
     const assetIds: string[] = [];
-    const scores: { asset_id: string; score: number; embedding_score: number | null; palette_score: number; flagged: boolean }[] = [];
-    for (const out of outputs) {
-      const sized = exact ? (await fitToSize(out, g.width, g.height, { mode: "smart" })).buffer : out;
+    const scores: { asset_id: string; score: number; embedding_score: number | null; palette_score: number; flagged: boolean; critic?: unknown }[] = [];
+    for (const [i, sized] of finals.entries()) {
       const { id } = await ingestImage({
         workspaceId: g.workspace_id,
         userId: g.user_id,
@@ -237,7 +297,7 @@ export async function runGeneration(generationId: string): Promise<void> {
         buffer: sized,
         origin,
         license: "generated",
-        caption: g.final_prompt.split("\n")[0]?.replace(/^Task:\s*/, "").slice(0, 300) ?? null,
+        caption: (g.prompt.trim() || finalPrompt.split("\n")[0]?.replace(/^Task:\s*/, "") || "").slice(0, 300) || null,
         generationId: g.id,
         skipJobs: true,
       });
@@ -250,16 +310,22 @@ export async function runGeneration(generationId: string): Promise<void> {
         { centroid: taste?.centroid ?? null, palette: taste?.palette ?? kit?.colors ?? [] },
         env().BRAND_MATCH_THRESHOLD,
       );
-      await sql`update assets set brand_match = ${m.score} where id = ${id}`;
+      // Claude's review, when there is one, is the brand match people see; the embedding score is kept beside it.
+      const review = reviews?.[i];
+      const score = review ? Math.round(review.score) / 100 : m.score;
+      const flagged = review ? review.score < env().BRAND_MATCH_THRESHOLD * 100 || review.defects.length > 0 : m.flagged;
+      await sql`update assets set brand_match = ${score} where id = ${id}`;
       assetIds.push(id);
-      scores.push({ asset_id: id, score: m.score, embedding_score: m.embeddingScore, palette_score: m.paletteScore, flagged: m.flagged });
+      scores.push({ asset_id: id, score, embedding_score: m.embeddingScore, palette_score: m.paletteScore, flagged, ...(review ? { critic: review } : {}) });
     }
     // Refund the unused part when the provider returned fewer images than reserved.
     const perImage = g.num_outputs > 0 ? g.credits_used / g.num_outputs : 0;
     const refund = Math.floor(perImage * (g.num_outputs - assetIds.length));
     if (refund > 0) await adjustCredits(g.workspace_id, refund, "refund:partial", { generationId: g.id });
     await sql`update generations set status = 'done', output_asset_ids = ${assetIds}, scores = ${sql.json(scores as never)},
-      credits_used = credits_used - ${refund}, finished_at = now() where id = ${g.id}`;
+      credits_used = credits_used - ${refund}, finished_at = now(),
+      params = params || ${sql.json((Object.keys(harnessLog).length || reviews ? { harness: { ...harnessLog, reviewed: Boolean(reviews) } } : {}) as never)}
+      where id = ${g.id}`;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     await sql.begin(async (tx: TxSql) => {

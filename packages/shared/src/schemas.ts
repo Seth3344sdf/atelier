@@ -83,6 +83,60 @@ export const tasteBriefSchema = z.object({
 });
 export type TasteBrief = z.infer<typeof tasteBriefSchema>;
 
+// ---------------------------------------------------------------------------
+// Taste harness v2 (Claude): learn, direct, judge.
+// ---------------------------------------------------------------------------
+
+/** The brand's visual grammar, synthesised from the reference images themselves. */
+export const tasteGrammarSchema = z.object({
+  essence: z.string().min(10).max(200),
+  style_brief: z.string().min(200).max(2200),
+  negative_brief: z.string().min(10).max(1500),
+  palette_usage: z.string().min(10).max(600),
+  lighting_rules: z.array(z.string().min(1).max(200)).min(1).max(6),
+  composition_rules: z.array(z.string().min(1).max(200)).min(1).max(8),
+  materials: z.array(z.string().min(1).max(120)).max(10),
+  motifs: z.array(z.object({ motif: z.string().min(1).max(80), use_when: z.string().min(1).max(200) })).max(10),
+  signature_moves: z.array(z.string().min(1).max(240)).min(1).max(8),
+  never: z.array(z.string().min(1).max(200)).min(1).max(14),
+  mood: z.array(z.string().min(1).max(40)).min(1).max(8),
+  gaps: z.array(z.string().min(1).max(240)).max(6),
+  confidence: z.enum(["low", "medium", "high"]),
+});
+export type TasteGrammar = z.infer<typeof tasteGrammarSchema>;
+/** What is stored with a profile: the grammar plus where it came from. */
+export type StoredTasteGrammar = TasteGrammar & { model: string; images_seen: number; built_at: string };
+
+/** Claude's plan for one generation: the image-model prompt and the references to send. */
+export const promptPlanSchema = z.object({
+  prompt: z.string().min(20).max(4000),
+  reference_ids: z.array(z.string()).max(14),
+  avoid: z.string().max(1500),
+  rationale: z.string().max(600),
+});
+export type PromptPlan = z.infer<typeof promptPlanSchema>;
+
+export const CRITIQUE_DEFECTS = [
+  "stray_text", "interface_or_frame", "watermark_or_logo", "artifacts", "off_brief", "off_palette", "cluttered",
+] as const;
+export type CritiqueDefect = (typeof CRITIQUE_DEFECTS)[number];
+
+/** Claude's review of a set of outputs against the brand. Scores are 0–100. */
+export const critiqueSchema = z.object({
+  outputs: z.array(z.object({
+    index: z.number().int().min(1).max(16),
+    score: z.number().min(0).max(100),
+    palette: z.number().min(0).max(100),
+    light: z.number().min(0).max(100),
+    composition: z.number().min(0).max(100),
+    finish: z.number().min(0).max(100),
+    defects: z.array(z.enum(CRITIQUE_DEFECTS)).max(7),
+    note: z.string().min(1).max(300),
+  })).min(1).max(16),
+  revised_prompt: z.string().max(4000),
+});
+export type Critique = z.infer<typeof critiqueSchema>;
+
 export const brandColorSchema = z.object({
   hex,
   name: z.string().max(40).default(""),

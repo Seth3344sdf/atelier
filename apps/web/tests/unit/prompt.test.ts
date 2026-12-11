@@ -33,6 +33,15 @@ describe("prompt assembly", () => {
     // dedupe case-insensitively ("neon colours" from brief and kit)
     expect(p.negativePrompt.match(/neon colours/g)).toHaveLength(1);
   });
+  it("describes the frame, not the platform, and asks for no stray lettering", () => {
+    // Told "Instagram post", image models draw the app's interface into the picture; told the
+    // brand name, they print it on the product.
+    const p = assemblePrompt({ userPrompt: "a perfume bottle on velvet", mode: "generate", taste, kit, size: { label: "Instagram post", width: 1080, height: 1350 } });
+    expect(p.finalPrompt).not.toContain("Instagram");
+    expect(p.finalPrompt).toContain("one full-bleed portrait image, 1080×1350px");
+    expect(p.finalPrompt).toContain("no app interface");
+    expect(p.finalPrompt).toContain("Lettering: add no words, letters, logos or brand names unless the task asks for them.");
+  });
   it("can ignore the taste profile", () => {
     const p = assemblePrompt({ userPrompt: "x y z", mode: "generate", taste, kit, useTaste: false });
     expect(p.finalPrompt).not.toContain("Sun-washed");

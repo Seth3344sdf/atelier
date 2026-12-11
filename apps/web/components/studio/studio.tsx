@@ -297,7 +297,13 @@ export function Studio() {
             <div className="grid gap-4 md:grid-cols-[1fr_240px]">
               <img src={open.o.url} alt={open.o.caption ?? "Generated image"} className="max-h-[65vh] w-full rounded-md border object-contain" data-testid="output-full" />
               <div className="grid content-start gap-3 text-sm">
-                <div className="flex items-center gap-2"><BrandMatchBadge score={open.o.brand_match} flagged={open.o.flagged} /><span className="text-muted-foreground">{open.o.width}×{open.o.height}</span></div>
+                <div className="flex items-center gap-2"><BrandMatchBadge score={open.o.brand_match} flagged={open.o.flagged} review={open.o.review} /><span className="text-muted-foreground">{open.o.width}×{open.o.height}</span></div>
+                {open.o.review && (
+                  <p className="text-sm text-muted-foreground" data-testid="review-note">
+                    <span className="eyebrow mr-2 text-accent">Art director</span>{open.o.review.note}
+                    {open.o.review.refined && <span className="ml-1">(regenerated once to fix the first attempt)</span>}
+                  </p>
+                )}
                 <RateButtons workspaceId={ws.id} generationId={open.g.id} assetId={open.o.id} rating={open.o.rating}
                   onRated={() => { void qc.invalidateQueries({ queryKey: ["generation", open.g.id] }); void qc.invalidateQueries({ queryKey: ["generations", ws.id] }); }} />
                 {open.o.palette && <div className="flex h-5 overflow-hidden rounded">{open.o.palette.map((p) => <div key={p.hex} style={{ background: p.hex, flexGrow: p.proportion }} />)}</div>}
@@ -392,7 +398,7 @@ function History({ onOpen, highlight }: { onOpen: (x: { g: Generation; o: GenOut
                 {g.outputs.map((o) => (
                   <button key={o.id} type="button" onClick={() => onOpen({ g, o })} className="group relative overflow-hidden rounded-lg bg-muted" aria-label="Open image">
                     <img src={o.thumb_url} alt={o.caption ?? ""} className="w-full transition duration-300 group-hover:scale-[1.03]" style={{ aspectRatio: `${o.width ?? g.width}/${o.height ?? g.height}` }} loading="lazy" />
-                    {o.brand_match != null && <span className="absolute left-1.5 top-1.5"><BrandMatchBadge score={o.brand_match} flagged={o.flagged} /></span>}
+                    {o.brand_match != null && <span className="absolute left-1.5 top-1.5"><BrandMatchBadge score={o.brand_match} flagged={o.flagged} review={o.review} /></span>}
                   </button>
                 ))}
               </div>

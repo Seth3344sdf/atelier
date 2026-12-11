@@ -57,7 +57,15 @@ export function assemblePrompt(opts: {
   const sections: { label: string; text: string }[] = [];
   const user = opts.userPrompt.trim();
   sections.push({ label: "Task", text: `${MODE_LEAD[opts.mode]}${opts.kit.brand_name ? ` for ${opts.kit.brand_name}` : ""}: ${user || "(no additional instruction)"}` });
-  if (opts.size) sections.push({ label: "Format", text: `${opts.size.label}, ${opts.size.width}×${opts.size.height}px; keep key content away from the edges.` });
+  // Describe the frame, not the platform: a model told "Instagram post" tends to draw the app's
+  // interface (avatar, name, likes) into the picture.
+  if (opts.size) {
+    const { width: w, height: h } = opts.size;
+    const shape = w === h ? "square" : w > h ? "landscape" : "portrait";
+    sections.push({ label: "Format", text: `one full-bleed ${shape} image, ${w}×${h}px; keep key content away from the edges. Show only the image itself: no app interface, phone or screen frame, profile name, likes or caption.` });
+  }
+  // Brand names and words from reference titles otherwise end up printed on products.
+  sections.push({ label: "Lettering", text: "add no words, letters, logos or brand names unless the task asks for them." });
   const t = opts.useTaste === false ? null : opts.taste;
   if (t) {
     if (t.style_brief) sections.push({ label: "Brand style", text: t.style_brief.trim() });
