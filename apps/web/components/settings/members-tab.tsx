@@ -59,7 +59,7 @@ export function MembersTab() {
     <div className="grid gap-6">
       {owner && (
         <Card className="grid gap-3 p-6">
-          <h2 className="font-serif text-xl">Invite someone</h2>
+          <h2 className="font-serif text-[26px] leading-tight">Invite someone</h2>
           <form onSubmit={invite} className="flex flex-wrap items-end gap-2">
             <div className="grid flex-1 gap-1.5">
               <Label htmlFor="invite-email">Email</Label>
@@ -87,7 +87,7 @@ export function MembersTab() {
       )}
 
       <Card className="p-0">
-        <h2 className="px-6 pt-5 font-serif text-xl">Members</h2>
+        <h2 className="px-6 pt-5 font-serif text-[26px] leading-tight">Members</h2>
         <ul className="divide-y" data-testid="member-list">
           {q.data.members.map((m) => (
             <li key={m.user_id} className="flex items-center gap-3 px-6 py-3">
@@ -120,7 +120,7 @@ export function MembersTab() {
 
       {owner && (
         <Card className="p-0">
-          <h2 className="px-6 pt-5 font-serif text-xl">Pending invites</h2>
+          <h2 className="px-6 pt-5 font-serif text-[26px] leading-tight">Pending invites</h2>
           {q.data.invites.length === 0 ? (
             <div className="p-6"><EmptyState title="No pending invites" icon={<Mail />} /></div>
           ) : (

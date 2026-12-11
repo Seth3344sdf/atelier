@@ -29,7 +29,7 @@ export function ExtensionTab() {
       <Card className="grid gap-3 p-6">
         <div className="flex items-center gap-3">
           <Chrome className="size-6" />
-          <h2 className="font-serif text-xl">Atelier for Chrome</h2>
+          <h2 className="font-serif text-[26px] leading-tight">Atelier for Chrome</h2>
         </div>
         <p className="text-sm text-muted-foreground">
           Right-click any image (or Alt-click it) to save it to your library, one at a time. Saved web images stay private to your workspace and are
@@ -46,7 +46,7 @@ export function ExtensionTab() {
       </Card>
 
       <Card className="p-0">
-        <h2 className="px-6 pt-5 font-serif text-xl">Your extension tokens</h2>
+        <h2 className="px-6 pt-5 font-serif text-[26px] leading-tight">Your extension tokens</h2>
         <p className="px-6 text-sm text-muted-foreground">Tokens are personal and work in every workspace you belong to.</p>
         {q.isLoading ? (
           <div className="p-6"><Skeleton className="h-24" /></div>

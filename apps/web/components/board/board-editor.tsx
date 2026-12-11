@@ -384,7 +384,7 @@ function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onToggleP
   return (
     <div className="flex flex-wrap items-center gap-1 border-b bg-white px-3 py-2">
       <Link href={`/w/${ws.slug}/boards`} className="rounded p-1.5 hover:bg-muted" aria-label="Back to boards"><ArrowLeft className="size-4" /></Link>
-      <input aria-label="Board name" className="w-48 rounded px-2 py-1 font-serif text-lg hover:bg-muted/60 focus:bg-muted/60" value={name} disabled={readonly} onChange={(e) => setName(e.target.value)} onBlur={rename} />
+      <input aria-label="Board name" className="w-48 rounded px-2 py-1 font-serif text-[22px] leading-tight hover:bg-muted/60 focus:bg-muted/60" value={name} disabled={readonly} onChange={(e) => setName(e.target.value)} onBlur={rename} />
       <span className="mr-2 text-xs text-muted-foreground" data-testid="save-state">
         {readonly ? "View only" : saveState === "saving" ? "Saving…" : saveState === "dirty" ? "Unsaved changes" : saveState === "error" ? "Save failed — retrying on next change" : "Saved"}
       </span>

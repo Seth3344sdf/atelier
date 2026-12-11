@@ -137,7 +137,7 @@ export function Studio() {
     <div className="grid min-h-screen lg:grid-cols-[380px_1fr]">
       <aside className="flex flex-col border-r bg-white lg:sticky lg:top-0 lg:h-screen">
         <div className="flex-1 overflow-y-auto px-6 pb-6 pt-7">
-          <h1 className="font-serif text-2xl">Create</h1>
+          <h1 className="font-serif text-[36px] leading-none">Create</h1>
           <Segmented label="What are you doing?" value={isEdit ? "edit" : "new"} onChange={switchKind} testId="kind"
             className="mt-4 flex w-full [&>button]:flex-1 [&>button]:py-1.5 [&>button]:text-sm"
             options={[{ value: "new", label: "New image" }, { value: "edit", label: "Edit an image" }]} />
@@ -185,11 +185,11 @@ export function Studio() {
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void run(); }}
                 placeholder={mode === "edit" ? "“Make it golden hour”, “swap the table for marble”" : isEdit ? "Optional direction" : "What’s in the picture? Your brand style is added for you."} />
               {!isEdit && !prompt && (
-                <div className="flex flex-wrap gap-1.5">
+                <ul className="grid gap-1 text-[13px] text-muted-foreground">
                   {STARTERS.slice(0, 3).map((x) => (
-                    <button key={x} type="button" onClick={() => setPrompt(x)} className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground hover:text-ink">{x}</button>
+                    <li key={x}><button type="button" onClick={() => setPrompt(x)} className="text-left underline decoration-ink/20 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink/60">{x}</button></li>
                   ))}
-                </div>
+                </ul>
               )}
             </section>
           )}
@@ -197,7 +197,7 @@ export function Studio() {
           {def.size && (
             <section className="mt-5 grid gap-2">
               <p className="text-sm font-medium">{mode === "expand" ? "Expand to" : "Format"}</p>
-              <FormatPicker value={preset} onChange={setPreset} label={mode === "expand" ? "Expand to" : "Format"} />
+              <FormatPicker value={preset} onChange={setPreset} label={mode === "expand" ? "Expand to" : "Format"} compact />
             </section>
           )}
 
@@ -277,7 +277,7 @@ export function Studio() {
         {current ? (
           <section className="mb-12">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-serif text-xl">Just now</h2>
+              <h2 className="font-serif text-[26px] leading-tight">Just now</h2>
               <Button variant="ghost" size="sm" onClick={() => setCurrent(null)}>Clear</Button>
             </div>
             <CurrentGeneration id={current} onOpen={setOpen} />
@@ -375,7 +375,7 @@ function History({ onOpen, highlight }: { onOpen: (x: { g: Generation; o: GenOut
   }
   return (
     <section>
-      <h2 className="mb-4 font-serif text-xl">Recent</h2>
+      <h2 className="mb-4 font-serif text-[26px] leading-tight">Recent</h2>
       <div className="grid gap-10" data-testid="history">
         {list.map((g) => (
           <article key={g.id} className="grid gap-3">

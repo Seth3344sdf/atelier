@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen">
       <header className="flex items-center gap-6 border-b bg-white px-6 py-3">
-        <Link href="/admin" className="font-serif text-lg">Atelier admin</Link>
+        <Link href="/admin" className="font-serif text-[22px] leading-tight">Atelier admin</Link>
         <nav className="flex gap-1 text-sm" aria-label="Admin">
           {NAV.map((n) => <Link key={n.href} href={n.href} className="rounded-md px-3 py-1.5 hover:bg-muted">{n.label}</Link>)}
         </nav>

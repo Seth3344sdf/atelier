@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { House, Images, LayoutGrid, Wand2, Sparkles, Megaphone, Download, Settings, Shield, Coins } from "lucide-react";
 import { cn, apiFetch } from "@/lib/utils";
 import { useWorkspace } from "./workspace-context";
-import { Wordmark } from "@/components/ui/retro";
+import { Wordmark } from "@/components/ui/wordmark";
 
 // Verbs and nouns a brand team already uses; routes are unchanged.
 const NAV = [
@@ -31,11 +31,11 @@ export function Sidebar({ workspaces, isAdmin }: { workspaces: { slug: string; n
   });
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-background">
-      <div className="px-5 pb-4 pt-5">
+      <div className="px-5 pb-4 pt-6">
         <Link href="/" aria-label="Atelier home"><Wordmark /></Link>
         <select
           aria-label="Workspace"
-          className="mt-6 w-full rounded-full border border-border bg-white px-3 py-1.5 text-sm transition-colors hover:border-ink/30"
+          className="mt-6 w-full rounded-md border border-border bg-white px-2.5 py-1.5 text-[13px] transition-colors hover:border-ink/30"
           value={ws.slug}
           onChange={(e) => (window.location.href = `/w/${e.target.value}`)}
         >
@@ -44,15 +44,15 @@ export function Sidebar({ workspaces, isAdmin }: { workspaces: { slug: string; n
       </div>
       <nav className="flex-1 space-y-0.5 px-3 py-2">
         {NAV.map((n) => <NavItem key={n.href} {...n} />)}
-        <p className="px-3 pb-1 pt-6 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/80">Workspace</p>
+        <p className="eyebrow px-3 pb-1.5 pt-7 text-muted-foreground">Workspace</p>
         {MORE.map((n) => <NavItem key={n.href} {...n} />)}
         {isAdmin && (
-          <Link href="/admin" className="flex items-center gap-3 rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-muted/70 hover:text-ink"><Shield className="size-4" strokeWidth={1.75} /> Admin</Link>
+          <Link href="/admin" className="flex items-center gap-3 rounded-md px-3 py-[7px] text-sm text-muted-foreground hover:bg-ink/[0.04] hover:text-ink"><Shield className="size-4" strokeWidth={1.5} /> Admin</Link>
         )}
       </nav>
       <div className="space-y-3 border-t border-border px-5 py-4 text-sm">
         <Link href={`/w/${ws.slug}/settings?tab=billing`} className="flex items-center justify-between rounded-md" data-testid="credits">
-          <span className="flex items-center gap-2"><Coins className="size-4 text-accent" strokeWidth={1.75} /> {data.credits} credits</span>
+          <span className="flex items-center gap-2"><Coins className="size-4 text-muted-foreground" strokeWidth={1.5} /> {data.credits} {data.credits === 1 ? "credit" : "credits"}</span>
           <span className="text-xs text-muted-foreground">Top up</span>
         </Link>
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -74,13 +74,12 @@ function NavItem({ href: sub, label, icon: Icon }: { href: string; label: string
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-full px-3 py-2 text-sm transition-colors",
-        active ? "bg-white font-medium text-ink shadow-soft" : "text-muted-foreground hover:bg-muted/70 hover:text-ink",
+        "flex items-center gap-3 rounded-md px-3 py-[7px] text-sm transition-colors",
+        active ? "bg-ink/[0.06] font-medium text-ink" : "text-muted-foreground hover:bg-ink/[0.04] hover:text-ink",
       )}
     >
-      <Icon className="size-4" strokeWidth={1.75} />
+      <Icon className="size-4" strokeWidth={1.5} />
       <span className="flex-1">{label}</span>
-      {active && <span aria-hidden className="size-1.5 rounded-full bg-signal" />}
     </Link>
   );
 }

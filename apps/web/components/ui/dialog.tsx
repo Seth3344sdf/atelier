@@ -13,7 +13,7 @@ export function DialogContent({ className, title, description, children, wide }:
     <D.Portal>
       <D.Overlay className="fixed inset-0 z-50 bg-ink/25 backdrop-blur-[3px]" />
       <D.Content className={cn("fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-white p-7 shadow-float", wide ? "max-w-4xl" : "max-w-lg", className)}>
-        <D.Title className="font-serif text-lg">{title}</D.Title>
+        <D.Title className="font-serif text-[22px] leading-tight">{title}</D.Title>
         {description ? <D.Description className="mt-1 text-sm text-muted-foreground">{description}</D.Description> : <D.Description className="sr-only">{title}</D.Description>}
         <div className="mt-4">{children}</div>
         <D.Close className="absolute right-5 top-5 rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-ink" aria-label="Close">

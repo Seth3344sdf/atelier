@@ -102,7 +102,7 @@ export function TasteView() {
               <BriefEditor t={t} onDone={() => { setEditing(false); void refresh(); }} />
             ) : (
               <Card className="p-5">
-                <h2 className="mb-2 font-serif text-lg">Style brief</h2>
+                <h2 className="mb-2 font-serif text-[22px] leading-tight">Style brief</h2>
                 <p className="whitespace-pre-line text-sm leading-relaxed" data-testid="taste-brief">{t.style_brief}</p>
                 {t.negative_brief && (<><h3 className="mb-1 mt-4 text-sm font-medium">Avoid</h3><p className="text-sm text-muted-foreground">{t.negative_brief}</p></>)}
               </Card>
@@ -114,7 +114,7 @@ export function TasteView() {
               <Rules title="Lighting" rules={t.lighting.rules} observed={t.lighting.observed} />
             </div>
             <section>
-              <h2 className="mb-3 font-serif text-lg">Reference images <span className="text-sm font-normal text-muted-foreground">— sent with every generation as temporary references</span></h2>
+              <h2 className="mb-3 font-serif text-[22px] leading-tight">Reference images <span className="text-sm font-normal text-muted-foreground">— sent with every generation as temporary references</span></h2>
               {d.references.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No references selected yet.</p>
               ) : (
@@ -163,7 +163,7 @@ function Terms({ title, items }: { title: string; items: Weighted[] }) {
     <Card className="p-4">
       <h3 className="mb-2 text-sm font-medium">{title}</h3>
       {items.length === 0 ? <p className="text-xs text-muted-foreground">Not enough signal yet.</p> : (
-        <div className="flex flex-wrap gap-1.5">{items.slice(0, 12).map((m) => <span key={m.term} className="rounded-full bg-muted px-2.5 py-0.5 text-xs" title={`${Math.round(m.weight * 100)}%`}>{m.term}</span>)}</div>
+        <div className="flex flex-wrap gap-1.5">{items.slice(0, 12).map((m) => <span key={m.term} className="rounded-sm bg-muted px-2 py-0.5 text-xs" title={`${Math.round(m.weight * 100)}%`}>{m.term}</span>)}</div>
       )}
     </Card>
   );

@@ -49,6 +49,8 @@ pnpm db:seed            # "Atelier Templates" showcase workspace with 6 template
 pnpm db:seed --demo     # also demo@atelier.local with a 24-image library and a board (--reset rebuilds templates)
 ```
 
+The seed uses hand-picked CC0 photographs (Openverse ids listed in `apps/web/scripts/seed.ts`). Openverse rate-limits anonymous clients; if it refuses, set `SEED_OPENVERSE_CACHE` to a folder of saved Openverse responses (see DECISIONS.md, "Seed data and stock search").
+
 Without Inngest, run the worker next to the web server in production. It retries leftover jobs and runs the daily credit grant:
 
 ```bash

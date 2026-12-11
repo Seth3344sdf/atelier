@@ -91,7 +91,7 @@ export function ListEditor({ value, onChange, placeholder, testId }: { value: st
     <div className="grid gap-2">
       <div className="flex flex-wrap gap-1.5">
         {value.map((v) => (
-          <span key={v} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs">
+          <span key={v} className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-1 text-xs">
             {v}
             <button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(value.filter((x) => x !== v))}><X className="size-3" /></button>
           </span>

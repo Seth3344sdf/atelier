@@ -99,7 +99,7 @@ export function BillingTab() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="p-6" data-testid="current-plan">
           <p className="text-sm text-muted-foreground">Plan</p>
-          <p className="mt-1 font-serif text-2xl">{plan.name}{plan.perSeat ? ` · ${b.seats} seat${b.seats === 1 ? "" : "s"}` : ""}</p>
+          <p className="mt-1 font-serif text-[30px] leading-tight">{plan.name}{plan.perSeat ? ` · ${b.seats} seat${b.seats === 1 ? "" : "s"}` : ""}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {b.monthly_credits} credits / month{b.plan_renews_at ? ` · renews ${formatDate(b.plan_renews_at)}` : ""}
           </p>
@@ -111,12 +111,12 @@ export function BillingTab() {
         </Card>
         <Card className="p-6">
           <p className="text-sm text-muted-foreground">Credits</p>
-          <p className="mt-1 font-serif text-2xl" data-testid="credit-balance">{b.credits}</p>
+          <p className="mt-1 font-serif text-[30px] leading-tight" data-testid="credit-balance">{b.credits}</p>
           <p className="mt-1 text-sm text-muted-foreground">1 credit = 1 image. Drafts cost half, upscales 2.</p>
         </Card>
         <Card className="p-6">
           <p className="text-sm text-muted-foreground">Last 30 days</p>
-          <p className="mt-1 font-serif text-2xl">{b.usage_30d.generated} images</p>
+          <p className="mt-1 font-serif text-[30px] leading-tight">{b.usage_30d.generated} images</p>
           <p className="mt-1 text-sm text-muted-foreground">{b.usage_30d.spent} credits spent</p>
         </Card>
       </div>
@@ -136,7 +136,7 @@ export function BillingTab() {
       )}
 
       <div>
-        <h2 className="mb-3 font-serif text-xl">Plans</h2>
+        <h2 className="mb-3 font-serif text-[26px] leading-tight">Plans</h2>
         <div className="grid gap-4 md:grid-cols-4" data-testid="plan-cards">
           {Object.values(PLANS).map((p) => {
             const current = p.id === b.plan;
@@ -144,7 +144,7 @@ export function BillingTab() {
             return (
               <Card key={p.id} className={cn("flex flex-col p-5", current && "ring-2 ring-primary")}>
                 <div className="flex items-center justify-between">
-                  <h3 className="font-serif text-lg">{p.name}</h3>
+                  <h3 className="font-serif text-[22px] leading-tight">{p.name}</h3>
                   {current && <Badge tone="accent">Current</Badge>}
                 </div>
                 <p className="mt-1 text-2xl font-semibold">
@@ -170,7 +170,7 @@ export function BillingTab() {
 
       <Card className="flex flex-wrap items-center gap-3 p-5">
         <div className="flex-1">
-          <h2 className="font-serif text-lg">Top up credits</h2>
+          <h2 className="font-serif text-[22px] leading-tight">Top up credits</h2>
           <p className="text-sm text-muted-foreground">One-off packs. They never expire.</p>
         </div>
         {CREDIT_TOPUPS.map((t) => (
@@ -182,7 +182,7 @@ export function BillingTab() {
       </Card>
 
       <Card className="p-0">
-        <h2 className="px-6 pt-5 font-serif text-xl">Credit history</h2>
+        <h2 className="px-6 pt-5 font-serif text-[26px] leading-tight">Credit history</h2>
         {b.ledger.length === 0 ? (
           <div className="p-6"><EmptyState title="No credit activity yet" /></div>
         ) : (

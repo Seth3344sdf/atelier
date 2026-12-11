@@ -106,7 +106,7 @@ export function CampaignDetail({ id }: { id: string }) {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link href={`/w/${ws.slug}/campaigns`} className="text-sm text-muted-foreground underline">Campaigns</Link>
-          <h1 className="mt-1 font-serif text-2xl">{c.name}</h1>
+          <h1 className="mt-1 font-serif text-[30px] leading-tight">{c.name}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{c.brief}</p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
             {c.channels.map((ch) => <Badge key={ch}>{CHANNELS[ch]?.label ?? ch}</Badge>)}
@@ -126,7 +126,7 @@ export function CampaignDetail({ id }: { id: string }) {
 
       <section className="mb-10">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-lg">Options <span className="text-sm font-normal text-muted-foreground">— generated at {getPreset(q.data!.generation_preset)?.label ?? q.data!.generation_preset}, using the moodboard as references</span></h2>
+          <h2 className="font-serif text-[22px] leading-tight">Options <span className="text-sm font-normal text-muted-foreground">— generated at {getPreset(q.data!.generation_preset)?.label ?? q.data!.generation_preset}, using the moodboard as references</span></h2>
           {editor && (
             <Button onClick={generate} loading={busy === "generate"} disabled={running} variant={done.length ? "outline" : "default"} data-testid="campaign-generate">
               <Wand2 /> {done.length ? "Generate 12 more" : "Generate 12 options"} · 12 credits
@@ -150,7 +150,7 @@ export function CampaignDetail({ id }: { id: string }) {
       <Card className="p-5" data-testid="campaign-export">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-lg">Expand to every size</h2>
+            <h2 className="font-serif text-[22px] leading-tight">Expand to every size</h2>
             <p className="text-sm text-muted-foreground">{picked.size} favourite{picked.size === 1 ? "" : "s"} × {export_presets.length} size{export_presets.length === 1 ? "" : "s"} = {picked.size * export_presets.length} files: {export_presets.map((p) => getPreset(p)?.label ?? p).join(", ")}</p>
           </div>
           {editor && (

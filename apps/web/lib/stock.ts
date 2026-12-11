@@ -52,7 +52,7 @@ async function ovFetch(path: string): Promise<unknown> {
 
 export async function openverseSearch(q: string, page: number, includeBy: boolean) {
   const licenses = includeBy ? [...OPENVERSE_DEFAULT_LICENSES, ...OPENVERSE_BY_LICENSES] : [...OPENVERSE_DEFAULT_LICENSES];
-  const p = new URLSearchParams({ q, page: String(page), page_size: "30", license: licenses.join(","), mature: "false" });
+  const p = new URLSearchParams({ q, page: String(page), page_size: "20", license: licenses.join(","), mature: "false" });
   const data = z.object({ result_count: z.number(), page_count: z.number(), results: z.array(ovImage) }).parse(await ovFetch(`/images/?${p}`));
   return { ...data, results: data.results.filter((r) => licenses.includes(r.license as never)) };
 }
@@ -60,7 +60,16 @@ export async function openverseSearch(q: string, page: number, includeBy: boolea
 /** Always re-read licence from Openverse server-side; never trust the client. */
 export async function openverseDetail(id: string, includeBy: boolean): Promise<OpenverseImage & { atelierLicense: "cc0" | "cc_by" }> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new HttpError(400, "bad_request", "invalid Openverse id");
-  const img = ovImage.parse(await ovFetch(`/images/${id}/`));
+  return checkOpenverseLicense(ovImage.parse(await ovFetch(`/images/${id}/`)), includeBy);
+}
+
+/** Validate an Openverse image record that was saved earlier (the seed's offline mode). */
+export function parseOpenverseImage(raw: unknown): OpenverseImage {
+  return ovImage.parse(raw);
+}
+
+/** The licence gate: CC0 / Public Domain Mark always, CC BY only when the user opted in. */
+export function checkOpenverseLicense(img: OpenverseImage, includeBy: boolean): OpenverseImage & { atelierLicense: "cc0" | "cc_by" } {
   if ((OPENVERSE_DEFAULT_LICENSES as readonly string[]).includes(img.license)) return { ...img, atelierLicense: "cc0" };
   if (includeBy && (OPENVERSE_BY_LICENSES as readonly string[]).includes(img.license)) return { ...img, atelierLicense: "cc_by" };
   throw new HttpError(422, "license_not_allowed", `Licence "${img.license}" is not allowed (CC0 / public domain only by default)`);

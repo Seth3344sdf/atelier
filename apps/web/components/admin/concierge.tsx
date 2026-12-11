@@ -67,7 +67,7 @@ function CreateForm({ slotsLeft }: { slotsLeft: number | null }) {
   return (
     <Card className="p-5">
       <form onSubmit={submit} className="grid gap-3" data-testid="concierge-create">
-        <h2 className="font-serif text-xl">New brand</h2>
+        <h2 className="font-serif text-[26px] leading-tight">New brand</h2>
         <div className="grid gap-3 md:grid-cols-3">
           <div className="grid gap-1.5"><Label htmlFor="c-brand">Brand name</Label><Input id="c-brand" required value={brand} onChange={(e) => setBrand(e.target.value)} /></div>
           <div className="grid gap-1.5"><Label htmlFor="c-email">Founder email</Label><Input id="c-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
@@ -144,7 +144,7 @@ function WorkspaceCard({ w }: { w: Row }) {
     <Card className="grid gap-4 p-5" data-testid="concierge-workspace">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="font-serif text-lg">{w.name}</h3>
+          <h3 className="font-serif text-[22px] leading-tight">{w.name}</h3>
           <p className="text-xs text-muted-foreground">
             /{w.slug} · created {formatDate(w.created_at)} · {w.credits} credits
             {w.founding_member && w.founding_expires_at ? ` · founding until ${formatDate(w.founding_expires_at)}` : ""}

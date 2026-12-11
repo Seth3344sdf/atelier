@@ -21,7 +21,7 @@ function Stat({ label, value, hint, href }: { label: string; value: string | num
   const body = (
     <Card className="p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 font-serif text-2xl tabular-nums">{value}</p>
+      <p className="mt-1 font-serif text-[30px] leading-tight tabular-nums">{value}</p>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </Card>
   );
@@ -69,7 +69,7 @@ export function AdminOverview() {
 
       <Card className="p-0">
         <div className="flex items-baseline justify-between px-5 pt-4">
-          <h2 className="font-serif text-xl">AI provider usage (30 days)</h2>
+          <h2 className="font-serif text-[26px] leading-tight">AI provider usage (30 days)</h2>
           <span className="text-sm text-muted-foreground">${totalCost.toFixed(2)} estimated</span>
         </div>
         {d.ai_cost_30d.length === 0 ? (
@@ -93,7 +93,7 @@ export function AdminOverview() {
       </Card>
 
       <Card className="p-0">
-        <h2 className="px-5 pt-4 font-serif text-xl">Recent activity</h2>
+        <h2 className="px-5 pt-4 font-serif text-[26px] leading-tight">Recent activity</h2>
         <ul className="mt-2 divide-y text-sm">
           {d.recent_audit.map((a) => (
             <li key={a.id} className="flex gap-3 px-5 py-1.5">

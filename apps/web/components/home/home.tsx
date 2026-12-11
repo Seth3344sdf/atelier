@@ -2,7 +2,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Wand2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { creditsFor, type SeedMeter, type TastePaletteEntry } from "@atelier/shared";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/primitives";
@@ -70,56 +70,60 @@ export function Home() {
   const palette = taste.data?.active?.palette ?? [];
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-10">
-      <p className="label-wide text-muted-foreground">{hello} · {ws.name}</p>
-      <h1 className="mt-3 font-serif text-[40px] leading-[1.1]">What are we making today?</h1>
+    <div className="mx-auto max-w-6xl px-10 py-12">
+      <p className="eyebrow text-muted-foreground">{hello} · {ws.name}</p>
+      <h1 className="mt-3 font-serif text-[52px] leading-[1.02]">What are we making today?</h1>
 
-      {/* The one dark object on the page: the composer. */}
-      <section className="mt-7 rounded-2xl bg-ink p-5 text-primary-foreground shadow-float" data-testid="composer">
+      <section className="mt-8 rounded-xl border border-border bg-white shadow-float" data-testid="composer">
+        <div className="px-6 pb-4 pt-5">
         <label htmlFor="home-prompt" className="sr-only">Describe the image</label>
         <textarea id="home-prompt" ref={box} value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} rows={3}
           onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void generate(); }}
-          placeholder="Describe the image. Your brand's palette, light and mood are added for you."
-          className="w-full resize-none bg-transparent text-lg leading-relaxed text-white outline-none placeholder:text-white/55" data-testid="home-prompt" />
+          placeholder="Describe the image. Your palette, light and mood are added for you."
+          className="w-full resize-none bg-transparent font-serif text-[26px] leading-snug text-ink outline-none placeholder:italic placeholder:text-ink/35" data-testid="home-prompt" />
         {!prompt && (
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {IDEAS.map((i) => (
-              <button key={i} type="button" onClick={() => setPrompt(i)} className="rounded-full bg-white/8 px-3 py-1 text-xs text-white/75 transition-colors hover:bg-white/15 hover:text-white">{i}</button>
+          <div className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-[13px] text-muted-foreground">
+            <span className="mr-1">Try</span>
+            {IDEAS.map((i, k) => (
+              <span key={i} className="flex items-center gap-1">
+                <button type="button" onClick={() => setPrompt(i)} className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink/60">{i}</button>
+                {k < IDEAS.length - 1 && <span aria-hidden>·</span>}
+              </span>
             ))}
           </div>
         )}
-        <div className="mt-4 grid gap-3 border-t border-white/10 pt-4">
-          <FormatPicker value={preset} onChange={setPreset} tone="dark" />
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-white/60">Images</span>
-            <Segmented label="Images" value={n} onChange={setN} tone="dark" options={[1, 4, 8].map((v) => ({ value: v, label: v }))} />
-            <Toggle checked={useTaste} onChange={setUseTaste} tone="dark" testId="home-taste">
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border px-6 py-4">
+          <FormatPicker value={preset} onChange={setPreset} more={false} />
+          <span className="flex items-center gap-2 text-[13px] text-muted-foreground">Images
+            <Segmented label="Images" value={n} onChange={setN} options={[1, 4, 8].map((v) => ({ value: v, label: v }))} />
+          </span>
+            <Toggle checked={useTaste} onChange={setUseTaste} testId="home-taste">
               Brand style
               {palette.length > 0 && (
                 <span className="flex -space-x-1" aria-hidden>
-                  {palette.slice(0, 5).map((p) => <span key={p.hex} className="size-3 rounded-full ring-1 ring-ink" style={{ background: p.hex }} />)}
+                  {palette.slice(0, 5).map((p) => <span key={p.hex} className="size-3 rounded-full ring-2 ring-white" style={{ background: p.hex }} />)}
                 </span>
               )}
             </Toggle>
-            <Button variant="accent" size="lg" className="ml-auto" onClick={generate} loading={busy} disabled={!editor} data-testid="home-generate" title={editor ? "⌘ / Ctrl + Enter" : "Viewers can’t generate"}>
-              <Wand2 /> Generate · {cost} credits
+            <Button size="lg" className="ml-auto" onClick={generate} loading={busy} disabled={!editor} data-testid="home-generate" title={editor ? "⌘ / Ctrl + Enter" : "Viewers can’t generate"}>
+              Generate · {cost} credits <ArrowRight />
             </Button>
-          </div>
         </div>
       </section>
 
       {current && (
         <section className="mt-8" data-testid="home-results">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-serif text-lg">Fresh from the studio</h2>
+            <h2 className="font-serif text-[26px]">Fresh from the studio</h2>
             <Link href={`/w/${ws.slug}/studio`} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-ink">Edit, vary or export in Create <ArrowRight className="size-4" /></Link>
           </div>
           <GenerationGrid generationId={current} columns={n === 1 ? 2 : 4} onOpen={(o) => (window.location.href = `/w/${ws.slug}/library?asset=${o.id}`)} />
         </section>
       )}
 
-      <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="grid content-start gap-10">
+      <div className="mt-14 grid gap-10 lg:grid-cols-[1fr_300px]">
+        <div className="grid content-start gap-12">
           <RecentWork />
           <RecentBoards />
         </div>
@@ -134,8 +138,8 @@ export function Home() {
 
 function SectionHead({ title, href, cta }: { title: string; href: string; cta: string }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between">
-      <h2 className="font-serif text-lg">{title}</h2>
+    <div className="mb-4 flex items-baseline justify-between border-b border-border pb-2">
+      <h2 className="font-serif text-[26px] leading-none">{title}</h2>
       <Link href={href} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-ink">{cta} <ArrowUpRight className="size-3.5" /></Link>
     </div>
   );
@@ -147,19 +151,21 @@ function RecentWork() {
     queryKey: ["generations", ws.id, "home"],
     queryFn: () => apiFetch<{ generations: Generation[] }>(`/api/generations?workspace_id=${ws.id}&limit=6`),
   });
-  const outputs = (q.data?.generations ?? []).filter((g) => g.status === "done").flatMap((g) => g.outputs).slice(0, 8);
+  const outputs = (q.data?.generations ?? []).filter((g) => g.status === "done").flatMap((g) => g.outputs)
+    .filter((o, i, all) => all.findIndex((x) => x.id === o.id) === i) // one asset can be an output of two runs
+    .slice(0, 8);
   return (
     <section>
       <SectionHead title="Recent work" href={`/w/${ws.slug}/studio`} cta="All in Create" />
       {q.isLoading ? (
         <div className="grid grid-cols-4 gap-3">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="aspect-[4/5]" />)}</div>
       ) : outputs.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-ink/15 px-5 py-8 text-center text-sm text-muted-foreground">Nothing yet. Describe an image above and your first results land here.</p>
+        <p className="py-6 text-sm text-muted-foreground">Nothing yet. Describe an image above and your first results land here.</p>
       ) : (
         <div className="grid grid-cols-4 gap-3" data-testid="recent-work">
           {outputs.map((o) => (
-            <Link key={o.id} href={`/w/${ws.slug}/library?asset=${o.id}`} className="group overflow-hidden rounded-lg bg-muted">
-              <img src={o.thumb_url} alt={o.caption ?? ""} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+            <Link key={o.id} href={`/w/${ws.slug}/library?asset=${o.id}`} className="group overflow-hidden rounded-md bg-muted">
+              <img src={o.thumb_url} alt={o.caption ?? ""} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:opacity-90" />
             </Link>
           ))}
         </div>
@@ -180,9 +186,9 @@ function RecentBoards() {
         {q.isLoading
           ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="aspect-[4/3]" />)
           : boards.map((b) => (
-              <Link key={b.id} href={`/w/${ws.slug}/boards/${b.id}`} className="overflow-hidden rounded-lg border bg-white shadow-soft transition hover:-translate-y-0.5">
-                <CoverMosaic urls={b.cover_urls} />
-                <p className="truncate px-3 py-2 text-sm font-medium">{b.name} <span className="font-normal text-muted-foreground">· {b.item_count}</span></p>
+              <Link key={b.id} href={`/w/${ws.slug}/boards/${b.id}`} className="group block">
+                <CoverMosaic urls={b.cover_urls} className="overflow-hidden rounded-md transition group-hover:opacity-90" />
+                <p className="mt-2 truncate text-sm font-medium">{b.name} <span className="font-normal text-muted-foreground">· {b.item_count} items</span></p>
               </Link>
             ))}
       </div>
@@ -195,22 +201,22 @@ function BrandCard({ data, loading }: { data?: TasteOverview; loading: boolean }
   if (loading) return <Skeleton className="h-48" />;
   const t = data?.active;
   return (
-    <section className="rounded-xl border bg-white p-5 shadow-soft" data-testid="brand-card">
+    <section className="rounded-lg border border-border bg-white p-5" data-testid="brand-card">
       <div className="flex items-center justify-between">
-        <h2 className="label-wide text-muted-foreground">Your brand</h2>
+        <h2 className="eyebrow text-muted-foreground">Your brand</h2>
         <Link href={`/w/${ws.slug}/taste`} className="text-xs text-muted-foreground underline-offset-2 hover:text-ink hover:underline">Open</Link>
       </div>
       {t ? (
         <>
-          <div className="mt-4 flex h-14 overflow-hidden rounded-lg">
+          <div className="mt-4 flex h-10 overflow-hidden rounded-sm">
             {t.palette.map((p) => <div key={p.hex} title={p.hex} style={{ background: p.hex, flexGrow: p.weight || 1 }} />)}
           </div>
-          <p className="mt-4 font-serif text-xl leading-snug">{t.mood.slice(0, 3).map((m) => m.term).join(", ")}</p>
+          <p className="mt-4 font-serif text-[22px] italic leading-snug">{t.mood.slice(0, 3).map((m) => m.term).join(", ")}</p>
           <p className="mt-1 text-xs text-muted-foreground">Learned from {t.source_asset_count} images · version {t.version}</p>
         </>
       ) : (
         <>
-          <p className="mt-3 font-serif text-xl leading-snug">Atelier hasn’t learned your look yet.</p>
+          <p className="mt-3 font-serif text-[22px] leading-snug">Atelier hasn’t learned your look yet.</p>
           <p className="mt-1 text-sm text-muted-foreground">Show it 20 images you love and a few of your own. It takes about five minutes.</p>
           {ws.role === "owner" && <Link href={`/onboarding?ws=${ws.slug}`} className={cn(buttonVariants({ size: "sm" }), "mt-4")}>Teach Atelier your brand</Link>}
         </>
@@ -235,12 +241,12 @@ function NextStep({ seed }: { seed: SeedMeter }) {
   if (!item || !canEdit(ws)) return null;
   const s = NEXT[item.key];
   return (
-    <section className="rounded-xl border border-dashed border-ink/20 p-5" data-testid="next-step">
+    <section className="rounded-lg border border-border p-5" data-testid="next-step">
       <div className="flex items-center justify-between">
-        <h2 className="label-wide text-muted-foreground">Next best step</h2>
+        <h2 className="eyebrow text-muted-foreground">Next best step</h2>
         <span className="text-xs tabular-nums text-muted-foreground">{seed.percent}% set up</span>
       </div>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full bg-signal" style={{ width: `${seed.percent}%` }} /></div>
+      <div className="mt-3 h-1 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full bg-ink" style={{ width: `${seed.percent}%` }} /></div>
       <p className="mt-4 font-medium">{s.title(Math.max(1, item.need - item.have))}</p>
       <p className="mt-1 text-sm text-muted-foreground">{s.why}</p>
       <Link href={s.href(ws.slug)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-4")}>{s.cta}</Link>

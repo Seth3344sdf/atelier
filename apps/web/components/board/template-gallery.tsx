@@ -45,14 +45,14 @@ export function TemplateGallery({ onUse, disabled }: { onUse: (id: string, name:
 
   return (
     <section className="mt-12" data-testid="template-gallery">
-      <h2 className="font-serif text-xl">Start from a template</h2>
+      <h2 className="font-serif text-[26px] leading-tight">Start from a template</h2>
       <p className="mb-3 text-sm text-muted-foreground">
         Public-domain (CC0) references and boards from brands that chose to share them. Saved web images are never shown here.
       </p>
       <div className="mb-4 flex flex-wrap gap-1.5">
         {[null, ...(q.data?.categories ?? [])].map((c) => (
           <button key={c ?? "all"} type="button" onClick={() => setCategory(c)}
-            className={cn("rounded-full border px-3 py-1 text-xs capitalize", category === c ? "border-primary bg-primary text-primary-foreground" : "bg-white hover:bg-muted")}>
+            className={cn("rounded-md border px-3 py-1 text-[13px] capitalize", category === c ? "border-primary bg-primary text-primary-foreground" : "bg-white text-muted-foreground hover:text-ink")}>
             {c ?? "All"}
           </button>
         ))}

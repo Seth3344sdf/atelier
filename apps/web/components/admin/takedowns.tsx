@@ -40,7 +40,7 @@ export function Takedowns() {
       <div className="flex gap-1">
         {FILTERS.map((f) => (
           <button key={f.id} type="button" onClick={() => setStatus(f.id)}
-            className={cn("rounded-full border px-3 py-1 text-xs", status === f.id ? "border-primary bg-primary text-primary-foreground" : "bg-white hover:bg-muted")}>
+            className={cn("rounded-md border px-3 py-1 text-xs", status === f.id ? "border-primary bg-primary text-primary-foreground" : "bg-white hover:bg-muted")}>
             {f.label}
           </button>
         ))}

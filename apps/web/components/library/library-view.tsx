@@ -199,7 +199,7 @@ export function LibraryView() {
         />
         <div className="relative ml-auto w-72">
           <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
-          <Input aria-label="Search library" className="rounded-full pl-9" placeholder="Search captions and tags…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input aria-label="Search library" className="pl-9" placeholder="Search captions and tags…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <Button variant={showFilters || extraFilters > 0 ? "default" : "outline"} onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} data-testid="toggle-filters">
           <SlidersHorizontal /> Filters{extraFilters > 0 && <span className="tabular-nums"> · {extraFilters}</span>}
@@ -302,7 +302,7 @@ export function LibraryView() {
                 </button>
               )}
               <div className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                <button onClick={() => setSimilarTo(a)} className="rounded-full bg-white/90 px-2 py-1 text-xs shadow" title="Find similar">
+                <button onClick={() => setSimilarTo(a)} className="rounded-sm bg-white/90 px-2 py-1 text-xs" title="Find similar">
                   <Sparkles className="inline size-3" /> Similar
                 </button>
               </div>

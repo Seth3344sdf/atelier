@@ -1,47 +1,45 @@
 @import "tailwindcss";
 
 /*
- * Atelier — quiet retrofuturism.
- * Late-60s space-age product design: warm off-white, near-black ink and one
- * international-orange signal. One grotesk for reading, a wide "Eurostile" face
- * only for the wordmark and tiny labels, hairline borders, soft round shapes.
- * The only ornament is the orange eclipse. Text colours are AA-checked.
+ * Atelier — quiet and editorial.
+ * The pictures carry the colour; the interface stays out of their way:
+ * warm white, near-black ink, hairline borders, small radii, no ornament.
+ * Instrument Serif for display headings, Inter for everything you read or click.
+ * Text colours are AA-checked against both background and surface.
  */
 @theme {
-  --color-background: #f3f0e8;
-  --color-white: #fbfaf6; /* every bg-white becomes the warm surface */
-  --color-surface: #fbfaf6;
-  --color-foreground: #161513;
-  --color-ink: #161513;
-  --color-muted: #e8e4d9;
-  --color-muted-foreground: #69655c;
-  --color-border: #d9d3c5;
-  --color-primary: #161513;
-  --color-primary-foreground: #fbfaf6;
-  --color-accent: #c2410c; /* orange that is safe for text */
-  --color-accent-foreground: #fbfaf6;
-  --color-signal: #ff5f1f; /* international orange: fills and ornament only */
+  --color-background: #f7f6f3;
+  --color-white: #ffffff;
+  --color-surface: #ffffff;
+  --color-foreground: #1a1917;
+  --color-ink: #1a1917;
+  --color-muted: #efede8;
+  --color-muted-foreground: #6b6760; /* 5.2:1 on background, 5.6:1 on white */
+  --color-border: #e4e1db;
+  --color-primary: #1a1917;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #8c4a2f; /* clay, for the rare text accent: 6.7:1 on white */
+  --color-accent-foreground: #ffffff;
+  --color-signal: #1a1917; /* fills (switches, progress) stay ink */
   --color-success: #2f6b4a;
   --color-warning: #8a5a0e;
   --color-danger: #b42318;
 
-  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif; /* headings */
-  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-wide: "Michroma", "Space Grotesk Variable", ui-sans-serif, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.125rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 2rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
 
-  --shadow-soft: 0 1px 2px rgb(22 21 19 / 0.04), 0 8px 24px -16px rgb(22 21 19 / 0.18);
-  --shadow-float: 0 24px 60px -24px rgb(22 21 19 / 0.35);
+  --shadow-soft: 0 1px 2px rgb(26 25 23 / 0.04);
+  --shadow-float: 0 16px 48px -16px rgb(26 25 23 / 0.22);
 }
 
-/* Base rules live in the base layer so Tailwind utilities (border-ink/15,
-   focus-visible:outline-none, ...) can override them. */
+/* Base rules live in the base layer so Tailwind utilities can override them. */
 @layer base {
   html,
   body {
@@ -51,7 +49,9 @@
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   *,
   ::before,
@@ -59,26 +59,26 @@
     border-color: var(--color-border);
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 }
 ::selection {
-  background: rgb(255 95 31 / 0.25);
+  background: rgb(140 74 47 / 0.18);
 }
 
-/* Headings share the grotesk: medium weight, tight tracking. */
+/* Display headings: one weight, slightly tight. */
 .font-serif {
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-weight: 400;
+  letter-spacing: -0.012em;
 }
 
-/* Tiny wide label, the only place the "Eurostile" face appears besides the wordmark. */
-.label-wide {
-  font-family: var(--font-wide);
-  font-size: 0.625rem;
+/* Small uppercase label above a heading or group. */
+.eyebrow {
+  font-size: 0.6875rem;
   line-height: 1rem;
-  letter-spacing: 0.18em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -90,20 +90,20 @@
   margin-bottom: 1rem;
 }
 
-/* tldraw: the same paper, ink tools, orange selection. */
+/* tldraw: same paper and ink. */
 .tl-container.tl-theme__light {
-  --color-background: #f3f0e8;
-  --color-low: #e8e4d9;
-  --color-low-border: #ddd7c9;
-  --color-panel: #fbfaf6;
-  --color-panel-contrast: #fbfaf6;
-  --color-panel-overlay: rgb(251 250 246 / 0.88);
-  --color-selected: #c2410c;
-  --color-primary: #161513;
-  --color-focus: #c2410c;
-  --color-text: #161513;
-  --color-text-0: #161513;
-  --color-text-1: #2b2925;
-  --color-text-3: #69655c;
+  --color-background: #f7f6f3;
+  --color-low: #efede8;
+  --color-low-border: #e4e1db;
+  --color-panel: #ffffff;
+  --color-panel-contrast: #ffffff;
+  --color-panel-overlay: rgb(255 255 255 / 0.9);
+  --color-selected: #1a1917;
+  --color-primary: #1a1917;
+  --color-focus: #1a1917;
+  --color-text: #1a1917;
+  --color-text-0: #1a1917;
+  --color-text-1: #2e2c29;
+  --color-text-3: #6b6760;
   font-family: var(--font-sans);
 }

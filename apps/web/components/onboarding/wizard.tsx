@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, ErrorState, Input, Label, Progress, Select, Skeleton, Spinner, Textarea } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/toast";
 import { apiFetch, cn } from "@/lib/utils";
-import { Wordmark } from "@/components/ui/retro";
+import { Wordmark } from "@/components/ui/wordmark";
 import { useWorkspace } from "@/components/shell/workspace-context";
 import { Dropzone, uploadFiles, type UploadKind } from "@/components/library/upload-dialog";
 import { ImportMenu } from "@/components/library/import-menu";
@@ -314,7 +314,7 @@ function StepHeader({ n, title, blurb }: { n: number; title: string; blurb: stri
   return (
     <div className="mb-6">
       <p className="text-xs font-medium uppercase tracking-wider text-accent">Step {n} of 7</p>
-      <h1 className="mt-1 font-serif text-2xl">{title}</h1>
+      <h1 className="mt-1 font-serif text-[30px] leading-tight">{title}</h1>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{blurb}</p>
     </div>
   );
@@ -473,11 +473,11 @@ function BuildStep({ s, startedAt }: { s: Status; startedAt: number }) {
             ))}
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {s.taste.mood.map((m) => <span key={m.term} className="rounded-full bg-muted px-3 py-1 text-sm">{m.term}</span>)}
+            {s.taste.mood.map((m) => <span key={m.term} className="rounded-sm bg-muted px-2.5 py-1 text-sm">{m.term}</span>)}
           </div>
           <blockquote className="border-l-2 border-accent pl-4 text-sm leading-relaxed" data-testid="taste-brief">{s.taste.style_brief}</blockquote>
           <section>
-            <h2 className="mb-3 flex items-center gap-2 font-serif text-lg"><Sparkles className="size-4 text-accent" /> Your starter pack — 8 Instagram posts</h2>
+            <h2 className="mb-3 flex items-center gap-2 font-serif text-[22px] leading-tight"><Sparkles className="size-4 text-accent" /> Your starter pack — 8 Instagram posts</h2>
             {genId ? <GenerationGrid generationId={genId} columns={4} /> : <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="aspect-[4/5]" />)}</div>}
             {done && <p className="mt-3 text-xs text-muted-foreground">Rate them 👍 / 👎 — every rating sharpens your taste profile. Set up in {minutes} min.</p>}
           </section>

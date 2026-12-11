@@ -108,7 +108,7 @@ export function BrandTab() {
       {!editable && <p className="rounded-md bg-muted p-3 text-sm">You have view access. Ask an editor to change the brand kit.</p>}
       <div className="grid gap-6 md:grid-cols-[1fr_280px]">
         <Card className="grid gap-4 p-6">
-          <h2 className="font-serif text-xl">Basics</h2>
+          <h2 className="font-serif text-[26px] leading-tight">Basics</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="kit-brand">Brand name</Label>
@@ -129,7 +129,7 @@ export function BrandTab() {
           </div>
         </Card>
         <Card className="grid content-start gap-3 p-6">
-          <h2 className="font-serif text-xl">Logo</h2>
+          <h2 className="font-serif text-[26px] leading-tight">Logo</h2>
           {q.data.logo_url ? (
             <div className="grid h-32 place-items-center rounded-md border bg-[repeating-conic-gradient(#f3f1ee_0_25%,#fff_0_50%)] bg-[length:16px_16px] p-3">
               <img src={q.data.logo_url} alt="Brand logo" className="max-h-full max-w-full object-contain" data-testid="kit-logo" />
@@ -142,20 +142,20 @@ export function BrandTab() {
       </div>
 
       <Card className="grid gap-4 p-6">
-        <h2 className="font-serif text-xl">Colours</h2>
+        <h2 className="font-serif text-[26px] leading-tight">Colours</h2>
         <ColorsEditor value={draft.colors} onChange={(c) => editable && set("colors", c)} />
       </Card>
       <Card className="grid gap-4 p-6">
-        <h2 className="font-serif text-xl">Fonts</h2>
+        <h2 className="font-serif text-[26px] leading-tight">Fonts</h2>
         <FontsEditor value={draft.fonts} onChange={(f) => editable && set("fonts", f)} />
       </Card>
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="grid content-start gap-3 p-6">
-          <h2 className="font-serif text-xl">Always</h2>
+          <h2 className="font-serif text-[26px] leading-tight">Always</h2>
           <ListEditor value={draft.do_list} onChange={(v) => editable && set("do_list", v)} placeholder="e.g. natural light, hands in frame" testId="do-list" />
         </Card>
         <Card className="grid content-start gap-3 p-6">
-          <h2 className="font-serif text-xl">Never</h2>
+          <h2 className="font-serif text-[26px] leading-tight">Never</h2>
           <ListEditor value={draft.dont_list} onChange={(v) => editable && set("dont_list", v)} placeholder="e.g. neon, stock-photo smiles" testId="dont-list" />
         </Card>
       </div>
@@ -163,7 +163,7 @@ export function BrandTab() {
       <Card className="grid gap-3 p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-serif text-xl">Never-examples</h2>
+            <h2 className="font-serif text-[26px] leading-tight">Never-examples</h2>
             <p className="text-sm text-muted-foreground">Images that are not your brand. The taste profile learns to steer away from them.</p>
           </div>
           {editable && (
@@ -193,7 +193,7 @@ export function BrandTab() {
 
       <Card className="grid gap-3 p-6">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-xl">Taste readiness</h2>
+          <h2 className="font-serif text-[26px] leading-tight">Taste readiness</h2>
           <Link href={`/w/${ws.slug}/taste`} className="text-sm underline">Open taste profile</Link>
         </div>
         <SeedMeter meter={q.data.seed} compact />

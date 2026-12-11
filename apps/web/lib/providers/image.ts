@@ -1,7 +1,8 @@
 import "server-only";
 import { fal } from "@fal-ai/client";
 import sharp from "sharp";
-import { contrastText, hexToRgb, type SupportedAspectRatio } from "@atelier/shared";
+import { randomInt } from "node:crypto";
+import { hexToRgb, type SupportedAspectRatio } from "@atelier/shared";
 import { env } from "../env";
 import { aiCall, AiPermanentError, PRICES } from "./call";
 
@@ -138,52 +139,51 @@ class FalImage implements ImageProvider {
 }
 
 // ---------------------------------------------------------------------------
-// Local preview provider (no network). Composes brand-coloured layouts from
-// the references with sharp so every pipeline step can run end to end.
+// Local preview provider (no network). Re-frames the brand's own references with
+// sharp (a different crop, zoom and light grade per variant) so every pipeline
+// step runs end to end without an AI key. A small "Preview" mark keeps it honest.
 // ---------------------------------------------------------------------------
-function esc(s: string) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
-}
-
 function pick<T>(arr: T[], i: number, fallback: T): T {
   return arr.length ? arr[i % arr.length]! : fallback;
 }
 
-export async function localCompose(opts: { width: number; height: number; palette: string[]; references: RefImage[]; caption: string; variant: number }): Promise<Buffer> {
+export async function localCompose(opts: { width: number; height: number; palette: string[]; references: RefImage[]; caption: string; variant: number; salt?: number }): Promise<Buffer> {
   const { width: W, height: H, variant } = opts;
-  const pal = opts.palette.length ? opts.palette : ["#1f2937", "#f5f5f4", "#e11d48"];
-  const c1 = pick(pal, variant, "#1f2937");
-  const c2 = pick(pal, variant + 1, "#f5f5f4");
-  const accent = pick(pal, variant + 2, "#e11d48");
-  const angle = [0, 45, 90, 135][variant % 4]!;
-  const ref = opts.references.length ? opts.references[variant % opts.references.length]! : null;
-  // Full-bleed taste reference (different crop per variant) with a light brand-colour grade,
-  // or a brand gradient when there are no references.
+  // A per-run salt picks the reference, zoom and framing, so two runs (or two prompts) never
+  // return byte-identical images, which content de-duplication would collapse into one asset.
+  const salt = opts.salt ?? 0;
+  const pal = opts.palette.length ? opts.palette : ["#3e2b1c", "#d9ceb7"];
+  const c1 = pick(pal, variant, "#3e2b1c");
+  const c2 = pick(pal, variant + 1, "#d9ceb7");
+  const ref = opts.references.length ? opts.references[(variant + salt) % opts.references.length]! : null;
   const positions = [sharp.strategy.attention, sharp.strategy.entropy, "centre", "north", "south"] as const;
   let base: Buffer;
   if (ref) {
-    let img = sharp(ref.buffer).rotate().resize(W, H, { fit: "cover", position: positions[variant % positions.length] });
-    if (variant % 3 === 1) img = img.flop();
-    base = await img.modulate({ saturation: 1.02, brightness: 1 + ((variant % 3) - 1) * 0.03 }).png().toBuffer();
+    // Zoom in a little on alternate variants so the same reference gives a different frame.
+    const zoom = [1, 1.18, 1.08, 1.3][variant % 4]! + (salt ? 0.02 + ((salt * (variant + 7)) % 97) / 1000 : 0);
+    const zw = Math.round(W * zoom), zh = Math.round(H * zoom);
+    let img = sharp(ref.buffer).rotate().resize(zw, zh, { fit: "cover", position: positions[(variant + salt) % positions.length] });
+    if ((variant + salt) % 3 === 1) img = img.flop();
+    const framed = await img.png().toBuffer();
+    const fx = salt ? ((salt >> 4) % 101) / 100 : 0.5, fy = salt ? ((salt >> 9) % 101) / 100 : 0.5;
+    base = await sharp(framed)
+      .extract({ left: Math.round((zw - W) * fx), top: Math.round((zh - H) * fy), width: W, height: H })
+      .modulate({ saturation: 0.96, brightness: 1 + ((variant % 3) - 1) * 0.025 })
+      .linear(1.04, -4)
+      .png()
+      .toBuffer();
   } else {
-    base = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="${c2}"/></svg>`)).png().toBuffer();
+    base = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
+      <rect width="100%" height="100%" fill="url(#g)"/></svg>`)).png().toBuffer();
   }
-  const pad = Math.round(Math.min(W, H) * 0.07);
-  const fontSize = Math.max(14, Math.round(Math.min(W, H) * 0.045));
-  const bandH = Math.round(fontSize * 3.2);
-  const top = variant % 2 === 1;
-  const bandY = top ? pad : H - pad - bandH;
-  const words = opts.caption.split(/\s+/).slice(0, 9).join(" ");
-  const textColor = contrastText(c1);
+  const mark = Math.max(9, Math.round(Math.min(W, H) * 0.018));
+  const pad = Math.round(mark * 1.6);
   const overlay = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-    <defs><linearGradient id="g" gradientTransform="rotate(${angle} .5 .5)"><stop offset="0" stop-color="${c1}" stop-opacity="${ref ? 0.16 : 1}"/><stop offset="1" stop-color="${c2}" stop-opacity="${ref ? 0.06 : 1}"/></linearGradient></defs>
-    <rect width="100%" height="100%" fill="url(#g)"/>
-    <rect x="${pad}" y="${bandY}" width="${Math.round(W * 0.62)}" height="${bandH}" rx="${Math.round(fontSize * 0.3)}" fill="${c1}" opacity="0.88"/>
-    <rect x="${pad}" y="${bandY}" width="${Math.round(fontSize * 0.35)}" height="${bandH}" fill="${accent}"/>
-    <text x="${pad + fontSize}" y="${bandY + bandH / 2 + fontSize * 0.35}" font-family="Helvetica, Arial, sans-serif" font-size="${fontSize}" font-weight="700" fill="${textColor}">${esc(words.length > 34 ? `${words.slice(0, 33)}…` : words)}</text>
-    <text x="${W - pad}" y="${H - Math.round(pad / 3)}" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="${Math.max(9, Math.round(fontSize * 0.35))}" fill="#ffffff" opacity="0.75">LOCAL PREVIEW</text>
+    <rect width="100%" height="100%" fill="${c1}" opacity="${ref ? 0.07 : 0}"/>
+    <text x="${W - pad}" y="${H - pad}" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="${mark}" letter-spacing="${mark * 0.12}" fill="#ffffff" opacity="0.7">Preview</text>
   </svg>`);
-  return sharp(base).composite([{ input: overlay, left: 0, top: 0 }]).png().toBuffer();
+  return sharp(base).composite([{ input: overlay, left: 0, top: 0, blend: "over" }]).png().toBuffer();
 }
 
 /** The user's own instruction from an assembled prompt ("Task: … for Brand: <instruction>"). */
@@ -202,10 +202,11 @@ class LocalImage implements ImageProvider {
     return aiCall({ provider: this.name, model: this.modelFor(op as ImageOp), operation: op, workspaceId, retries: 0 }, async () => ({ result: await fn(), costUsd: 0 }));
   }
   async generate(input: GenerateInput, workspaceId?: string | null) {
+    const salt = input.seed ?? randomInt(1, 1_000_000);
     return this.call("generate", workspaceId, () =>
       Promise.all(
         Array.from({ length: input.numImages }, (_, i) =>
-          localCompose({ width: input.width, height: input.height, palette: input.palette, references: input.references, caption: previewCaption(input.prompt), variant: (input.seed ?? 0) + i }),
+          localCompose({ width: input.width, height: input.height, palette: input.palette, references: input.references, caption: previewCaption(input.prompt), variant: i, salt }),
         ),
       ),
     );

@@ -80,7 +80,7 @@ export function GeneralTab() {
   return (
     <div className="grid gap-6">
       <Card className="grid gap-4 p-6">
-        <h2 className="font-serif text-xl">Workspace</h2>
+        <h2 className="font-serif text-[26px] leading-tight">Workspace</h2>
         <div className="grid gap-1.5">
           <Label htmlFor="ws-name">Name</Label>
           <div className="flex gap-2">
@@ -97,7 +97,7 @@ export function GeneralTab() {
 
       <Card className="grid gap-4 p-6" data-testid="plan-usage">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-xl">Usage</h2>
+          <h2 className="font-serif text-[26px] leading-tight">Usage</h2>
           <span className="text-sm text-muted-foreground">
             {PLANS[d.effective_plan].name} limits{d.effective_plan !== d.plan ? " (founding brand)" : ""}
           </span>
@@ -109,7 +109,7 @@ export function GeneralTab() {
       </Card>
 
       <Card className="grid gap-3 p-6">
-        <h2 className="font-serif text-xl">Template gallery</h2>
+        <h2 className="font-serif text-[26px] leading-tight">Template gallery</h2>
         <label className="flex items-start gap-3 text-sm">
           <input
             type="checkbox"
@@ -135,7 +135,7 @@ export function GeneralTab() {
       {!owner && (
         <Card className="flex items-center justify-between p-6">
           <div>
-            <h2 className="font-serif text-xl">Leave workspace</h2>
+            <h2 className="font-serif text-[26px] leading-tight">Leave workspace</h2>
             <p className="text-sm text-muted-foreground">You can be invited back by the owner.</p>
           </div>
           <Button variant="outline" onClick={leave} data-testid="leave-workspace">Leave</Button>
