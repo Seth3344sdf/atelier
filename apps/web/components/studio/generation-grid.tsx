@@ -106,7 +106,6 @@ export function GenerationGrid({ generationId, columns = 4, selectable, selected
         ? g.outputs.map((o) => (
             <figure key={o.id} className={cn("group relative overflow-hidden rounded-lg border bg-white", selected?.has(o.id) && "ring-2 ring-accent")} data-testid="gen-output">
               <button type="button" className="block w-full" onClick={() => (selectable ? onToggle?.(o.id) : onOpen?.(o))} aria-label={selectable ? "Select image" : "Open image"}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={o.thumb_url} alt={o.caption ?? "Generated image"} className="w-full" style={{ aspectRatio: `${o.width ?? g.width}/${o.height ?? g.height}` }} />
               </button>
               <figcaption className="absolute inset-x-0 top-0 flex items-start justify-between p-2">

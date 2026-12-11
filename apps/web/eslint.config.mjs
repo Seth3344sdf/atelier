@@ -4,8 +4,13 @@ import { FlatCompat } from "@eslint/eslintrc";
 
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
-export default [
-  { ignores: [".next/**", "node_modules/**", "test-results/**", "playwright-report/**", "next-env.d.ts"] },
+const config = [
+  {
+    ignores: [
+      ".next/**", "node_modules/**", "test-results/**", "playwright-report/**", "next-env.d.ts",
+      ".local-storage/**", ".local-storage-test/**", "tests/e2e/.fixtures/**", "public/tldraw-assets/**",
+    ],
+  },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
@@ -15,3 +20,5 @@ export default [
     },
   },
 ];
+
+export default config;

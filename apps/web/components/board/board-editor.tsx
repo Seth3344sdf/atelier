@@ -140,6 +140,14 @@ export function BoardEditor({ boardId }: { boardId: string }) {
     };
   }, [editor, save, readonly]);
 
+  // Placed queued items on mount: persist them now (the store listener wasn't attached yet).
+  useEffect(() => {
+    if (!editor || readonly || materialized.current.length === 0) return;
+    setSaveState("dirty");
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => void save(), 300);
+  }, [editor, save, readonly]);
+
   const onMount = useCallback(
     (ed: Editor) => {
       const data = q.data!;
@@ -153,14 +161,22 @@ export function BoardEditor({ boardId }: { boardId: string }) {
       }
       ed.updateInstanceState({ isReadonly: readonly });
       // Library items queued for this board (extension saves, uploads, bulk "add to board").
+      // onMount can run twice on the same store (React strict mode, remounts), so only place
+      // assets that aren't on the page yet; the save right after mount clears the queue.
       if (data.pending.length && !readonly) {
+        const onPage = new Set(
+          ed.getCurrentPageShapes().filter((s) => s.type === "atelier-image").map((s) => (s as ImageCardShape).props.assetId),
+        );
+        const todo = data.pending.filter((p) => !onPage.has(p.asset_id));
         const bounds = ed.getCurrentPageBounds();
         const assets = useBoardAssets.getState().assets;
         const placed = gridLayout(
-          data.pending.map((p) => ({ id: p.asset_id, ...fitBox(assets[p.asset_id]?.width ?? null, assets[p.asset_id]?.height ?? null, 240) })),
+          todo.map((p) => ({ id: p.asset_id, ...fitBox(assets[p.asset_id]?.width ?? null, assets[p.asset_id]?.height ?? null, 240) })),
           { originX: bounds ? bounds.maxX + 80 : 0, originY: bounds ? bounds.minY : 0, columns: 4, cell: 240 },
         );
-        ed.createShapes<ImageCardShape>(placed.map((p) => ({ id: createShapeId(), type: "atelier-image", x: p.x, y: p.y, props: { assetId: p.id, w: p.w, h: p.h } })));
+        if (placed.length) {
+          ed.createShapes<ImageCardShape>(placed.map((p) => ({ id: createShapeId(), type: "atelier-image", x: p.x, y: p.y, props: { assetId: p.id, w: p.w, h: p.h } })));
+        }
         materialized.current = data.pending.map((p) => p.id);
       }
       // Dropped/pasted files are uploaded to the library (never embedded as data URLs).

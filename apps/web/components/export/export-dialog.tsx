@@ -143,7 +143,7 @@ export function ExportDialog({ open, onOpenChange, assetIds, campaignId, default
                   </div>
                 </div>
               </section>
-              <p className="text-xs text-muted-foreground">Files are named <code>brand_campaign_preset_WxH.ext</code>. With an image provider configured, AI expand costs 1 credit per expanded file (blur-fill when you're out of credits).</p>
+              <p className="text-xs text-muted-foreground">Files are named <code>brand_campaign_preset_WxH.ext</code>. With an image provider configured, AI expand costs 1 credit per expanded file (blur-fill when you’re out of credits).</p>
               <div className="flex justify-end"><Button onClick={start} loading={busy} data-testid="start-export"><Download /> Export {total} file{total === 1 ? "" : "s"}</Button></div>
             </div>
           )}

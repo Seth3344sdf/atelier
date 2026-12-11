@@ -132,7 +132,6 @@ export function BrandTab() {
           <h2 className="font-serif text-xl">Logo</h2>
           {q.data.logo_url ? (
             <div className="grid h-32 place-items-center rounded-md border bg-[repeating-conic-gradient(#f3f1ee_0_25%,#fff_0_50%)] bg-[length:16px_16px] p-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={q.data.logo_url} alt="Brand logo" className="max-h-full max-w-full object-contain" data-testid="kit-logo" />
             </div>
           ) : (
@@ -179,7 +178,6 @@ export function BrandTab() {
           <div className="flex flex-wrap gap-2" data-testid="never-list">
             {draft.never.map((n) => (
               <div key={n.id} className="relative size-20 overflow-hidden rounded-md border">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={n.thumb_url} alt="" className="size-full object-cover" />
                 {editable && (
                   <button type="button" aria-label="Remove never-example" className="absolute right-1 top-1 rounded bg-black/50 p-0.5 text-white"

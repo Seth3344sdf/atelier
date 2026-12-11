@@ -27,10 +27,12 @@ async function main() {
           end if;
         end $$;`);
     }
-    const [{ has_auth }] = await sql<{ has_auth: boolean }[]>`
+    const [authRow] = await sql<{ has_auth: boolean }[]>`
       select exists (select 1 from information_schema.schemata where schema_name = 'auth') as has_auth`;
-    const [{ is_shim }] = await sql<{ is_shim: boolean }[]>`
+    const [shimRow] = await sql<{ is_shim: boolean }[]>`
       select exists (select 1 from information_schema.tables where table_schema='auth' and table_name='dev_magic_links') as is_shim`;
+    const has_auth = authRow?.has_auth ?? false;
+    const is_shim = shimRow?.is_shim ?? false;
     if (!has_auth || is_shim) {
       await sql.unsafe(readFileSync(join(root, "local-shim.sql"), "utf8"));
       console.log("applied local-shim.sql (plain Postgres mode)");

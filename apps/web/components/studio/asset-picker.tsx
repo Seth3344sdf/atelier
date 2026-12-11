@@ -73,7 +73,6 @@ export function AssetPicker({ open, onOpenChange, multiple, max = 14, initial = 
                 const on = picked.some((x) => x.id === a.id);
                 return (
                   <button key={a.id} type="button" onClick={() => toggle(a)} className={cn("relative overflow-hidden rounded-md border", on && "ring-2 ring-accent")} data-testid="picker-item">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={a.thumb_url} alt={a.caption ?? ""} className="aspect-square w-full object-cover" loading="lazy" />
                     {on && <span className="absolute right-1 top-1 rounded-full bg-accent p-0.5 text-white"><Check className="size-3" /></span>}
                   </button>

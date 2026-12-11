@@ -13,6 +13,7 @@ export const POST = route(async (req) => {
   await rateLimit("auth", `${clientIp(req)}:${email.toLowerCase()}`);
   const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/app";
   const { url } = await createMagicLink(email, safe);
-  const showLink = !env().RESEND_API_KEY && (env().NODE_ENV !== "production" || env().AUTH_DEV_SHOW_LINK);
+  // Showing the link on the page means "no authentication", so never in production.
+  const showLink = !env().RESEND_API_KEY && env().NODE_ENV !== "production";
   return NextResponse.json({ ok: true, ...(showLink ? { devLink: url } : {}) });
 });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ALLOWED_IMAGE_MIME, MAX_IMAGE_BYTES } from "@atelier/shared";
-import { route, badRequest } from "@/lib/http";
+import { route, badRequest, parseForm } from "@/lib/http";
 import { apiUser } from "@/lib/api-auth";
 import { assertWorkspace } from "@/lib/workspace";
 import { rateLimit } from "@/lib/rate-limit";
@@ -17,7 +17,7 @@ export const maxDuration = 300;
  */
 export const POST = route(async (req) => {
   const user = await apiUser();
-  const form = await req.formData();
+  const form = await parseForm(req);
   const workspaceId = String(form.get("workspace_id") ?? "");
   await assertWorkspace(user, workspaceId, "editor");
   await rateLimit("upload", user.id);

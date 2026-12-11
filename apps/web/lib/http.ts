@@ -51,6 +51,15 @@ export function route<C = unknown>(fn: Handler<C>): Handler<C> {
   };
 }
 
+/** Multipart body, or a 400 (not an unhandled 500) when the request isn't a form. */
+export async function parseForm(req: Request): Promise<FormData> {
+  try {
+    return await req.formData();
+  } catch {
+    throw badRequest("Body must be multipart/form-data");
+  }
+}
+
 export async function parseBody<T>(req: Request, schema: ZodType<T, ZodTypeDef, unknown>): Promise<T> {
   let body: unknown;
   try {

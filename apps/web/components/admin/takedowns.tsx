@@ -98,7 +98,6 @@ function NoticeCard({ n, strikeLimit }: { n: Notice; strikeLimit: number }) {
           {n.candidates.map((c) => (
             <label key={c.id} className={cn("w-40 overflow-hidden rounded-md border text-xs", c.status !== "active" && "opacity-50")}>
               <div className="relative aspect-square bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 {c.thumb_url ? <img src={c.thumb_url} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center">removed</span>}
                 {open && c.status === "active" && (
                   <input type="checkbox" className="absolute left-2 top-2" aria-label="Select for removal" checked={picked.has(c.id)}

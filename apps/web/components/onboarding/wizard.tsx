@@ -190,7 +190,6 @@ function ProductStep({ s, onRefresh }: { s: Status; onRefresh: () => void }) {
       <Uploader kind="product" ownable onDone={onRefresh} testId="upload-product" />
       <div className="mt-6 grid gap-3 rounded-lg border p-4 md:grid-cols-[120px_1fr] md:items-center">
         <div className="flex size-28 items-center justify-center rounded-md border bg-[repeating-conic-gradient(#f3f3f3_0_25%,#fff_0_50%)] bg-[length:16px_16px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           {s.logo_url ? <img src={s.logo_url} alt="Your logo" className="max-h-24 max-w-24 object-contain" data-testid="logo-preview" /> : <span className="text-xs text-muted-foreground">No logo</span>}
         </div>
         <div>
@@ -298,7 +297,6 @@ function NeverStep({ s, onSaved, go }: { s: Status; onSaved: () => void; go: (n:
       {uploading ? <div className="flex h-32 items-center justify-center"><Spinner /></div> : <Dropzone onFiles={onFiles} label="Drop “never do this” examples" testId="upload-never" />}
       {s.never_examples.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           {s.never_examples.map((n) => <img key={n.id} src={n.thumb_url} alt="Never example" className="size-16 rounded object-cover opacity-80 ring-2 ring-danger/50" />)}
         </div>
       )}
@@ -371,7 +369,6 @@ function Uploader({ kind, ownable, onDone, testId }: { kind: UploadKind; ownable
       )}
       {previews.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           {previews.map((p) => <img key={p} src={p} alt="" className="size-14 rounded object-cover" />)}
         </div>
       )}

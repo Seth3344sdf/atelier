@@ -1,0 +1,88 @@
+import { expect, test, type Page } from "@playwright/test";
+import { images } from "./fixtures";
+import { closeContexts, newBrand, uploadFiles } from "./helpers";
+
+test.afterEach(closeContexts);
+
+interface EditorWindow {
+  __atelierEditor: {
+    getCurrentPageShapesSorted(): { id: string; type: string }[];
+    getCurrentPageShapes(): { id: string; type: string; props: { name?: string } }[];
+    getSortedChildIdsForParent(id: string): string[];
+    select(...ids: string[]): void;
+  };
+}
+
+async function selectImages(page: Page, from: number, to: number): Promise<number> {
+  return page.evaluate(([a, b]) => {
+    const ed = (window as unknown as EditorWindow).__atelierEditor;
+    const ids = ed.getCurrentPageShapesSorted().filter((s) => s.type === "atelier-image").map((s) => s.id).slice(a, b);
+    ed.select(...ids);
+    return ids.length;
+  }, [from, to] as const);
+}
+
+test("board: 20 images, 2 frames and tags persist after reload", async ({ browser }) => {
+  const { page, slug, wsId } = await newBrand(browser, "board");
+  await uploadFiles(page, wsId, images(0, 20));
+
+  await page.goto(`/w/${slug}/boards`);
+  await page.getByTestId("new-board").click();
+  await page.fill('input[aria-label="Board name"]', "Summer moodboard");
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.waitForURL(/boards\/[0-9a-f-]{36}/);
+  const boardId = page.url().split("/").pop()!;
+
+  const panel = page.getByTestId("panel-asset");
+  await expect(panel.first()).toBeVisible();
+  while ((await panel.count()) < 20) {
+    await page.getByRole("button", { name: "Load more" }).click();
+    await page.waitForTimeout(500);
+  }
+  const canvas = page.getByTestId("board-canvas");
+  await expect(canvas).toBeVisible();
+  await page.waitForFunction(() => Boolean((window as unknown as Partial<EditorWindow>).__atelierEditor));
+  // Synthetic HTML5 drag-and-drop occasionally loses a drop in headless Chromium, so each
+  // drop is confirmed in the editor (and the drag repeated once if it never landed).
+  const imageCount = () =>
+    page.evaluate(() => (window as unknown as EditorWindow).__atelierEditor.getCurrentPageShapes().filter((s) => s.type === "atelier-image").length);
+  let redrags = 0;
+  const lost: number[] = [];
+  for (let i = 0; i < 20; i++) {
+    const col = i % 5;
+    const row = Math.floor(i / 5);
+    const target = { x: 150 + col * 150 + (i < 10 ? 0 : 60), y: 120 + row * 180 };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await panel.nth(i).dragTo(canvas, { targetPosition: target });
+      const landed = await expect.poll(imageCount, { timeout: 3_000 }).toBe(i + 1).then(() => true, () => false);
+      if (landed) break;
+      redrags++;
+      lost.push(i);
+    }
+  }
+  if (redrags) console.log(`[e2e] board: ${redrags} lost synthetic drop(s) repeated (drag #${lost.join(", #")})`);
+  expect(redrags).toBeLessThanOrEqual(3);
+  await expect(page.getByTestId("board-image")).toHaveCount(20);
+
+  expect(await selectImages(page, 0, 10)).toBe(10);
+  await page.getByTestId("frame-selection").click();
+  expect(await selectImages(page, 10, 20)).toBe(10);
+  await page.getByTestId("frame-selection").click();
+  expect(await selectImages(page, 0, 20)).toBe(20);
+  page.once("dialog", (d) => void d.accept("e2e-summer, warm"));
+  await page.getByTestId("tag-selection").click();
+  await expect(page.getByTestId("save-state")).toHaveText("Saved", { timeout: 20_000 });
+
+  await page.reload();
+  await expect(page.getByTestId("board-image")).toHaveCount(20, { timeout: 60_000 });
+  const frames = await page.evaluate(() => {
+    const ed = (window as unknown as EditorWindow).__atelierEditor;
+    return ed.getCurrentPageShapes().filter((s) => s.type === "frame").map((f) => ed.getSortedChildIdsForParent(f.id).length);
+  });
+  expect(frames.sort()).toEqual([10, 10]);
+
+  const tagged = await page.request.get(`/api/assets?workspace_id=${wsId}&tag=e2e-summer`);
+  expect(((await tagged.json()) as { items: unknown[] }).items).toHaveLength(20);
+  const onBoard = await page.request.get(`/api/assets?workspace_id=${wsId}&board_id=${boardId}`);
+  expect(((await onBoard.json()) as { items: unknown[] }).items).toHaveLength(20);
+});

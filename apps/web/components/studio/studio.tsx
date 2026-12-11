@@ -118,7 +118,7 @@ export function Studio() {
     }
   }
 
-  function useAsSource(o: GenOutput, m: GenerationMode) {
+  function pickAsSource(o: GenOutput, m: GenerationMode) {
     setSource({ id: o.id, thumb_url: o.thumb_url, url: o.url, width: o.width, height: o.height, caption: o.caption });
     setMode(m);
     setOpen(null);
@@ -148,7 +148,6 @@ export function Studio() {
                   <MaskPainter src={source.url} width={source.width} height={source.height} onMask={setMask} />
                 ) : (
                   <div className="relative w-fit">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={source.thumb_url} alt="Source" className="max-h-48 rounded-md border" data-testid="source-thumb" />
                     <button type="button" aria-label="Remove source" onClick={() => setSource(null)} className="absolute right-1 top-1 rounded bg-black/50 p-0.5 text-white"><X className="size-3" /></button>
                   </div>
@@ -180,7 +179,6 @@ export function Studio() {
                 <div className="flex flex-wrap gap-1.5" data-testid="ref-chips">
                   {refs.map((r) => (
                     <span key={r.id} className="relative">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={r.thumb_url} alt="" className="size-12 rounded object-cover" />
                       <button type="button" aria-label="Remove reference" onClick={() => setRefs(refs.filter((x) => x.id !== r.id))} className="absolute -right-1 -top-1 rounded-full bg-black/60 p-0.5 text-white"><X className="size-2.5" /></button>
                     </span>
@@ -242,7 +240,7 @@ export function Studio() {
           <Button size="lg" onClick={run} loading={busy} disabled={!editor} data-testid="generate" title={problems[0]}>
             <Wand2 /> {def.label} · {cost} credit{cost === 1 ? "" : "s"}
           </Button>
-          {!editor && <p className="text-xs text-muted-foreground">Viewers can't generate. Ask the workspace owner for editor access.</p>}
+          {!editor && <p className="text-xs text-muted-foreground">Viewers can’t generate. Ask the workspace owner for editor access.</p>}
         </div>
       </aside>
 
@@ -267,7 +265,6 @@ export function Studio() {
         {open && (
           <DialogContent title="Generated image" description={open.g.prompt || open.g.mode} wide>
             <div className="grid gap-4 md:grid-cols-[1fr_240px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={open.o.url} alt={open.o.caption ?? "Generated image"} className="max-h-[65vh] w-full rounded-md border object-contain" data-testid="output-full" />
               <div className="grid content-start gap-3 text-sm">
                 <div className="flex items-center gap-2"><BrandMatchBadge score={open.o.brand_match} flagged={open.o.flagged} /><span className="text-muted-foreground">{open.o.width}×{open.o.height}</span></div>
@@ -276,12 +273,12 @@ export function Studio() {
                 {open.o.palette && <div className="flex h-5 overflow-hidden rounded">{open.o.palette.map((p) => <div key={p.hex} style={{ background: p.hex, flexGrow: p.proportion }} />)}</div>}
                 {editor && (
                   <div className="grid gap-1.5">
-                    <Button size="sm" variant="outline" onClick={() => useAsSource(open.o, "variation")}><Layers /> Variations</Button>
-                    <Button size="sm" variant="outline" onClick={() => useAsSource(open.o, "edit")}><Sparkles /> Edit</Button>
-                    <Button size="sm" variant="outline" onClick={() => useAsSource(open.o, "inpaint")}><Paintbrush /> Inpaint</Button>
-                    <Button size="sm" variant="outline" onClick={() => useAsSource(open.o, "expand")}><Expand /> Expand to another size</Button>
-                    <Button size="sm" variant="outline" onClick={() => useAsSource(open.o, "remove_bg")}><Scissors /> Remove background</Button>
-                    <Button size="sm" variant="outline" onClick={() => useAsSource(open.o, "upscale")}><ZoomIn /> Upscale</Button>
+                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "variation")}><Layers /> Variations</Button>
+                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "edit")}><Sparkles /> Edit</Button>
+                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "inpaint")}><Paintbrush /> Inpaint</Button>
+                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "expand")}><Expand /> Expand to another size</Button>
+                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "remove_bg")}><Scissors /> Remove background</Button>
+                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "upscale")}><ZoomIn /> Upscale</Button>
                   </div>
                 )}
                 <Button size="sm" onClick={() => setExportFor(open.o.id)} data-testid="export-output"><Download /> Export all sizes</Button>
@@ -363,7 +360,6 @@ function History({ onOpen, highlight }: { onOpen: (x: { g: Generation; o: GenOut
               <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
                 {g.outputs.map((o) => (
                   <button key={o.id} type="button" onClick={() => onOpen({ g, o })} className="relative overflow-hidden rounded-md border" aria-label="Open image">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={o.thumb_url} alt={o.caption ?? ""} className="w-full" style={{ aspectRatio: `${o.width ?? g.width}/${o.height ?? g.height}` }} loading="lazy" />
                     {o.brand_match != null && <span className="absolute left-1 top-1"><BrandMatchBadge score={o.brand_match} flagged={o.flagged} /></span>}
                   </button>

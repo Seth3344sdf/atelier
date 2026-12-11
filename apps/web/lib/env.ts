@@ -16,7 +16,6 @@ const schema = z.object({
   APP_URL: z.string().url().default("http://localhost:3000"),
   DATABASE_URL: z.string().min(1).default("postgres://postgres:postgres@localhost:5432/atelier"),
   AUTH_SECRET: z.string().min(32).default("dev-only-secret-change-me-dev-only-secret"),
-  AUTH_DEV_SHOW_LINK: bool,
 
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().optional(),

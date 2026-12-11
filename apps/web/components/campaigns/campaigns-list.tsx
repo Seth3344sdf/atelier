@@ -36,7 +36,6 @@ export function CampaignsList() {
           {q.data.campaigns.map((c) => (
             <Link key={c.id} href={`/w/${ws.slug}/campaigns/${c.id}`} className="overflow-hidden rounded-lg border bg-white hover:shadow-md">
               <div className="grid h-36 grid-cols-4 gap-0.5 bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 {c.cover_urls.map((u) => <img key={u} src={u} alt="" className="size-full object-cover" />)}
               </div>
               <div className="p-4">

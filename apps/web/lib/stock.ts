@@ -68,7 +68,11 @@ export async function openverseDetail(id: string, includeBy: boolean): Promise<O
 
 export function openverseAttribution(img: OpenverseImage): string {
   if (img.attribution) return img.attribution;
-  const lic = img.license === "pdm" ? "Public Domain Mark" : `CC ${img.license.toUpperCase()} ${img.license_version ?? ""}`.trim();
+  const lic = img.license === "pdm"
+    ? "Public Domain Mark"
+    : img.license === "cc0"
+      ? `CC0 ${img.license_version ?? "1.0"}`
+      : `CC ${img.license.toUpperCase()} ${img.license_version ?? ""}`.trim();
   return `"${img.title ?? "Untitled"}"${img.creator ? ` by ${img.creator}` : ""} is marked with ${lic}.`;
 }
 

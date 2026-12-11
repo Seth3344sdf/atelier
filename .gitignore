@@ -10,6 +10,7 @@ dist
 .local-storage-test
 apps/web/test-results
 apps/web/playwright-report
+apps/web/tests/e2e/.fixtures
 apps/extension/release
 coverage
 *.tsbuildinfo

@@ -121,7 +121,6 @@ export function TasteView() {
                 <div className="grid grid-cols-3 gap-2 md:grid-cols-5 xl:grid-cols-7" data-testid="taste-references">
                   {d.references.map((r) => (
                     <Link key={r.id} href={`/w/${ws.slug}/library?asset=${r.id}`} className="block overflow-hidden rounded-md border">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={r.thumb_url} alt={r.caption ?? "Reference"} className="aspect-square w-full object-cover" />
                     </Link>
                   ))}

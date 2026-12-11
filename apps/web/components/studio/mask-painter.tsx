@@ -63,7 +63,6 @@ export function MaskPainter({ src, width, height, onMask }: { src: string; width
   return (
     <div className="grid gap-2">
       <div className="relative w-full overflow-hidden rounded-md border" style={{ aspectRatio: `${width}/${height}` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt="Source" className="absolute inset-0 size-full object-contain" draggable={false} />
         <canvas
           ref={canvas}
