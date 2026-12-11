@@ -398,7 +398,7 @@ function StockSearch({ provider, boardId }: { provider: "openverse" | "unsplash"
                 >
                   {/* Unsplash: hotlinked directly from images.unsplash.com per their guidelines. */}
                   <img src={r.thumbnail} alt={r.title ?? r.alt ?? ""} className="aspect-square w-full object-cover" loading="lazy" />
-                  <span className="absolute bottom-0 left-0 right-0 truncate bg-black/50 px-1 text-[10px] text-white">
+                  <span className="absolute bottom-0 left-0 right-0 truncate bg-black/60 px-1 text-[10px] text-paper">
                     {typeof r.attribution === "string" ? r.license?.toUpperCase() : r.attribution.text}
                   </span>
                 </button>

@@ -57,14 +57,16 @@ export async function listTemplates(userId: string, opts: { category?: string | 
       order by b.template_uses desc, b.updated_at desc limit 60`;
     if (boards.length === 0) return [];
     // Only showcase-safe licences, even for the template owner's own preview.
-    const items = await tx<(TemplateAsset & { board_id: string })[]>`
-      select distinct on (bi.board_id, a.id) bi.board_id, a.id, a.storage_path, a.thumb_path, a.hotlink_url, a.license, a.caption, a.width, a.height
+    const items = await tx<(TemplateAsset & { board_id: string; z: number })[]>`
+      select distinct on (bi.board_id, a.id) bi.board_id, a.id, a.storage_path, a.thumb_path, a.hotlink_url, a.license, a.caption, a.width, a.height, bi.z
       from board_items bi join assets a on a.id = bi.asset_id
-      where bi.board_id = any(${boards.map((b) => b.id)}::uuid[]) and a.status = 'active' and a.license in ('cc0','owned','generated')`;
+      where bi.board_id = any(${boards.map((b) => b.id)}::uuid[]) and a.status = 'active' and a.license in ('cc0','owned','generated')
+      order by bi.board_id, a.id, bi.z`;
     const urls = await withUrls(items);
     const names = await showcaseNames([...new Set(boards.map((b) => b.workspace_id))]);
     return boards.map((b) => {
-      const mine = urls.filter((u) => u.board_id === b.id);
+      // The cover follows the board's own order (first placed first), like a member's board list.
+      const mine = urls.filter((u) => u.board_id === b.id).sort((x, y) => x.z - y.z);
       return {
         id: b.id, name: b.name, description: b.description, category: b.template_category, uses: b.template_uses,
         showcase: names.get(b.workspace_id) ?? "Showcase", image_count: mine.length,

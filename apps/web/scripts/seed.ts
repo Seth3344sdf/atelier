@@ -1,22 +1,27 @@
 /**
- * Seed data — hand-picked CC0 photographs from Openverse only.
+ * Seed data — hand-picked public-domain and CC0 images only.
  *
- *   pnpm db:seed             showcase "Atelier Templates" workspace + 6 template boards
- *   pnpm db:seed --demo      also a demo account (demo@atelier.local) with a library and a board
+ *   pnpm db:seed             showcase "Atelier Templates" workspace + template boards
+ *   pnpm db:seed --demo      also a demo account (demo@atelier.local) with a library and three boards
  *   pnpm db:seed --reset     rebuild the template boards
  *
- * Every board is a curated list of Openverse image ids (chosen by eye for quality and for
- * not showing third-party brands). Each image goes through the same path as a user's
- * Openverse save: the licence is read from Openverse's record for that image, the file is
- * fetched with the SSRF-safe fetcher, and it is ingested with origin, source URLs, licence
- * and attribution stored. Users' stock search also allows the Public Domain Mark; the seed
- * is stricter and keeps CC0 only. Nothing else is fetched.
+ * Two curated sources, both chosen by eye and neither showing third-party brands:
  *
- * SEED_OPENVERSE_CACHE=<dir> reads the records from Openverse responses saved earlier as JSON
- * (any file in <dir> holding `{ results: [...] }` or a single record) instead of asking the
- * API, which rate-limits anonymous clients. The licence check is the same either way. If
- * <dir>/img/<openverse id>.jpg exists (downloaded earlier from that record's `url`), its bytes
- * are used instead of fetching again; source_url still records where they came from.
+ * 1. Openverse ids (CC0 photographs hosted by StockSnap) for the six stock templates. Each goes
+ *    through the same path as a user's Openverse save: the licence is read from Openverse's
+ *    record for that image and the seed keeps CC0 only.
+ * 2. Wikimedia Commons files listed in scripts/commons-sources.json for the three material
+ *    pairings (botanical prints, NASA photographs, medieval panels). Each record carries the
+ *    licence Commons states (public domain or CC0), the maker and the file's page; they enter as
+ *    uploads with that source and attribution stored. The finished plates made from them
+ *    (public/plates, rendered by scripts/plates.ts) enter as the workspace's own work.
+ *
+ * Files are fetched with the SSRF-safe fetcher. SEED_OPENVERSE_CACHE=<dir> reads Openverse
+ * records saved earlier as JSON (any file in <dir> holding `{ results: [...] }` or a single
+ * record) instead of asking the API, which rate-limits anonymous clients; the licence check is
+ * the same either way. If <dir>/img/<openverse id>.jpg or <dir>/commons/<slug>.jpg exists
+ * (downloaded earlier from the record's URL), its bytes are used instead of fetching again;
+ * source_url still records where they came from.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -98,32 +103,6 @@ const CAFE = [
   "f4623299-b666-422b-a92c-ef764db8a5e7", // Bread Pastry — Roman Kraft
   "87f1bf3d-43a0-4192-bff0-e117e0a61a98", // Bar Bottles — Timur Saglambilek
 ];
-const DEMO = [
-  "8a5e52b1-d400-47eb-a255-501f577251ab", // Baking Bread — Igor Trepeshchenok
-  "575253be-c1ae-465f-912d-d13b04a84f92", // Bread Baguette — Krzysztof Puszczyński
-  "27b616de-7421-432f-8a69-37635b29ca30", // Bread Pastry — Tohm Brigitte
-  "089f2f2b-4a68-4de3-bc9f-e0f879432348", // Sandwich Bread — Brooke Cagle
-  "62ea296a-5e95-4724-afcb-28f02bff37ee", // Bread Food — fireskystudios.com
-  "ecb0d919-f940-4bc0-9d41-09c04bb564b7", // Bread Sandwich — Krzysztof Puszczyński
-  "0d08a9d5-855e-4cdd-bc7c-4bc6bc08b371", // Bread Grains — Pawel Kadysz
-  "56fb36b8-9ea8-43be-9dda-73f822dee05e", // Bread Basket — JESHOOTS.com
-  "95ed036f-e3e8-463d-b24f-65d7f9bedd1c", // Wholewheat Bread — Markus Spiske
-  "f3b6f645-ae16-43be-b7ec-94d76ae89bc2", // Candle Table — Christian Mackie
-  "ba60ce91-031c-4528-987e-78e01316e9bc", // Candle Decoration — Christian Mackie
-  "2e0de908-0431-40a1-b0fb-d0fa616f4ade", // Candle Jar — Burst
-  "4fe5d8e9-059c-40f0-a5e3-c9c417ac7ca8", // Candle Room — Matt Bango
-  "a59d4aaa-9f4b-455d-8923-cc3f4e7316b3", // Burning Candle — Burst
-  "812d4faf-add1-4d76-be42-b94ad9fb67d0", // Candle Cloth — Matthew Henry
-  "64a085e8-2bae-4426-ba48-4c4f7889ef32", // Wood Table — Mikesh Kaos
-  "9df57f5b-99fd-4111-9366-40129c8540c0", // Kitchen Table — Patryk Dziejma
-  "21433076-7ebb-4243-9340-96c8650b5b2b", // Wood Table — Lukas
-  "5c2dbd0d-1487-4b29-97d8-700fcc4672b1", // Table Chairs — Nirzar Pangarkar
-  "68023f35-57ad-4915-aad8-ac9b5f91fc39", // Tables Chairs — Leeroy
-  "654a61ed-9b67-485b-87b1-7ab63d99bb33", // Blackandwhite Tables — Adam Przewoski
-  "856866f9-cdaa-430a-a7de-386b396b61ce", // Seashell Beach — Adrianna Calvo
-  "804b27a4-e571-4b7d-a1df-6c00e8e56792", // Beach Sand — Alice Donovan Rouse
-  "8c161bea-6109-4130-9086-eea48ca639c2", // Beach Sand — Aaron Burden
-];
 
 const TEMPLATES: TemplateDef[] = [
   { name: "Warm minimal interiors", category: "moodboard", ids: INTERIORS,
@@ -146,6 +125,26 @@ const TEMPLATES: TemplateDef[] = [
     note: "Frame through the room; let the light from the window set the mood." },
 ];
 
+/** The three material pairings: a board of public-domain sources plus the plates made from them. */
+interface Combo {
+  name: string;
+  family: "botanical" | "nasa" | "medieval";
+  material: "holo" | "chrome" | "gold";
+  description: string;
+  note: string;
+}
+const COMBOS: Combo[] = [
+  { name: "Botanical prints × holographic foil", family: "botanical", material: "holo",
+    description: "Besler’s engravings and Redouté’s roses, stamped in iridescent foil on black.",
+    note: "Line carries the foil: pick prints with strong engraving and plenty of paper around them." },
+  { name: "NASA photographs × liquid chrome", family: "nasa", material: "chrome",
+    description: "Earth, the Moon and Saturn, poured in mirror metal.",
+    note: "Black sky stays black. Let one body fill the frame; no people, no insignia." },
+  { name: "Medieval paintings × gold leaf", family: "medieval", material: "gold",
+    description: "Sienese gold grounds and the Wilton Diptych, relaid in leaf with the lapis kept.",
+    note: "Gold is the ground, blue is the accent. Crop to faces, hands and wings." },
+];
+
 /** Openverse records saved earlier, by id (offline mode). */
 function loadCache(dir: string): Map<string, unknown> {
   const out = new Map<string, unknown>();
@@ -160,6 +159,7 @@ async function main() {
   const { env } = await import("@/lib/env");
   const { serviceDb } = await import("@/lib/db");
   const { openverseDetail, openverseAttribution, parseOpenverseImage, checkOpenverseLicense } = await import("@/lib/stock");
+  const { SOURCES, PLATES, MATERIALS } = await import("@/lib/plates");
   const { fetchImage } = await import("@/lib/fetch-remote");
   const { ingestImage } = await import("@/lib/assets");
   const { fitBox, masonryLayout } = await import("@/lib/board-layout");
@@ -228,6 +228,46 @@ async function main() {
     return { ids, skipped };
   }
 
+  /** Save one pairing: the finished plates first (they make the cover), then their public-domain sources. */
+  async function collectCombo(workspaceId: string, userId: string, c: Combo) {
+    const ids: string[] = [];
+    const skipped: string[] = [];
+    const finish = MATERIALS[c.material].label.toLowerCase();
+    for (const p of PLATES.filter((x) => x.material === c.material)) {
+      const src = SOURCES.find((x) => x.slug === p.source)!;
+      try {
+        const res = await ingestImage({
+          workspaceId, userId, asService: true, buffer: readFileSync(join("public", "plates", `${p.name}.jpg`)),
+          origin: "upload", license: "owned", isBrandOwned: true, isPastWork: true,
+          sourcePageUrl: src.page, sourceTitle: `${src.title}, in ${finish}`,
+          attributionText: `Atelier finish (${finish}) of “${src.title}” by ${src.creator}, ${src.year}. Source: ${src.license}, Wikimedia Commons.`,
+          tags: [c.family, finish], context: { alt: `${src.title} rendered in ${finish}` },
+        });
+        ids.push(res.id);
+      } catch (e) {
+        skipped.push(`${p.name}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    for (const src of SOURCES.filter((x) => x.family === c.family)) {
+      try {
+        if (!/^(Public domain|CC0 1\.0)$/.test(src.license)) throw new Error(`licence ${src.license}: public domain or CC0 only`);
+        const saved = cacheDir ? join(cacheDir, "commons", `${src.slug}.jpg`) : null;
+        const buffer = saved && existsSync(saved) ? readFileSync(saved) : (await fetchImage(src.fetch)).buffer;
+        const res = await ingestImage({
+          workspaceId, userId, asService: true, buffer,
+          origin: "upload", license: "cc0", // the app's public-domain class; the exact status is in the attribution
+          sourceUrl: src.original, sourcePageUrl: src.page, sourceTitle: src.title,
+          attributionText: `“${src.title}” by ${src.creator}, ${src.year}. ${src.license}, via Wikimedia Commons.`,
+          tags: [c.family], context: { alt: src.title },
+        });
+        ids.push(res.id);
+      } catch (e) {
+        skipped.push(`${src.slug}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    return { ids, skipped };
+  }
+
   async function createBoard(o: { workspaceId: string; userId: string; name: string; description: string; note: string; assetIds: string[]; template?: TemplateDef["category"] }) {
     const dims = await sql<{ id: string; width: number | null; height: number | null }[]>`
       select id, width, height from assets where id = any(${o.assetIds}::uuid[])`;
@@ -269,6 +309,19 @@ async function main() {
     for (const s of skipped.slice(0, 3)) console.log(`      skipped ${s}`);
   }
 
+  for (const c of COMBOS) {
+    const [existing] = await sql<{ id: string }[]>`select id from boards where workspace_id = ${templatesWs} and name = ${c.name}`;
+    if (existing && !args.has("--reset")) {
+      console.log(`  = ${c.name} (exists; --reset to rebuild)`);
+      continue;
+    }
+    if (existing) await sql`delete from boards where id = ${existing.id}`;
+    const { ids, skipped } = await collectCombo(templatesWs, ownerId, c);
+    await createBoard({ workspaceId: templatesWs, userId: ownerId, name: c.name, description: c.description, note: c.note, assetIds: ids, template: "moodboard" });
+    console.log(`  + ${c.name} [moodboard]: ${ids.length} images${skipped.length ? `, ${skipped.length} skipped` : ""}`);
+    for (const sk of skipped.slice(0, 3)) console.log(`      skipped ${sk}`);
+  }
+
   const workspaces = [templatesWs];
 
   // --- Demo account ----------------------------------------------------------
@@ -276,26 +329,28 @@ async function main() {
     const demoId = await ensureUser(DEMO_EMAIL);
     const demoWs = await ownWorkspace(demoId, "Demo Studio", "demo-studio", { showcase: false });
     workspaces.push(demoWs);
-    const [has] = await sql<{ n: number }[]>`select count(*)::int as n from boards where workspace_id = ${demoWs} and name = 'Inspiration'`;
-    if (has!.n > 0) {
-      console.log(`Demo workspace: /w/demo-studio (exists)`);
-    } else {
-      const { ids, skipped } = await collect(demoWs, demoId, DEMO);
-      if (ids.length) {
-        await createBoard({ workspaceId: demoWs, userId: demoId, name: "Inspiration", description: "Bread, linen, candlelight and morning sun.",
-          note: "Drag more from the library, then use “Make campaign”.", assetIds: ids });
-      }
-      console.log(`Demo workspace: /w/demo-studio (${DEMO_EMAIL}) — ${ids.length} CC0 images${skipped.length ? `, ${skipped.length} skipped` : ""}`);
+    let total = 0;
+    for (const c of COMBOS) {
+      const [has] = await sql<{ n: number }[]>`select count(*)::int as n from boards where workspace_id = ${demoWs} and name = ${c.name}`;
+      if (has!.n > 0) continue;
+      const { ids, skipped } = await collectCombo(demoWs, demoId, c);
+      if (ids.length) await createBoard({ workspaceId: demoWs, userId: demoId, name: c.name, description: c.description, note: c.note, assetIds: ids });
+      total += ids.length;
+      for (const sk of skipped.slice(0, 3)) console.log(`      skipped ${sk}`);
     }
+    console.log(`Demo workspace: /w/demo-studio (${DEMO_EMAIL})${total ? ` — ${total} images on ${COMBOS.length} boards` : " (exists)"}`);
   }
 
   // Analysis, embeddings and taste builds run as jobs; finish them before exiting.
   for (const w of workspaces) await waitForIdle(w, 10 * 60_000);
   const [lic] = await sql<{ bad: number }[]>`
-    select count(*)::int as bad from assets where workspace_id = any(${workspaces}::uuid[])
-      and (license <> 'cc0' or origin <> 'stock_openverse' or attribution_text not like '%CC0%' or source_url is null)`;
-  if (lic!.bad > 0) throw new Error(`${lic!.bad} seeded assets are not CC0 — this should be impossible`);
-  console.log("Seed complete. Every seeded image is CC0, with source and attribution stored.");
+    select count(*)::int as bad from assets where workspace_id = any(${workspaces}::uuid[]) and origin not in ('generated', 'edited') and not (
+      (origin = 'stock_openverse' and license = 'cc0' and attribution_text like '%CC0%' and source_url is not null)
+      or (origin = 'upload' and license = 'cc0' and source_url like 'https://upload.wikimedia.org/%' and source_page_url like 'https://commons.wikimedia.org/%'
+          and (attribution_text like '%Public domain%' or attribution_text like '%CC0%'))
+      or (origin = 'upload' and license = 'owned' and source_page_url like 'https://commons.wikimedia.org/%' and attribution_text like 'Atelier finish%'))`;
+  if (lic!.bad > 0) throw new Error(`${lic!.bad} seeded assets are missing a public-domain / CC0 source — this should be impossible`);
+  console.log("Seed complete. Every seeded image is public domain or CC0 (or our own finish of one), with source and attribution stored.");
   await sql.end();
 }
 

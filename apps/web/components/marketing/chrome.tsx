@@ -32,7 +32,7 @@ export function MarketingFooter() {
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/copyright">Copyright & DMCA</Link>
-          <Link href="/credits">Photo credits</Link>
+          <Link href="/credits">Sources and credits</Link>
         </nav>
       </div>
     </footer>

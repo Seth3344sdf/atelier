@@ -72,15 +72,16 @@ export function Home() {
   return (
     <div className="mx-auto max-w-6xl px-10 py-12">
       <p className="eyebrow text-muted-foreground">{hello} · {ws.name}</p>
-      <h1 className="mt-3 font-serif text-[52px] leading-[1.02]">What are we making today?</h1>
+      <h1 className="text-chrome mt-3 font-serif text-[56px] leading-[1.02]">What are we making today?</h1>
 
-      <section className="mt-8 rounded-xl border border-border bg-white shadow-float" data-testid="composer">
+      <section className="foil-edge mt-8 rounded-xl p-px shadow-float" data-testid="composer">
+        <div className="rounded-[13px] bg-white">
         <div className="px-6 pb-4 pt-5">
         <label htmlFor="home-prompt" className="sr-only">Describe the image</label>
         <textarea id="home-prompt" ref={box} value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} rows={3}
           onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void generate(); }}
           placeholder="Describe the image. Your palette, light and mood are added for you."
-          className="w-full resize-none bg-transparent font-serif text-[26px] leading-snug text-ink outline-none placeholder:italic placeholder:text-ink/35" data-testid="home-prompt" />
+          className="w-full resize-none bg-transparent font-serif text-[26px] leading-snug text-ink outline-none placeholder:italic placeholder:text-ink/40" data-testid="home-prompt" />
         {!prompt && (
           <div className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-[13px] text-muted-foreground">
             <span className="mr-1">Try</span>
@@ -106,9 +107,10 @@ export function Home() {
                 </span>
               )}
             </Toggle>
-            <Button size="lg" className="ml-auto" onClick={generate} loading={busy} disabled={!editor} data-testid="home-generate" title={editor ? "⌘ / Ctrl + Enter" : "Viewers can’t generate"}>
+            <Button variant="accent" size="lg" className="ml-auto" onClick={generate} loading={busy} disabled={!editor} data-testid="home-generate" title={editor ? "⌘ / Ctrl + Enter" : "Viewers can’t generate"}>
               Generate · {cost} credits <ArrowRight />
             </Button>
+        </div>
         </div>
       </section>
 
@@ -211,7 +213,7 @@ function BrandCard({ data, loading }: { data?: TasteOverview; loading: boolean }
           <div className="mt-4 flex h-10 overflow-hidden rounded-sm">
             {t.palette.map((p) => <div key={p.hex} title={p.hex} style={{ background: p.hex, flexGrow: p.weight || 1 }} />)}
           </div>
-          <p className="mt-4 font-serif text-[22px] italic leading-snug">{t.mood.slice(0, 3).map((m) => m.term).join(", ")}</p>
+          <p className="text-gold mt-4 inline-block font-serif text-[24px] italic leading-snug">{t.mood.slice(0, 3).map((m) => m.term).join(", ")}</p>
           <p className="mt-1 text-xs text-muted-foreground">Learned from {t.source_asset_count} images · version {t.version}</p>
         </>
       ) : (

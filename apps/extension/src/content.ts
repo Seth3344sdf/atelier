@@ -10,15 +10,17 @@ const host = document.createElement("atelier-ui");
 host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; top: 0; left: 0;";
 const root = host.attachShadow({ mode: "closed" });
 root.innerHTML = `<style>
-  .btn{position:fixed;display:none;align-items:center;gap:6px;padding:6px 10px;border:0;border-radius:999px;background:#c2512f;color:#fff;
-    font:600 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-  .btn:hover{background:#a8441f}
-  .toast{position:fixed;right:16px;bottom:16px;max-width:320px;padding:10px 14px;border-radius:8px;background:#1f1f1f;color:#fff;
-    font:13px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none}
-  .toast.error{background:#b42318}.toast a{color:#ffd9c9;margin-left:8px}
-  .overlay{position:fixed;inset:0;cursor:crosshair;background:rgba(0,0,0,.15);display:none}
-  .sel{position:fixed;border:2px solid #c2512f;background:rgba(194,81,47,.12);display:none}
-  .hint{position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:6px;background:#1f1f1f;color:#fff;font:12px system-ui;display:none}
+  .btn{position:fixed;display:none;align-items:center;gap:6px;padding:6px 10px;border:0;border-radius:6px;color:#0a0a0c;
+    background:linear-gradient(180deg,#fcfdfe 0%,#dde2e9 46%,#b7bfcb 54%,#ccd2db 100%);
+    font:600 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 10px rgba(0,0,0,.45)}
+  .btn:hover{filter:brightness(1.08)}
+  .toast{position:fixed;right:16px;bottom:16px;max-width:320px;padding:10px 14px;border-radius:6px;background:#131317;color:#f2efe8;
+    border:1px solid rgba(242,239,232,.15);font:13px/1.4 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5);display:none}
+  .toast.error{border-color:#ff7a6b;color:#ffb3aa}.toast a{color:#e6bf66;margin-left:8px}
+  .overlay{position:fixed;inset:0;cursor:crosshair;background:rgba(0,0,0,.25);display:none}
+  .sel{position:fixed;border:2px solid #b9a3ff;background:rgba(185,163,255,.14);display:none}
+  .hint{position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:6px;background:#131317;color:#f2efe8;
+    border:1px solid rgba(242,239,232,.15);font:12px system-ui;display:none}
 </style>
 <button class="btn" part="btn" title="Save this image to Atelier">✦ Save</button>
 <div class="toast" role="status"></div>

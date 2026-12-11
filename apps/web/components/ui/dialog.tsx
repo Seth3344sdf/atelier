@@ -11,7 +11,7 @@ export const DialogClose = D.Close;
 export function DialogContent({ className, title, description, children, wide }: { className?: string; title: string; description?: string; children: React.ReactNode; wide?: boolean }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-50 bg-ink/25 backdrop-blur-[3px]" />
+      <D.Overlay className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[3px]" />
       <D.Content className={cn("fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-white p-7 shadow-float", wide ? "max-w-4xl" : "max-w-lg", className)}>
         <D.Title className="font-serif text-[22px] leading-tight">{title}</D.Title>
         {description ? <D.Description className="mt-1 text-sm text-muted-foreground">{description}</D.Description> : <D.Description className="sr-only">{title}</D.Description>}

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 // Fields swap the global outline for an ink border plus a faint halo.
 const field =
-  "rounded-md border border-border bg-white text-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground hover:border-ink/30 focus-visible:border-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink/[0.06] disabled:opacity-50";
+  "rounded-md border border-border bg-white text-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground hover:border-ink/30 focus-visible:border-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ink/10 disabled:opacity-50";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
   <input ref={ref} className={cn("flex h-9 w-full px-3 py-1", field, className)} {...props} />
@@ -85,7 +85,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-serif text-[40px] leading-[1.05]">{title}</h1>
+        <h1 className="text-chrome font-serif text-[44px] leading-[1.05]">{title}</h1>
         {description && <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

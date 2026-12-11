@@ -265,7 +265,7 @@ export function Studio() {
         </div>
 
         <div className="border-t bg-white px-6 py-4">
-          <Button size="lg" className="w-full" onClick={run} loading={busy} disabled={!editor} data-testid="generate" title={problems[0] ?? "⌘ / Ctrl + Enter"}>
+          <Button variant="accent" size="lg" className="w-full" onClick={run} loading={busy} disabled={!editor} data-testid="generate" title={problems[0] ?? "⌘ / Ctrl + Enter"}>
             <Wand2 /> {isEdit ? def.label : "Generate"} · {cost} credit{cost === 1 ? "" : "s"}
           </Button>
           {!editor && <p className="mt-2 text-xs text-muted-foreground">Viewers can’t generate. Ask the workspace owner for editor access.</p>}

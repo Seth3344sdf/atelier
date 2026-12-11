@@ -151,6 +151,7 @@ export function BoardEditor({ boardId }: { boardId: string }) {
   const onMount = useCallback(
     (ed: Editor) => {
       const data = q.data!;
+      ed.user.updateUserPreferences({ colorScheme: "dark" }); // the canvas matches the room
       if (data.board.tldraw_snapshot) {
         try {
           ed.loadSnapshot({ document: data.board.tldraw_snapshot as never });
@@ -384,7 +385,7 @@ function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onToggleP
   return (
     <div className="flex flex-wrap items-center gap-1 border-b bg-white px-3 py-2">
       <Link href={`/w/${ws.slug}/boards`} className="rounded p-1.5 hover:bg-muted" aria-label="Back to boards"><ArrowLeft className="size-4" /></Link>
-      <input aria-label="Board name" className="w-48 rounded px-2 py-1 font-serif text-[22px] leading-tight hover:bg-muted/60 focus:bg-muted/60" value={name} disabled={readonly} onChange={(e) => setName(e.target.value)} onBlur={rename} />
+      <input aria-label="Board name" className="w-80 max-w-full truncate rounded px-2 py-1 font-serif text-[22px] leading-tight hover:bg-muted/60 focus:bg-muted/60" value={name} disabled={readonly} onChange={(e) => setName(e.target.value)} onBlur={rename} />
       <span className="mr-2 text-xs text-muted-foreground" data-testid="save-state">
         {readonly ? "View only" : saveState === "saving" ? "Saving…" : saveState === "dirty" ? "Unsaved changes" : saveState === "error" ? "Save failed — retrying on next change" : "Saved"}
       </span>
@@ -567,7 +568,7 @@ function Presence({ boardId }: { boardId: string }) {
       {peers.length > 0 && (
         <div className="pointer-events-none absolute right-3 top-14 z-[300] flex gap-1" data-testid="presence">
           {peers.map((p) => (
-            <span key={p.userId} className="rounded-full px-2 py-0.5 text-[11px] text-white" style={{ background: p.color }}>{p.name}</span>
+            <span key={p.userId} className="rounded-full px-2 py-0.5 text-[11px] text-paper" style={{ background: p.color }}>{p.name}</span>
           ))}
         </div>
       )}
@@ -577,7 +578,7 @@ function Presence({ boardId }: { boardId: string }) {
         return (
           <div key={p.userId} className="pointer-events-none absolute z-[300]" style={{ left: s.x, top: s.y }}>
             <svg width="16" height="16" viewBox="0 0 16 16"><path d="M0 0 L12 6 L6 8 L4 14 Z" fill={p.color} /></svg>
-            <span className="ml-3 rounded px-1 text-[10px] text-white" style={{ background: p.color }}>{p.name}</span>
+            <span className="ml-3 rounded px-1 text-[10px] text-paper" style={{ background: p.color }}>{p.name}</span>
           </div>
         );
       })}

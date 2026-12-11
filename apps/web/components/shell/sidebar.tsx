@@ -74,10 +74,11 @@ function NavItem({ href: sub, label, icon: Icon }: { href: string; label: string
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-md px-3 py-[7px] text-sm transition-colors",
-        active ? "bg-ink/[0.06] font-medium text-ink" : "text-muted-foreground hover:bg-ink/[0.04] hover:text-ink",
+        "relative flex items-center gap-3 rounded-md px-3 py-[7px] text-sm transition-colors",
+        active ? "bg-ink/[0.07] font-medium text-ink" : "text-muted-foreground hover:bg-ink/[0.04] hover:text-ink",
       )}
     >
+      {active && <span aria-hidden className="bg-holo absolute inset-y-1.5 left-0 w-0.5 rounded-full" />}
       <Icon className="size-4" strokeWidth={1.5} />
       <span className="flex-1">{label}</span>
     </Link>

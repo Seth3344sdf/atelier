@@ -180,7 +180,7 @@ export function BrandTab() {
               <div key={n.id} className="relative size-20 overflow-hidden rounded-md border">
                 <img src={n.thumb_url} alt="" className="size-full object-cover" />
                 {editable && (
-                  <button type="button" aria-label="Remove never-example" className="absolute right-1 top-1 rounded bg-black/50 p-0.5 text-white"
+                  <button type="button" aria-label="Remove never-example" className="absolute right-1 top-1 rounded bg-black/60 p-0.5 text-paper"
                     onClick={() => set("never", draft.never.filter((x) => x.id !== n.id))}>
                     <X className="size-3" />
                   </button>

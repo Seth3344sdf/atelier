@@ -85,7 +85,7 @@ export async function getBoard(userId: string, boardId: string) {
       select id, workspace_id, name, description, is_moodboard, is_template, tldraw_snapshot, updated_at from boards where id = ${boardId}`;
     if (!board) throw notFound("Board not found");
     const pending = await tx<{ id: string; asset_id: string }[]>`
-      select id, asset_id from board_items where board_id = ${boardId} and shape_id is null and asset_id is not null order by id`;
+      select id, asset_id from board_items where board_id = ${boardId} and shape_id is null and asset_id is not null order by z, id`;
     // Every asset referenced by the snapshot or pending placements, with fresh signed URLs.
     const referenced = await tx<AssetRow[]>`
       select ${tx.unsafe(ASSET_COLUMNS)} from assets

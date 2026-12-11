@@ -21,7 +21,7 @@ export function ColorsEditor({ value, onChange, suggestions = [] }: { value: Kit
               <input type="color" value={c.hex} aria-label={`Colour ${i + 1}`} className="absolute inset-0 cursor-pointer opacity-0"
                 onChange={(e) => onChange(value.map((x, j) => (j === i ? { ...x, hex: e.target.value } : x)))} />
               <span className="absolute bottom-1 left-2 font-mono text-xs">{c.hex}</span>
-              <button type="button" aria-label="Remove colour" className="absolute right-1 top-1 rounded bg-black/30 p-0.5 text-white"
+              <button type="button" aria-label="Remove colour" className="absolute right-1 top-1 rounded bg-black/40 p-0.5 text-paper"
                 onClick={(e) => { e.preventDefault(); onChange(value.filter((_, j) => j !== i)); }}>
                 <X className="size-3" />
               </button>

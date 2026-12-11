@@ -1,33 +1,35 @@
 @import "tailwindcss";
 
 /*
- * Atelier — quiet and editorial.
- * The pictures carry the colour; the interface stays out of their way:
- * warm white, near-black ink, hairline borders, small radii, no ornament.
- * Instrument Serif for display headings, Inter for everything you read or click.
- * Text colours are AA-checked against both background and surface.
+ * Atelier — retrofuturism, in three materials.
+ * A near-black room where old pictures meet new finishes: botanical prints in holographic
+ * foil, NASA photographs in liquid chrome, medieval panels in gold leaf. The interface is
+ * dark and plain so the plates glow; the materials appear in the UI only as accents:
+ * chrome for headings and primary buttons, foil for the one "make it" action, gold for
+ * the rare text accent and rules. Text colours are AA-checked on background and surface.
  */
 @theme {
-  --color-background: #f7f6f3;
-  --color-white: #ffffff;
-  --color-surface: #ffffff;
-  --color-foreground: #1a1917;
-  --color-ink: #1a1917;
-  --color-muted: #efede8;
-  --color-muted-foreground: #6b6760; /* 5.2:1 on background, 5.6:1 on white */
-  --color-border: #e4e1db;
-  --color-primary: #1a1917;
-  --color-primary-foreground: #ffffff;
-  --color-accent: #8c4a2f; /* clay, for the rare text accent: 6.7:1 on white */
-  --color-accent-foreground: #ffffff;
-  --color-signal: #1a1917; /* fills (switches, progress) stay ink */
-  --color-success: #2f6b4a;
-  --color-warning: #8a5a0e;
-  --color-danger: #b42318;
+  --color-background: #08080a;
+  --color-white: #131317; /* "white" is the raised surface in this theme */
+  --color-surface: #131317;
+  --color-foreground: #f2efe8;
+  --color-ink: #f2efe8;
+  --color-paper: #f2efe8; /* always light: text set over pictures */
+  --color-muted: #1c1c22;
+  --color-muted-foreground: #a3a099; /* 7.6:1 on background, 7.0:1 on surface */
+  --color-border: #2b2b32;
+  --color-primary: #f2efe8;
+  --color-primary-foreground: #08080a;
+  --color-accent: #e6bf66; /* gold leaf, for the rare text accent: 11:1 on background */
+  --color-accent-foreground: #08080a;
+  --color-signal: #f2efe8; /* fills (switches, progress) stay ink */
+  --color-success: #77d6a0;
+  --color-warning: #e9c15a;
+  --color-danger: #ff7a6b;
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
@@ -35,12 +37,24 @@
   --radius-xl: 0.875rem;
   --radius-2xl: 1.125rem;
 
-  --shadow-soft: 0 1px 2px rgb(26 25 23 / 0.04);
-  --shadow-float: 0 16px 48px -16px rgb(26 25 23 / 0.22);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-float: 0 24px 64px -24px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(242 239 232 / 0.04);
+}
+
+:root {
+  /* The three materials. Kept light enough along their whole length to carry large type. */
+  --chrome: linear-gradient(180deg, #ffffff 0%, #e4e9f0 24%, #a9b3c3 47%, #7c8799 53%, #c3cbd8 66%, #f7f9fc 100%);
+  /* The same metal as a flat plate for buttons: a faint horizon, so a label stays easy to read. */
+  --chrome-plate: linear-gradient(180deg, #fcfdfe 0%, #dde2e9 46%, #b7bfcb 54%, #ccd2db 100%);
+  --holo: linear-gradient(100deg, #ff9bd6 0%, #b9a3ff 20%, #86cfff 40%, #8dffd8 60%, #fff3a3 80%, #ffb49b 100%);
+  --gold: linear-gradient(180deg, #fff4c8 0%, #ecca72 38%, #b98a26 58%, #f4d98c 100%);
 }
 
 /* Base rules live in the base layer so Tailwind utilities can override them. */
 @layer base {
+  html {
+    color-scheme: dark;
+  }
   html,
   body {
     height: 100%;
@@ -64,7 +78,47 @@
   }
 }
 ::selection {
-  background: rgb(140 74 47 / 0.18);
+  background: rgb(185 163 255 / 0.4);
+}
+
+@layer components {
+  /* Type cut from a material. For display sizes only. */
+  .text-chrome,
+  .text-holo,
+  .text-gold {
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 0.12em; /* keep descenders inside the clipped box */
+  }
+  .text-chrome {
+    background-image: var(--chrome);
+  }
+  .text-holo {
+    background-image: var(--holo);
+  }
+  .text-gold {
+    background-image: var(--gold);
+  }
+  .bg-chrome {
+    background-image: var(--chrome-plate);
+  }
+  .bg-holo {
+    background-image: var(--holo);
+  }
+  .bg-gold {
+    background-image: var(--gold);
+  }
+  /* A one-pixel foil edge: put it on a wrapper with p-px around a surface. */
+  .foil-edge {
+    background-image: var(--holo);
+  }
+  /* A gilt hairline that fades at both ends. */
+  .rule-gold {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #b98a26 12%, #fff4c8 50%, #b98a26 88%, transparent);
+  }
 }
 
 /* Display headings: one weight, slightly tight. */
@@ -73,12 +127,13 @@
   letter-spacing: -0.012em;
 }
 
-/* Small uppercase label above a heading or group. */
+/* Small mono label, like a caption on a mission photograph. */
 .eyebrow {
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-weight: 400;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -90,20 +145,21 @@
   margin-bottom: 1rem;
 }
 
-/* tldraw: same paper and ink. */
-.tl-container.tl-theme__light {
-  --color-background: #f7f6f3;
-  --color-low: #efede8;
-  --color-low-border: #e4e1db;
-  --color-panel: #ffffff;
-  --color-panel-contrast: #ffffff;
-  --color-panel-overlay: rgb(255 255 255 / 0.9);
-  --color-selected: #1a1917;
-  --color-primary: #1a1917;
-  --color-focus: #1a1917;
-  --color-text: #1a1917;
-  --color-text-0: #1a1917;
-  --color-text-1: #2e2c29;
-  --color-text-3: #6b6760;
+/* tldraw, dark: the same room. */
+.tl-container.tl-theme__dark {
+  --color-background: #08080a;
+  --color-low: #131317;
+  --color-low-border: #2b2b32;
+  --color-panel: #131317;
+  --color-panel-contrast: #1c1c22;
+  --color-panel-overlay: rgb(19 19 23 / 0.92);
+  --color-muted-2: #1c1c22;
+  --color-selected: #b9a3ff;
+  --color-primary: #b9a3ff;
+  --color-focus: #b9a3ff;
+  --color-text: #f2efe8;
+  --color-text-0: #f2efe8;
+  --color-text-1: #dedbd3;
+  --color-text-3: #a3a099;
   font-family: var(--font-sans);
 }
