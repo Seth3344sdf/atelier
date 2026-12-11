@@ -4,9 +4,10 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Code2, Download, Expand, ImagePlus, Images, Layers, Paintbrush, Scissors, Sparkles, Wand2, X, ZoomIn } from "lucide-react";
-import { SIZE_PRESETS, creditsFor, type GenerationMode } from "@atelier/shared";
+import { creditsFor, type GenerationMode } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, EmptyState, ErrorState, Label, Select, Skeleton, Textarea } from "@/components/ui/primitives";
+import { Badge, EmptyState, ErrorState, Label, Skeleton, Textarea } from "@/components/ui/primitives";
+import { FormatPicker, Segmented, Toggle } from "@/components/ui/choice";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { apiFetch, cn, formatDate } from "@/lib/utils";
@@ -48,7 +49,7 @@ const STARTERS = [
   "Seasonal: cosy autumn table setting",
 ];
 
-const OUTPUT_COUNTS = [1, 2, 4, 8, 12];
+const OUTPUT_COUNTS = [1, 2, 4, 8];
 
 export function Studio() {
   const ws = useWorkspace();
@@ -72,6 +73,7 @@ export function Studio() {
   const [open, setOpen] = useState<{ g: Generation; o: GenOutput } | null>(null);
   const [exportFor, setExportFor] = useState<string | null>(null);
   const def = MODES.find((m) => m.id === mode)!;
+  const taste = useQuery({ queryKey: ["taste", ws.id], queryFn: () => apiFetch<{ active: { palette: { hex: string }[] } | null }>(`/api/taste?workspace_id=${ws.id}`) });
 
   // Deep link: /studio?mode=edit&source=<asset id>
   useEffect(() => {
@@ -125,133 +127,161 @@ export function Studio() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  return (
-    <div className="grid min-h-screen lg:grid-cols-[400px_1fr]">
-      <aside className="border-r bg-white p-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
-        <h1 className="mb-4 font-serif text-2xl">Studio</h1>
-        <div className="mb-4 grid grid-cols-4 gap-1.5" role="tablist" aria-label="Mode">
-          {MODES.map((m) => (
-            <button key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} data-testid={`mode-${m.id}`}
-              className={cn("flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-[11px] leading-tight transition-colors", mode === m.id ? "border-ink bg-primary text-primary-foreground" : "border-border bg-white hover:border-ink/30")}>
-              <m.icon className="size-4" />{m.label}
-            </button>
-          ))}
-        </div>
-        <p className="mb-4 text-sm text-muted-foreground">{def.blurb}</p>
+  const isEdit = def.source;
+  const palette = taste.data?.active?.palette ?? [];
+  function switchKind(k: "new" | "edit") {
+    setMode(k === "new" ? "generate" : "variation");
+  }
 
-        <div className="grid gap-4">
-          {def.source && (
-            <section className="grid gap-2">
-              <Label>Source image</Label>
+  return (
+    <div className="grid min-h-screen lg:grid-cols-[380px_1fr]">
+      <aside className="flex flex-col border-r bg-white lg:sticky lg:top-0 lg:h-screen">
+        <div className="flex-1 overflow-y-auto px-6 pb-6 pt-7">
+          <h1 className="font-serif text-2xl">Create</h1>
+          <Segmented label="What are you doing?" value={isEdit ? "edit" : "new"} onChange={switchKind} testId="kind"
+            className="mt-4 flex w-full [&>button]:flex-1 [&>button]:py-1.5 [&>button]:text-sm"
+            options={[{ value: "new", label: "New image" }, { value: "edit", label: "Edit an image" }]} />
+
+          {isEdit && (
+            <section className="mt-5 grid gap-3">
               {source ? (
-                mode === "inpaint" && source.width && source.height ? (
-                  <MaskPainter src={source.url} width={source.width} height={source.height} onMask={setMask} />
-                ) : (
-                  <div className="relative w-fit">
-                    <img src={source.thumb_url} alt="Source" className="max-h-48 rounded-md border" data-testid="source-thumb" />
-                    <button type="button" aria-label="Remove source" onClick={() => setSource(null)} className="absolute right-1 top-1 rounded bg-black/50 p-0.5 text-white"><X className="size-3" /></button>
-                  </div>
-                )
-              ) : null}
-              <Button variant="outline" size="sm" className="w-fit" onClick={() => setPicker("source")} data-testid="pick-source"><ImagePlus /> {source ? "Change image" : "Choose from library"}</Button>
+                <div className="grid gap-2">
+                  {mode === "inpaint" && source.width && source.height ? (
+                    <MaskPainter src={source.url} width={source.width} height={source.height} onMask={setMask} />
+                  ) : (
+                    <div className="relative w-fit">
+                      <img src={source.thumb_url} alt="Source" className="max-h-44 rounded-lg" data-testid="source-thumb" />
+                      <button type="button" aria-label="Remove source" onClick={() => setSource(null)} className="absolute right-1.5 top-1.5 rounded-full bg-ink/70 p-1 text-white"><X className="size-3" /></button>
+                    </div>
+                  )}
+                  <button type="button" onClick={() => setPicker("source")} className="w-fit text-xs text-muted-foreground underline underline-offset-2 hover:text-ink" data-testid="pick-source">Change image</button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setPicker("source")} data-testid="pick-source"
+                  className="flex h-32 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-ink/20 text-sm text-muted-foreground transition-colors hover:border-ink/40 hover:text-ink">
+                  <ImagePlus className="size-5" /> Choose an image from your library
+                </button>
+              )}
+              <div role="tablist" aria-label="Tool" className="grid grid-cols-3 gap-1.5">
+                {MODES.filter((m) => m.source).map((m) => (
+                  <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} data-testid={`mode-${m.id}`}
+                    className={cn("flex flex-col items-center gap-1 rounded-lg border px-1 py-2.5 text-[11px] leading-tight transition-colors",
+                      mode === m.id ? "border-ink bg-ink text-primary-foreground" : "border-border hover:border-ink/30")}>
+                    <m.icon className="size-4" strokeWidth={1.75} />{m.label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-sm text-muted-foreground">{def.blurb}</p>
             </section>
           )}
 
           {def.prompt !== "none" && (
-            <section className="grid gap-2">
-              <Label htmlFor="prompt">Prompt {def.prompt === "optional" && <span className="font-normal text-muted-foreground">(optional)</span>}</Label>
-              <Textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} className="min-h-24" data-testid="prompt"
-                placeholder={mode === "inpaint" ? "What should appear in the painted area?" : mode === "edit" ? "Describe the change" : "Describe the image — your brand style is added automatically"} />
-              {(mode === "generate" || mode === "references") && (
+            <section className="mt-5 grid gap-2">
+              <Label htmlFor="prompt">
+                {isEdit ? (mode === "inpaint" ? "What goes in the painted area?" : "Describe the change") : "Describe the image"}
+                {def.prompt === "optional" && <span className="font-normal text-muted-foreground"> (optional)</span>}
+              </Label>
+              <Textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} className="min-h-28 text-[15px] leading-relaxed" data-testid="prompt"
+                onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void run(); }}
+                placeholder={mode === "edit" ? "“Make it golden hour”, “swap the table for marble”" : isEdit ? "Optional direction" : "What’s in the picture? Your brand style is added for you."} />
+              {!isEdit && !prompt && (
                 <div className="flex flex-wrap gap-1.5">
-                  {STARTERS.map((s) => (
-                    <button key={s} type="button" onClick={() => setPrompt(s)} className="rounded-full border px-2.5 py-1 text-xs hover:bg-muted">{s}</button>
+                  {STARTERS.slice(0, 3).map((x) => (
+                    <button key={x} type="button" onClick={() => setPrompt(x)} className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground hover:text-ink">{x}</button>
                   ))}
                 </div>
               )}
-            </section>
-          )}
-
-          {def.refs && (
-            <section className="grid gap-2">
-              <Label>References {mode === "generate" && <span className="font-normal text-muted-foreground">(optional — your taste references are used otherwise)</span>}</Label>
-              {refs.length > 0 && (
-                <div className="flex flex-wrap gap-1.5" data-testid="ref-chips">
-                  {refs.map((r) => (
-                    <span key={r.id} className="relative">
-                      <img src={r.thumb_url} alt="" className="size-12 rounded object-cover" />
-                      <button type="button" aria-label="Remove reference" onClick={() => setRefs(refs.filter((x) => x.id !== r.id))} className="absolute -right-1 -top-1 rounded-full bg-black/60 p-0.5 text-white"><X className="size-2.5" /></button>
-                    </span>
-                  ))}
-                </div>
-              )}
-              <Button variant="outline" size="sm" className="w-fit" onClick={() => setPicker("refs")} data-testid="pick-refs"><Images /> {refs.length ? "Change references" : "Pick references"}</Button>
             </section>
           )}
 
           {def.size && (
-            <section className="grid gap-2">
-              <Label htmlFor="preset">{mode === "expand" ? "Expand to" : "Format"}</Label>
-              <Select id="preset" value={preset} onChange={(e) => setPreset(e.target.value)} data-testid="preset">
-                {SIZE_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label} — {p.width}×{p.height}</option>)}
-              </Select>
+            <section className="mt-5 grid gap-2">
+              <p className="text-sm font-medium">{mode === "expand" ? "Expand to" : "Format"}</p>
+              <FormatPicker value={preset} onChange={setPreset} label={mode === "expand" ? "Expand to" : "Format"} />
             </section>
           )}
 
           {mode === "upscale" && (
-            <section className="grid gap-2">
-              <Label>Factor</Label>
-              <div className="flex gap-2">{([2, 4] as const).map((f) => <Button key={f} size="sm" variant={factor === f ? "default" : "outline"} onClick={() => setFactor(f)}>{f}×</Button>)}</div>
+            <section className="mt-5 grid gap-2">
+              <p className="text-sm font-medium">Sharper by</p>
+              <Segmented label="Upscale factor" value={factor} onChange={setFactor} options={[{ value: 2 as const, label: "2×" }, { value: 4 as const, label: "4×" }]} className="w-fit" />
             </section>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
-            {def.outputs && (
-              <section className="grid gap-2">
-                <Label htmlFor="count">Images</Label>
-                <Select id="count" value={n} onChange={(e) => setN(Number(e.target.value))} data-testid="count">
-                  {OUTPUT_COUNTS.map((c) => <option key={c} value={c}>{c}</option>)}
-                </Select>
-              </section>
-            )}
-            {(mode === "generate" || mode === "references" || mode === "variation") && (
-              <section className="grid gap-2">
-                <Label htmlFor="quality">Quality</Label>
-                <Select id="quality" value={quality} onChange={(e) => setQuality(e.target.value as "draft" | "final")}>
-                  <option value="final">Final</option>
-                  <option value="draft">Draft (½ credits)</option>
-                </Select>
-              </section>
-            )}
+          {(def.outputs || mode === "generate" || mode === "references" || mode === "variation") && (
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-4">
+              {def.outputs && (
+                <section className="grid gap-2">
+                  <p className="text-sm font-medium">Images</p>
+                  <Segmented label="Images" value={n} onChange={setN} testId="count" options={OUTPUT_COUNTS.map((c) => ({ value: c, label: c }))} />
+                </section>
+              )}
+              {(mode === "generate" || mode === "references" || mode === "variation") && (
+                <section className="grid gap-2">
+                  <p className="text-sm font-medium">Quality</p>
+                  <Segmented label="Quality" value={quality} onChange={setQuality} options={[{ value: "final", label: "Final" }, { value: "draft", label: "Draft · ½ credits" }]} />
+                </section>
+              )}
+            </div>
+          )}
+
+          <div className="mt-5">
+            <Toggle checked={useTaste} onChange={setUseTaste} testId="use-taste">
+              Use my brand style
+              {palette.length > 0 && <span className="flex -space-x-1" aria-hidden>{palette.slice(0, 5).map((p) => <span key={p.hex} className="size-3 rounded-full ring-1 ring-white" style={{ background: p.hex }} />)}</span>}
+            </Toggle>
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={useTaste} onChange={(e) => setUseTaste(e.target.checked)} /> Apply my taste profile
-          </label>
-
-          <section className="rounded-md border">
-            <button type="button" onClick={() => setAdvanced((a) => !a)} className="flex w-full items-center justify-between px-3 py-2 text-sm" data-testid="advanced-toggle" aria-expanded={advanced}>
-              <span className="flex items-center gap-2"><Code2 className="size-4" /> Advanced — exact prompt</span>
+          <section className="mt-6 border-t pt-4">
+            <button type="button" onClick={() => setAdvanced((a) => !a)} className="flex w-full items-center justify-between text-sm text-muted-foreground hover:text-ink" data-testid="advanced-toggle" aria-expanded={advanced}>
+              More options
               <ChevronDown className={cn("size-4 transition", advanced && "rotate-180")} />
             </button>
-            {advanced && <PromptPreview body={body} />}
+            {advanced && (
+              <div className="mt-4 grid gap-4">
+                {def.refs && (
+                  <div className="grid gap-2">
+                    <p className="text-sm font-medium">Use specific references <span className="font-normal text-muted-foreground">(otherwise your brand’s own are used)</span></p>
+                    {refs.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5" data-testid="ref-chips">
+                        {refs.map((r) => (
+                          <span key={r.id} className="relative">
+                            <img src={r.thumb_url} alt="" className="size-12 rounded-md object-cover" />
+                            <button type="button" aria-label="Remove reference" onClick={() => setRefs(refs.filter((x) => x.id !== r.id))} className="absolute -right-1 -top-1 rounded-full bg-ink/70 p-0.5 text-white"><X className="size-2.5" /></button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <Button variant="outline" size="sm" className="w-fit" onClick={() => setPicker("refs")} data-testid="pick-refs"><Images /> {refs.length ? "Change references" : "Pick references"}</Button>
+                  </div>
+                )}
+                <div className="rounded-lg border">
+                  <p className="flex items-center gap-2 px-3 py-2 text-xs font-medium"><Code2 className="size-3.5" /> Exact prompt sent to the model</p>
+                  <PromptPreview body={body} />
+                </div>
+              </div>
+            )}
           </section>
+        </div>
 
-          <Button size="lg" onClick={run} loading={busy} disabled={!editor} data-testid="generate" title={problems[0]}>
-            <Wand2 /> {def.label} · {cost} credit{cost === 1 ? "" : "s"}
+        <div className="border-t bg-white px-6 py-4">
+          <Button size="lg" className="w-full" onClick={run} loading={busy} disabled={!editor} data-testid="generate" title={problems[0] ?? "⌘ / Ctrl + Enter"}>
+            <Wand2 /> {isEdit ? def.label : "Generate"} · {cost} credit{cost === 1 ? "" : "s"}
           </Button>
-          {!editor && <p className="text-xs text-muted-foreground">Viewers can’t generate. Ask the workspace owner for editor access.</p>}
+          {!editor && <p className="mt-2 text-xs text-muted-foreground">Viewers can’t generate. Ask the workspace owner for editor access.</p>}
+          {editor && problems[0] && <p className="mt-2 text-center text-xs text-muted-foreground">{problems[0]}</p>}
         </div>
       </aside>
 
-      <main className="p-6">
+      <main className="px-8 py-7">
         {current ? (
-          <section className="mb-10">
+          <section className="mb-12">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-serif text-lg">Latest</h2>
+              <h2 className="font-serif text-xl">Just now</h2>
               <Button variant="ghost" size="sm" onClick={() => setCurrent(null)}>Clear</Button>
             </div>
             <CurrentGeneration id={current} onOpen={setOpen} />
+            <p className="mt-3 text-xs text-muted-foreground">Click an image to rate it, vary it, edit it or export every size.</p>
           </section>
         ) : null}
         <History onOpen={setOpen} highlight={current} />
@@ -341,27 +371,28 @@ function History({ onOpen, highlight }: { onOpen: (x: { g: Generation; o: GenOut
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const list = (q.data?.generations ?? []).filter((g) => g.id !== highlight);
   if (list.length === 0 && !highlight) {
-    return <EmptyState icon={<Wand2 className="size-8" />} title="Nothing generated yet" description="Pick a mode on the left. Every image follows your brand's taste profile, and you can see the exact prompt under Advanced." />;
+    return <EmptyState icon={<Wand2 className="size-8" />} title="Nothing generated yet" description="Describe an image on the left and press Generate. Every result follows your brand style; the exact prompt is under More options." />;
   }
   return (
     <section>
-      <h2 className="mb-3 font-serif text-lg">History</h2>
-      <div className="grid gap-6" data-testid="history">
+      <h2 className="mb-4 font-serif text-xl">Recent</h2>
+      <div className="grid gap-10" data-testid="history">
         {list.map((g) => (
-          <Card key={g.id} className="p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="line-clamp-1 max-w-xl">{g.prompt || g.mode.replace("_", " ")}</span>
+          <article key={g.id} className="grid gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="line-clamp-1 max-w-2xl text-sm">{g.prompt || g.mode.replace("_", " ")}</p>
               <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Badge>{g.mode.replace("_", " ")}</Badge>{g.width}×{g.height} · {g.credits_used} cr · {formatDate(g.created_at)}
+                {g.mode !== "generate" && <Badge>{g.mode.replace("_", " ")}</Badge>}
+                {g.width}×{g.height} · {g.credits_used} credits · {formatDate(g.created_at)}
                 {g.status === "failed" && <Badge tone="danger">failed · refunded</Badge>}
               </span>
             </div>
             {g.status === "done" ? (
-              <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
                 {g.outputs.map((o) => (
-                  <button key={o.id} type="button" onClick={() => onOpen({ g, o })} className="relative overflow-hidden rounded-md border" aria-label="Open image">
-                    <img src={o.thumb_url} alt={o.caption ?? ""} className="w-full" style={{ aspectRatio: `${o.width ?? g.width}/${o.height ?? g.height}` }} loading="lazy" />
-                    {o.brand_match != null && <span className="absolute left-1 top-1"><BrandMatchBadge score={o.brand_match} flagged={o.flagged} /></span>}
+                  <button key={o.id} type="button" onClick={() => onOpen({ g, o })} className="group relative overflow-hidden rounded-lg bg-muted" aria-label="Open image">
+                    <img src={o.thumb_url} alt={o.caption ?? ""} className="w-full transition duration-300 group-hover:scale-[1.03]" style={{ aspectRatio: `${o.width ?? g.width}/${o.height ?? g.height}` }} loading="lazy" />
+                    {o.brand_match != null && <span className="absolute left-1.5 top-1.5"><BrandMatchBadge score={o.brand_match} flagged={o.flagged} /></span>}
                   </button>
                 ))}
               </div>
@@ -370,7 +401,7 @@ function History({ onOpen, highlight }: { onOpen: (x: { g: Generation; o: GenOut
             ) : (
               <GenerationGrid generationId={g.id} columns={4} />
             )}
-          </Card>
+          </article>
         ))}
       </div>
     </section>

@@ -7,8 +7,13 @@ test("a new workspace shows empty states everywhere, and bad URLs show not-found
   const { page, slug } = await newBrand(browser, "states");
   await expect(page.getByTestId("onboarding-next")).toBeVisible();
   await page.getByRole("link", { name: "Skip setup" }).click();
-  await page.waitForURL(`**/w/${slug}/library`);
+  await page.waitForURL(new RegExp(`/w/${slug}$`));
+  // Home: the composer is ready, and the brand card says nothing has been learned yet.
+  await expect(page.getByTestId("composer")).toBeVisible();
+  await expect(page.getByTestId("brand-card")).toContainText("hasn’t learned your look yet");
+  await expect(page.getByText("Nothing yet. Describe an image above")).toBeVisible();
 
+  await page.goto(`/w/${slug}/library`);
   await expect(page.getByRole("heading", { name: "Your library is empty" })).toBeVisible();
   const pages: [string, string][] = [
     ["boards", "No boards yet"],

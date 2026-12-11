@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { Eclipse } from "@/components/ui/retro";
+import { ProductFlow } from "@/components/marketing/product-flow";
 
 const steps = [
   { title: "Save", text: "One click saves an image from any site, with its source link. Upload past work, import your own ZIP exports, Drive, Dropbox or Are.na, or pick CC0 stock." },
@@ -14,23 +14,27 @@ const steps = [
 export default function Home() {
   return (
     <main>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 pb-20 pt-16 md:grid-cols-[1.15fr_1fr] md:pt-24">
-        <div>
-          <p className="label-wide text-muted-foreground">The creative workspace for brands</p>
-          <h1 className="mt-6 font-serif text-[44px] leading-[1.04] md:text-[64px]">
-            Your taste, learned.
-            <br />
-            Your visuals, <span className="whitespace-nowrap text-accent">on-brand.</span>
-          </h1>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            A private inspiration library, a creative board and AI generation that follows your brand — then ready-to-post files in every size, for every platform.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/login" className={buttonVariants({ size: "lg" })}>Start free</Link>
-            <Link href="/pricing" className={buttonVariants({ variant: "outline", size: "lg" })}>See pricing</Link>
+      <section className="mx-auto max-w-6xl px-6 pb-24 pt-14 md:pt-20">
+        <div className="grid items-end gap-8 md:grid-cols-[1.2fr_1fr]">
+          <div>
+            <p className="label-wide text-muted-foreground">The creative workspace for brands</p>
+            <h1 className="mt-6 font-serif text-[44px] leading-[1.04] md:text-[64px]">
+              Your taste, learned.
+              <br />
+              Your visuals, <span className="whitespace-nowrap text-accent">on-brand.</span>
+            </h1>
+          </div>
+          <div>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              Save the images you love. Atelier learns your palette, light and mood, then makes posts and ads that look like you, in every size each platform needs.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href="/login" className={buttonVariants({ size: "lg" })}>Start free</Link>
+              <Link href="/pricing" className={buttonVariants({ variant: "outline", size: "lg" })}>See pricing</Link>
+            </div>
           </div>
         </div>
-        <Eclipse className="mx-auto max-w-[460px]" />
+        <ProductFlow className="mt-14" />
       </section>
 
       <section className="mx-auto max-w-6xl px-6">

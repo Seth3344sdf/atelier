@@ -21,7 +21,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       </main>
     );
   }
-  if (ws.role !== "owner") redirect(`/w/${ws.slug}/library`);
+  if (ws.role !== "owner") redirect(`/w/${ws.slug}`);
   const e = env();
   return (
     <WorkspaceProvider

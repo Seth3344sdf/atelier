@@ -73,7 +73,7 @@ test("onboarding: 7 steps in under 5 minutes, ending with a starter pack of 8", 
   for (const o of starter.outputs) expect([o.width, o.height]).toEqual([1080, 1350]);
 
   await page.getByTestId("onboarding-finish").click();
-  await page.waitForURL(new RegExp(`/w/${brand.slug}/library`));
+  await page.waitForURL(new RegExp(`/w/${brand.slug}$`));
   expect(Date.now() - t0).toBeLessThan(5 * 60_000);
 });
 
@@ -81,8 +81,8 @@ test("studio: “Generate 4 Instagram posts…” returns 4 × 1080×1350 in und
   const { page, slug, wsId } = brand;
   await page.goto(`/w/${slug}/studio`);
   await page.getByTestId("prompt").fill("Generate 4 Instagram posts of our product on a beach");
-  await page.selectOption("[data-testid=preset]", "ig_post");
-  await page.selectOption("[data-testid=count]", "4");
+  await page.getByTestId("format-picker").getByRole("radio", { name: "Post 4:5" }).click();
+  await page.getByTestId("count").getByRole("radio", { name: "4", exact: true }).click();
   const t0 = Date.now();
   await page.getByTestId("generate").click();
   await expect(page.locator("[data-testid=generation-grid][data-status=done]").first()).toBeVisible({ timeout: 60_000 });

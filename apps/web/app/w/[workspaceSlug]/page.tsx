@@ -1,6 +1,7 @@
-import { redirect } from "next/navigation";
+import { Home } from "@/components/home/home";
 
-export default async function WorkspaceIndex({ params }: { params: Promise<{ workspaceSlug: string }> }) {
-  const { workspaceSlug } = await params;
-  redirect(`/w/${workspaceSlug}/library`);
+export const metadata = { title: "Home · Atelier" };
+
+export default function WorkspaceHome() {
+  return <Home />;
 }

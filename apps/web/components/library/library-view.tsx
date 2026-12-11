@@ -3,7 +3,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Check, ExternalLink, ImagePlus, Search, Sparkles, Tag, X, LayoutGrid, ShieldCheck, Trash2, Wand2, Download } from "lucide-react";
+import { Check, ExternalLink, ImagePlus, Search, SlidersHorizontal, Sparkles, Tag, X, LayoutGrid, ShieldCheck, Trash2, Wand2, Download } from "lucide-react";
 import { COLOR_FAMILIES, ASSET_ORIGINS, LICENSES } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
 import { Badge, EmptyState, ErrorState, Input, PageHeader, Select, Skeleton, Spinner } from "@/components/ui/primitives";
@@ -11,7 +11,8 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { apiFetch, cn } from "@/lib/utils";
 import { canEdit, useWorkspace } from "@/components/shell/workspace-context";
-import { UploadDialog } from "./upload-dialog";
+import { UploadDialog, type UploadKind } from "./upload-dialog";
+import { Segmented } from "@/components/ui/choice";
 import { ImportMenu } from "./import-menu";
 import { ExportDialog } from "@/components/export/export-dialog";
 
@@ -60,7 +61,11 @@ export function LibraryView() {
   const [similarTo, setSimilarTo] = useState<LibraryAsset | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [detail, setDetail] = useState<LibraryAsset | null>(null);
-  const [uploadOpen, setUploadOpen] = useState(false);
+  // Deep link from Home's "next best step": /library?upload=product
+  const uploadParam = search.get("upload");
+  const uploadKind: UploadKind = (["inspiration", "past_work", "product", "logo"] as const).find((k) => k === uploadParam) ?? "inspiration";
+  const [uploadOpen, setUploadOpen] = useState(Boolean(uploadParam));
+  const [showFilters, setShowFilters] = useState(() => ["tag", "license", "color", "board_id"].some((k) => search.get(k)));
   const [exportOpen, setExportOpen] = useState(false);
 
   // Deep link from the extension toast / other pages: /library?asset=<id>
@@ -165,6 +170,7 @@ export function LibraryView() {
   const loading = similarTo ? similar.isLoading : list.isLoading;
   const error = similarTo ? similar.error : list.error;
   const editable = canEdit(ws);
+  const extraFilters = [filters.tag, filters.license, filters.color, filters.board_id].filter(Boolean).length;
 
   return (
     <div className="p-8">
@@ -178,44 +184,63 @@ export function LibraryView() {
           </>
         )}
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="relative w-72">
-          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input aria-label="Search library" className="pl-8" placeholder="Search captions and tags…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <Segmented
+          label="Show"
+          value={filters.origin ?? ""}
+          onChange={(v) => setFilters((f) => ({ ...f, origin: v || undefined }))}
+          options={[
+            { value: "", label: "All" },
+            { value: "extension", label: "Saved" },
+            { value: "upload", label: "Uploaded" },
+            { value: "generated", label: "Generated" },
+            { value: "stock_openverse", label: "Stock" },
+          ]}
+        />
+        <div className="relative ml-auto w-72">
+          <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+          <Input aria-label="Search library" className="rounded-full pl-9" placeholder="Search captions and tags…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <Select aria-label="Tag" value={filters.tag ?? ""} onChange={(e) => setFilters((f) => ({ ...f, tag: e.target.value || undefined }))}>
-          <option value="">All tags</option>
-          {tags.data?.tags.map((t) => <option key={t.name} value={t.name}>{t.name} ({t.n})</option>)}
-        </Select>
-        <Select aria-label="Origin" value={filters.origin ?? ""} onChange={(e) => setFilters((f) => ({ ...f, origin: e.target.value || undefined }))}>
-          <option value="">All origins</option>
-          {ASSET_ORIGINS.map((o) => <option key={o} value={o}>{o.replace("_", " ")}</option>)}
-        </Select>
-        <Select aria-label="License" value={filters.license ?? ""} onChange={(e) => setFilters((f) => ({ ...f, license: e.target.value || undefined }))}>
-          <option value="">All licences</option>
-          {LICENSES.map((o) => <option key={o} value={o}>{o.replace(/_/g, " ")}</option>)}
-        </Select>
-        <Select aria-label="Board" value={filters.board_id ?? ""} onChange={(e) => setFilters((f) => ({ ...f, board_id: e.target.value || undefined }))}>
-          <option value="">All boards</option>
-          {boards.data?.boards.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-        </Select>
-        <div className="flex items-center gap-1" role="group" aria-label="Colour">
-          {COLOR_FAMILIES.map((c) => (
-            <button
-              key={c}
-              title={c}
-              aria-label={`Colour ${c}`}
-              aria-pressed={filters.color === c}
-              onClick={() => setFilters((f) => ({ ...f, color: f.color === c ? undefined : c }))}
-              className={cn("size-5 rounded-full border", filters.color === c && "ring-2 ring-accent ring-offset-1")}
-              style={{ background: COLOR_SWATCH[c] }}
-            />
-          ))}
-        </div>
+        <Button variant={showFilters || extraFilters > 0 ? "default" : "outline"} onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} data-testid="toggle-filters">
+          <SlidersHorizontal /> Filters{extraFilters > 0 && <span className="tabular-nums"> · {extraFilters}</span>}
+        </Button>
         {(Object.values(filters).some(Boolean) || q) && (
-          <Button variant="ghost" size="sm" onClick={() => { setFilters({}); setQ(""); }}><X /> Clear</Button>
+          <Button variant="ghost" onClick={() => { setFilters({}); setQ(""); }}><X /> Clear</Button>
         )}
       </div>
+      {showFilters && (
+        <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border bg-white p-3 shadow-soft" data-testid="filters-panel">
+            <Select aria-label="Tag" value={filters.tag ?? ""} onChange={(e) => setFilters((f) => ({ ...f, tag: e.target.value || undefined }))}>
+              <option value="">All tags</option>
+              {tags.data?.tags.map((t) => <option key={t.name} value={t.name}>{t.name} ({t.n})</option>)}
+            </Select>
+            <Select aria-label="Origin" value={filters.origin ?? ""} onChange={(e) => setFilters((f) => ({ ...f, origin: e.target.value || undefined }))}>
+              <option value="">All origins</option>
+              {ASSET_ORIGINS.map((o) => <option key={o} value={o}>{o.replace("_", " ")}</option>)}
+            </Select>
+            <Select aria-label="License" value={filters.license ?? ""} onChange={(e) => setFilters((f) => ({ ...f, license: e.target.value || undefined }))}>
+              <option value="">All licences</option>
+              {LICENSES.map((o) => <option key={o} value={o}>{o.replace(/_/g, " ")}</option>)}
+            </Select>
+            <Select aria-label="Board" value={filters.board_id ?? ""} onChange={(e) => setFilters((f) => ({ ...f, board_id: e.target.value || undefined }))}>
+              <option value="">All boards</option>
+              {boards.data?.boards.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </Select>
+            <div className="flex items-center gap-1" role="group" aria-label="Colour">
+              {COLOR_FAMILIES.map((c) => (
+                <button
+                  key={c}
+                  title={c}
+                  aria-label={`Colour ${c}`}
+                  aria-pressed={filters.color === c}
+                  onClick={() => setFilters((f) => ({ ...f, color: f.color === c ? undefined : c }))}
+                  className={cn("size-5 rounded-full border", filters.color === c && "ring-2 ring-accent ring-offset-1")}
+                  style={{ background: COLOR_SWATCH[c] }}
+                />
+              ))}
+            </div>
+        </div>
+      )}
 
       {similarTo && (
         <div className="mb-4 flex items-center gap-3 rounded-lg border bg-white p-3 text-sm">
@@ -256,7 +281,7 @@ export function LibraryView() {
       ) : (
         <div className="masonry columns-2 md:columns-4 xl:columns-5" data-testid="library-grid">
           {items.map((a) => (
-            <figure key={a.id} className="group relative overflow-hidden rounded-lg border bg-white" data-testid="asset-card">
+            <figure key={a.id} className="group relative overflow-hidden rounded-lg bg-muted" data-testid="asset-card">
               <button className="block w-full" onClick={() => setDetail(a)} aria-label={a.caption ?? "Open image"}>
                 <img
                   src={a.thumb_url}
@@ -281,17 +306,17 @@ export function LibraryView() {
                   <Sparkles className="inline size-3" /> Similar
                 </button>
               </div>
-              <figcaption className="space-y-1 p-2">
-                {a.palette && (
-                  <div className="flex h-2 overflow-hidden rounded" aria-label="Palette">
-                    {a.palette.map((p) => <span key={p.hex} style={{ background: p.hex, flex: p.proportion }} />)}
+              <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 grid gap-1 p-2">
+                {a.tags.length > 0 && a.processing?.analyze !== "queued" && (
+                  <div className="flex flex-wrap gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                    {a.tags.slice(0, 3).map((t) => <Badge key={t} className="bg-white/90">{t}</Badge>)}
                   </div>
                 )}
                 <div className="flex flex-wrap gap-1">
-                  {a.processing?.analyze === "queued" ? <Badge><Spinner className="mr-1 size-3" /> analysing</Badge> : a.tags.slice(0, 3).map((t) => <Badge key={t}>{t}</Badge>)}
-                  {a.is_brand_owned && <Badge tone="success">owned</Badge>}
-                  {a.brand_match !== null && <Badge tone={a.brand_match >= 0.6 ? "success" : "warning"}>{Math.round(a.brand_match * 100)}% match</Badge>}
-                  {typeof a.similarity === "number" && <Badge tone="accent">{Math.round(a.similarity * 100)}%</Badge>}
+                  {a.processing?.analyze === "queued" && <Badge className="bg-white/90"><Spinner className="mr-1 size-3" /> analysing</Badge>}
+                  {a.is_brand_owned && <Badge tone="success" className="bg-white/90">owned</Badge>}
+                  {a.brand_match !== null && <Badge tone={a.brand_match >= 0.6 ? "success" : "warning"} className="bg-white/90">{Math.round(a.brand_match * 100)}% brand</Badge>}
+                  {typeof a.similarity === "number" && <Badge tone="accent" className="bg-white/90">{Math.round(a.similarity * 100)}% similar</Badge>}
                 </div>
               </figcaption>
             </figure>
@@ -301,7 +326,7 @@ export function LibraryView() {
       <div ref={sentinel} className="h-10" />
       {list.isFetchingNextPage && <div className="flex justify-center"><Spinner /></div>}
 
-      <UploadDialog open={uploadOpen} onOpenChange={setUploadOpen} />
+      <UploadDialog open={uploadOpen} onOpenChange={setUploadOpen} initialKind={uploadKind} />
       <ExportDialog open={exportOpen} onOpenChange={setExportOpen} assetIds={[...selected]} />
       <AssetDetail asset={detail} onClose={() => setDetail(null)} onSimilar={(a) => { setDetail(null); setSimilarTo(a); }} />
     </div>

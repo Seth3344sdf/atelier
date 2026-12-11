@@ -15,7 +15,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   }
   if (result) {
     await syncSeats(result.workspaceId);
-    redirect(`/w/${result.slug}/library`);
+    redirect(`/w/${result.slug}`);
   }
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 text-center">

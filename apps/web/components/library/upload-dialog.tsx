@@ -57,10 +57,10 @@ export function Dropzone({ onFiles, accept = "image/jpeg,image/png,image/webp,im
   );
 }
 
-export function UploadDialog({ open, onOpenChange, boardId }: { open: boolean; onOpenChange: (o: boolean) => void; boardId?: string }) {
+export function UploadDialog({ open, onOpenChange, boardId, initialKind = "inspiration" }: { open: boolean; onOpenChange: (o: boolean) => void; boardId?: string; initialKind?: UploadKind }) {
   const ws = useWorkspace();
   const qc = useQueryClient();
-  const [kind, setKind] = useState<UploadKind>("inspiration");
+  const [kind, setKind] = useState<UploadKind>(initialKind);
   const [allowTraining, setAllowTraining] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 

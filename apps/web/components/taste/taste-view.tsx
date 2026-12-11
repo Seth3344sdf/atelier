@@ -67,8 +67,8 @@ export function TasteView() {
   return (
     <div className="p-8">
       <PageHeader
-        title="Taste"
-        description={t ? `Version ${t.version} · ${t.source === "edit" ? "edited by hand" : `built from ${t.source_asset_count} images`} · ${formatDate(t.created_at)}` : "Your brand's private taste profile — palette, mood and a style brief every generation follows."}
+        title="Brand"
+        description={t ? `What Atelier has learned about your look. Version ${t.version} · ${t.source === "edit" ? "edited by hand" : `built from ${t.source_asset_count} images`} · ${formatDate(t.created_at)}` : "Your brand's private taste profile — palette, mood and a style brief every generation follows."}
         actions={editor && (
           <>
             {t && !editing && <Button variant="outline" onClick={() => setEditing(true)} data-testid="edit-brief"><Pencil /> Edit brief</Button>}

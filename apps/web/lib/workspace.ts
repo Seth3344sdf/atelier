@@ -79,5 +79,5 @@ export async function defaultWorkspacePath(user: SessionUser): Promise<string> {
   const list = await listWorkspaces(user.id);
   const ws = list[0];
   if (!ws) redirect("/onboarding");
-  return ws.onboarding_completed_at ? `/w/${ws.slug}/library` : `/onboarding?ws=${ws.slug}`;
+  return ws.onboarding_completed_at ? `/w/${ws.slug}` : `/onboarding?ws=${ws.slug}`;
 }

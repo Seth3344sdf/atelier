@@ -69,7 +69,7 @@ export function OnboardingWizard({ initialStep }: { initialStep: number }) {
       <header className="flex items-center justify-between border-b border-border bg-background px-6 py-4">
         <Wordmark />
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="size-3.5" /> About 5 minutes · step {step} of 7</span>
-        <Link href={`/w/${ws.slug}/library`} className="text-sm text-muted-foreground underline">Skip setup</Link>
+        <Link href={`/w/${ws.slug}`} className="text-sm text-muted-foreground underline">Skip setup</Link>
       </header>
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[240px_1fr]">
         <aside className="hidden lg:block">
@@ -445,7 +445,7 @@ function BuildStep({ s, startedAt }: { s: Status; startedAt: number }) {
 
   async function finish() {
     await apiFetch("/api/onboarding", { method: "PATCH", body: JSON.stringify({ workspace_id: ws.id, complete: true }) }).catch(() => undefined);
-    router.push(`/w/${ws.slug}/library?origin=generated`);
+    router.push(`/w/${ws.slug}`);
   }
 
   const done = gen.data?.status === "done";
