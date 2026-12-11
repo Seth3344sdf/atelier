@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
   transpilePackages: ["@atelier/shared", "@atelier/db"],
   serverExternalPackages: ["sharp", "postgres", "node-vibrant", "jszip"],
   experimental: {

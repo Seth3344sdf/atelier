@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import "@fontsource/michroma/400.css";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource/space-mono/400.css";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 

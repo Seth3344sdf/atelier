@@ -38,7 +38,7 @@ export function LoginForm(props: { next: string; mode: "supabase" | "local"; sup
 
   if (state === "sent") {
     return (
-      <div className="mt-6 rounded-lg border bg-white p-4 text-sm" role="status">
+      <div className="mt-6 rounded-lg border border-border bg-white p-4 text-sm shadow-soft" role="status">
         <p>Check <strong>{email}</strong> for your sign-in link.</p>
         {devLink && props.showDevLink && (
           <p className="mt-3 text-muted-foreground">

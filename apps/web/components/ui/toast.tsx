@@ -40,11 +40,11 @@ export function Toaster() {
           key={t.id}
           onClick={() => dismiss(t.id)}
           className={cn(
-            "pointer-events-auto max-w-sm rounded-md border px-4 py-3 text-left text-sm shadow-lg",
-            t.tone === "error" ? "border-danger/30 bg-white text-danger" : t.tone === "success" ? "border-success/30 bg-white text-success" : "bg-white",
+            "pointer-events-auto flex max-w-sm items-start gap-3 rounded-full bg-ink px-4 py-2.5 text-left text-sm text-primary-foreground shadow-float",
           )}
         >
-          {t.message}
+          <span aria-hidden className={cn("mt-1.5 size-2 shrink-0 rounded-full", t.tone === "error" ? "bg-[#ff6b5b]" : t.tone === "success" ? "bg-[#6fd39b]" : "bg-signal")} />
+          <span>{t.message}</span>
         </button>
       ))}
     </div>

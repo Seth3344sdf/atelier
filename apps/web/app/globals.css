@@ -1,30 +1,109 @@
 @import "tailwindcss";
 
+/*
+ * Atelier — quiet retrofuturism.
+ * Late-60s space-age product design: warm off-white, near-black ink and one
+ * international-orange signal. One grotesk for reading, a wide "Eurostile" face
+ * only for the wordmark and tiny labels, hairline borders, soft round shapes.
+ * The only ornament is the orange eclipse. Text colours are AA-checked.
+ */
 @theme {
-  --color-background: #fbfaf8;
-  --color-foreground: #17171a;
-  --color-muted: #f1efeb;
-  --color-muted-foreground: #6b6a67;
-  --color-border: #e4e1db;
-  --color-primary: #17171a;
-  --color-primary-foreground: #fbfaf8;
-  --color-accent: #c2512f;
-  --color-accent-foreground: #ffffff;
-  --color-success: #2f7d4f;
-  --color-warning: #b7791f;
+  --color-background: #f3f0e8;
+  --color-white: #fbfaf6; /* every bg-white becomes the warm surface */
+  --color-surface: #fbfaf6;
+  --color-foreground: #161513;
+  --color-ink: #161513;
+  --color-muted: #e8e4d9;
+  --color-muted-foreground: #69655c;
+  --color-border: #d9d3c5;
+  --color-primary: #161513;
+  --color-primary-foreground: #fbfaf6;
+  --color-accent: #c2410c; /* orange that is safe for text */
+  --color-accent-foreground: #fbfaf6;
+  --color-signal: #ff5f1f; /* international orange: fills and ornament only */
+  --color-success: #2f6b4a;
+  --color-warning: #8a5a0e;
   --color-danger: #b42318;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Fraunces", ui-serif, Georgia, serif;
-  --radius-lg: 0.75rem;
-  --radius-md: 0.5rem;
+
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif; /* headings */
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-wide: "Michroma", "Space Grotesk Variable", ui-sans-serif, sans-serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+
+  --shadow-soft: 0 1px 2px rgb(22 21 19 / 0.04), 0 8px 24px -16px rgb(22 21 19 / 0.18);
+  --shadow-float: 0 24px 60px -24px rgb(22 21 19 / 0.35);
 }
 
-html, body { height: 100%; }
-body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-* { border-color: var(--color-border); }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+/* Base rules live in the base layer so Tailwind utilities (border-ink/15,
+   focus-visible:outline-none, ...) can override them. */
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+::selection {
+  background: rgb(255 95 31 / 0.25);
+}
 
-.masonry { column-gap: 1rem; }
-.masonry > * { break-inside: avoid; margin-bottom: 1rem; }
+/* Headings share the grotesk: medium weight, tight tracking. */
+.font-serif {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
 
-.tl-container { --color-selected: var(--color-accent); }
+/* Tiny wide label, the only place the "Eurostile" face appears besides the wordmark. */
+.label-wide {
+  font-family: var(--font-wide);
+  font-size: 0.625rem;
+  line-height: 1rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.masonry {
+  column-gap: 1rem;
+}
+.masonry > * {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+
+/* tldraw: the same paper, ink tools, orange selection. */
+.tl-container.tl-theme__light {
+  --color-background: #f3f0e8;
+  --color-low: #e8e4d9;
+  --color-low-border: #ddd7c9;
+  --color-panel: #fbfaf6;
+  --color-panel-contrast: #fbfaf6;
+  --color-panel-overlay: rgb(251 250 246 / 0.88);
+  --color-selected: #c2410c;
+  --color-primary: #161513;
+  --color-focus: #c2410c;
+  --color-text: #161513;
+  --color-text-0: #161513;
+  --color-text-1: #2b2925;
+  --color-text-3: #69655c;
+  font-family: var(--font-sans);
+}

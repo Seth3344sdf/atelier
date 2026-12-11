@@ -1,5 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { CoverMosaic } from "@/components/ui/cover-mosaic";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -59,10 +60,8 @@ export function BoardsList() {
       ) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {q.data!.boards.map((b) => (
-            <Link key={b.id} href={`/w/${ws.slug}/boards/${b.id}`} className="group overflow-hidden rounded-lg border bg-white hover:shadow-md" data-testid="board-card">
-              <div className="grid aspect-[4/3] grid-cols-2 grid-rows-2 gap-0.5 bg-muted">
-                {[0, 1, 2, 3].map((i) => (b.cover_urls[i] ? <img key={i} src={b.cover_urls[i]} alt="" className="h-full w-full object-cover" /> : <div key={i} className="bg-muted" />))}
-              </div>
+            <Link key={b.id} href={`/w/${ws.slug}/boards/${b.id}`} className="group overflow-hidden rounded-lg border bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-float" data-testid="board-card">
+              <CoverMosaic urls={b.cover_urls} />
               <div className="p-3">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="truncate font-medium">{b.name}</h3>

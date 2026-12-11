@@ -1,5 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { CoverMosaic } from "@/components/ui/cover-mosaic";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -61,9 +62,9 @@ export function TemplateGallery({ onUse, disabled }: { onUse: (id: string, name:
       ) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {q.data!.templates.map((t) => (
-            <div key={t.id} className="overflow-hidden rounded-lg border bg-white" data-testid="template-card">
-              <button type="button" className="grid aspect-[4/3] w-full grid-cols-2 grid-rows-2 gap-0.5 bg-muted" onClick={() => setPreview(t.id)} aria-label={`Preview ${t.name}`}>
-                {[0, 1, 2, 3].map((i) => (t.covers[i] ? <img key={i} src={t.covers[i]} alt="" className="h-full w-full object-cover" /> : <div key={i} />))}
+            <div key={t.id} className="overflow-hidden rounded-lg border bg-white shadow-soft" data-testid="template-card">
+              <button type="button" className="block w-full" onClick={() => setPreview(t.id)} aria-label={`Preview ${t.name}`}>
+                <CoverMosaic urls={t.covers} />
               </button>
               <div className="flex items-center justify-between gap-2 p-3">
                 <div className="min-w-0">

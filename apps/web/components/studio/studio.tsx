@@ -132,7 +132,7 @@ export function Studio() {
         <div className="mb-4 grid grid-cols-4 gap-1.5" role="tablist" aria-label="Mode">
           {MODES.map((m) => (
             <button key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} data-testid={`mode-${m.id}`}
-              className={cn("flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-[11px] leading-tight", mode === m.id ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")}>
+              className={cn("flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-[11px] leading-tight transition-colors", mode === m.id ? "border-ink bg-primary text-primary-foreground" : "border-border bg-white hover:border-ink/30")}>
               <m.icon className="size-4" />{m.label}
             </button>
           ))}

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, ErrorState, Input, Label, Progress, Select, Skeleton, Spinner, Textarea } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/toast";
 import { apiFetch, cn } from "@/lib/utils";
+import { Wordmark } from "@/components/ui/retro";
 import { useWorkspace } from "@/components/shell/workspace-context";
 import { Dropzone, uploadFiles, type UploadKind } from "@/components/library/upload-dialog";
 import { ImportMenu } from "@/components/library/import-menu";
@@ -64,10 +65,10 @@ export function OnboardingWizard({ initialStep }: { initialStep: number }) {
   const s = status.data;
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="flex items-center justify-between border-b bg-white px-6 py-3">
-        <span className="font-serif text-xl">Atelier</span>
-        <span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="size-3.5" /> About 5 minutes · step {step} of 7</span>
+    <div className="min-h-screen bg-background">
+      <header className="flex items-center justify-between border-b border-border bg-background px-6 py-4">
+        <Wordmark />
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="size-3.5" /> About 5 minutes · step {step} of 7</span>
         <Link href={`/w/${ws.slug}/library`} className="text-sm text-muted-foreground underline">Skip setup</Link>
       </header>
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[240px_1fr]">
@@ -75,7 +76,7 @@ export function OnboardingWizard({ initialStep }: { initialStep: number }) {
           <ol className="mb-8 grid gap-1 text-sm" aria-label="Setup steps">
             {STEP_TITLES.map((t, i) => (
               <li key={t}>
-                <button type="button" onClick={() => go(i + 1)} className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left", step === i + 1 ? "bg-white font-medium shadow-sm" : "text-muted-foreground hover:bg-white/60")}>
+                <button type="button" onClick={() => go(i + 1)} className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left", step === i + 1 ? "bg-white font-medium shadow-soft" : "text-muted-foreground hover:bg-white/60")}>
                   <span className={cn("flex size-5 items-center justify-center rounded-full border text-xs", step > i + 1 && "border-success bg-success text-white")}>
                     {step > i + 1 ? <Check className="size-3" /> : i + 1}
                   </span>
