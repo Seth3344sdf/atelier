@@ -11,6 +11,8 @@ export interface TasteForPrompt {
   composition: { rules?: string[] } | Record<string, unknown>;
   lighting: { rules?: string[] } | Record<string, unknown>;
   reference_asset_ids: string[];
+  /** The six dimensions (lib/taste/dimensions.ts). Their colour, texture, emotion and typography rules join the prompt. */
+  dimensions?: { color: { rules: string[] }; typography: { rules: string[] }; texture: { rules: string[] }; emotion: { rules: string[] } } | null;
 }
 
 export interface KitForPrompt {
@@ -83,9 +85,19 @@ export function assemblePrompt(opts: {
     if (comp.length) sections.push({ label: "Composition", text: comp.join("; ") + "." });
     const light = rules(t.lighting);
     if (light.length) sections.push({ label: "Lighting", text: light.join("; ") + "." });
+    // Rules people can read, edit and lock on the Brand page. Lighting and composition are above already.
+    const d = t.dimensions;
+    if (d) {
+      const take = (xs: string[]) => xs.slice(0, 4).join("; ");
+      if (d.color.rules.length) sections.push({ label: "Colour", text: take(d.color.rules) + "." });
+      if (d.texture.rules.length) sections.push({ label: "Materials and finish", text: take(d.texture.rules) + "." });
+      if (d.emotion.rules.length) sections.push({ label: "Feeling", text: take(d.emotion.rules) + "." });
+    }
   }
   if (opts.kit.do_list.length) sections.push({ label: "Always", text: opts.kit.do_list.join("; ") + "." });
+  const typeRules = t?.dimensions?.typography.rules.slice(0, 3) ?? [];
   if (opts.kit.fonts?.length) sections.push({ label: "Typography", text: `If any text appears, set it in ${opts.kit.fonts.map((f) => f.family).join(" / ")} style lettering, minimal and legible.` });
+  else if (typeRules.length) sections.push({ label: "Typography", text: `If any text appears: ${typeRules.join("; ")}.` });
   const negatives = [
     ...(t?.negative_brief ? t.negative_brief.split(/,\s*/) : []),
     ...opts.kit.dont_list,

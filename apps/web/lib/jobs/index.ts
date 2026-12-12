@@ -8,7 +8,7 @@ export type JobType = "embedAsset" | "analyzeAsset" | "rebuildTaste" | "runGener
 export interface JobPayloads {
   embedAsset: { assetId: string };
   analyzeAsset: { assetId: string };
-  rebuildTaste: { workspaceId: string; reason: string; force?: boolean };
+  rebuildTaste: { workspaceId: string; reason: string; force?: boolean; trackId?: string };
   runGeneration: { generationId: string };
   runExport: { exportId: string };
   conciergeBuild: { workspaceId: string; adminId: string };

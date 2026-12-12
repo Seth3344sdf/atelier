@@ -15,7 +15,9 @@ import { adjustCredits } from "./credits";
 import { enqueue } from "./jobs";
 import { ingestImage, loadAssetBytes, type AssetRow } from "./assets";
 import { imageProvider, type RefImage } from "./providers/image";
-import { activeTaste } from "./taste/repo";
+import { activeTaste, tasteById } from "./taste/repo";
+import { resolveTrack } from "./taste/tracks";
+import { recordPrediction } from "./taste/accuracy";
 import { assemblePrompt, brandMatch, pickReferences, type AssembledPrompt } from "./taste/prompt";
 import { fitToSize } from "./fit";
 import { embedAssetNow, analyzeAssetNow } from "./processing";
@@ -48,6 +50,8 @@ export interface GenerationPlan {
   assembled: AssembledPrompt;
   refs: string[];
   tasteId: string | null;
+  /** The taste profile (track) this generation uses; null when taste is off. */
+  trackId: string | null;
   model: string;
 }
 
@@ -55,7 +59,7 @@ export interface GenerationPlan {
  * Validate the request against the workspace and assemble the final prompt.
  * No writes: the Studio's advanced drawer previews this before you spend credits.
  */
-export async function planGeneration(req: GenerateRequest): Promise<GenerationPlan> {
+export async function planGeneration(req: GenerateRequest, userId?: string | null): Promise<GenerationPlan> {
   const sql = serviceDb();
   const kind = kindForMode(req.mode);
   const numOutputs = outputsFor(req.mode, req.num_outputs);
@@ -81,7 +85,15 @@ export async function planGeneration(req: GenerateRequest): Promise<GenerationPl
     if (!c) throw notFound("Campaign not found");
   }
 
-  const taste = req.use_taste ? await activeTaste(req.workspace_id) : null;
+  // The taste profile (track) to generate with: the one asked for, when this person may use it, else the brand default.
+  // A personal profile is only ever used for its owner: with no user to check against (a preview
+  // called without one) the brand default is used instead.
+  let track = req.use_taste ? await resolveTrack(req.workspace_id, req.taste_track_id, userId) : null;
+  if (track?.kind === "personal" && track.owner_user_id !== userId) {
+    if (userId) throw notFound("Taste profile not found");
+    track = await resolveTrack(req.workspace_id, null);
+  }
+  const taste = track ? await activeTaste(req.workspace_id, null, track.id) : null;
   const [kit] = await sql<KitRow[]>`select brand_name, do_list, dont_list, fonts, colors from brand_kits where workspace_id = ${req.workspace_id}`;
   let size: { id: string; width: number; height: number; label: string };
   if (["edit", "inpaint", "remove_bg", "upscale"].includes(req.mode) && source) {
@@ -102,7 +114,7 @@ export async function planGeneration(req: GenerateRequest): Promise<GenerationPl
     ? pickReferences(req.reference_asset_ids, req.mode === "edit" ? [] : taste?.reference_asset_ids ?? [], req.source_asset_id ? 9 : 10)
     : [];
   const model = imageProvider().modelFor(kind === "variation" ? "edit" : kind === "generate" ? "generate" : kind, req.quality, refs.length > 0);
-  return { kind, numOutputs, credits, size, assembled, refs, tasteId: taste?.id ?? null, model };
+  return { kind, numOutputs, credits, size, assembled, refs, tasteId: taste?.id ?? null, trackId: track?.id ?? null, model };
 }
 
 /**
@@ -111,7 +123,7 @@ export async function planGeneration(req: GenerateRequest): Promise<GenerationPl
  */
 export async function startGeneration(userId: string, req: GenerateRequest): Promise<{ generationId: string; finalPrompt: string; negativePrompt: string; credits: number; width: number; height: number }> {
   const sql = serviceDb();
-  const { kind, numOutputs, credits, size, assembled, refs, tasteId, model } = await planGeneration(req);
+  const { kind, numOutputs, credits, size, assembled, refs, tasteId, trackId, model } = await planGeneration(req, userId);
   const generationId = await sql.begin(async (tx: TxSql) => {
     const [g] = await tx<{ id: string }[]>`
       insert into generations (workspace_id, board_id, campaign_id, user_id, kind, prompt, final_prompt, negative_prompt, model,
@@ -119,7 +131,7 @@ export async function startGeneration(userId: string, req: GenerateRequest): Pro
       values (${req.workspace_id}, ${req.board_id ?? null}, ${req.campaign_id ?? null}, ${userId}, ${kind}, ${req.prompt},
         ${assembled.finalPrompt}, ${assembled.negativePrompt}, ${model},
         ${size.id}, ${size.width}, ${size.height}, ${numOutputs}, ${req.source_asset_id ?? null}, ${refs}, ${tasteId},
-        ${credits}, ${tx.json({ mode: req.mode, quality: req.quality, upscale_factor: req.upscale_factor, has_mask: Boolean(req.mask_data_url), anchor: req.anchor ?? null, user_reference_ids: req.reference_asset_ids } as never)})
+        ${credits}, ${tx.json({ mode: req.mode, quality: req.quality, upscale_factor: req.upscale_factor, has_mask: Boolean(req.mask_data_url), anchor: req.anchor ?? null, user_reference_ids: req.reference_asset_ids, taste_track_id: trackId } as never)})
       returning id`;
     await adjustCredits(req.workspace_id, -credits, `reserve:${req.mode}`, { generationId: g!.id, tx });
     return g!.id;
@@ -190,7 +202,8 @@ export async function runGeneration(generationId: string): Promise<void> {
   const provider = imageProvider();
   const mode = g.params.mode;
   try {
-    const taste = g.taste_profile_id ? await activeTaste(g.workspace_id) : null;
+    // The exact version the plan was made with (its track may have moved on since).
+    const taste = g.taste_profile_id ? await tasteById(g.taste_profile_id) : null;
     const [kit] = await sql<KitRow[]>`select brand_name, do_list, dont_list, fonts, colors from brand_kits where workspace_id = ${g.workspace_id}`;
     const palette = (taste?.palette.map((p) => p.hex) ?? []).concat(kit?.colors.map((c) => c.hex) ?? []);
     const ratio = closestAspectRatio(g.width, g.height);
@@ -204,7 +217,7 @@ export async function runGeneration(generationId: string): Promise<void> {
       const plan = await planPrompt({
         workspaceId: g.workspace_id, userPrompt: g.prompt, mode: mode as "generate" | "references" | "variation",
         width: g.width, height: g.height, ratio, imageModel: g.model,
-        taste: taste ? { style_brief: taste.style_brief, negative_brief: taste.negative_brief, grammar: taste.grammar, palette: taste.palette } : null,
+        taste: taste ? { style_brief: taste.style_brief, negative_brief: taste.negative_brief, grammar: taste.grammar, palette: taste.palette, dimensions: taste.dimensions } : null,
         candidateIds: refIds, userSelectedIds: (g.params.user_reference_ids ?? []).filter((id) => id !== g.source_asset_id),
       });
       if (plan) {
@@ -326,6 +339,15 @@ export async function runGeneration(generationId: string): Promise<void> {
       credits_used = credits_used - ${refund}, finished_at = now(),
       params = params || ${sql.json((Object.keys(harnessLog).length || reviews ? { harness: { ...harnessLog, reviewed: Boolean(reviews) } } : {}) as never)}
       where id = ${g.id}`;
+    // Prediction accuracy: the draft ranked closest to the taste is the app's guess at what the person will pick.
+    // It is resolved by their first approval or favourite among these drafts (app/api/taste/feedback).
+    if (taste && scores.length >= 2 && ["generate", "references", "variation"].includes(mode)) {
+      const predicted = scores.reduce((best, s) => (s.score > best.score ? s : best), scores[0]!);
+      await recordPrediction({
+        workspaceId: g.workspace_id, trackId: taste.track_id, userId: g.user_id, context: "draft_rank", subjectId: g.id,
+        candidates: assetIds, predictedId: predicted.asset_id, meta: { scores: scores.map((s) => ({ asset_id: s.asset_id, score: s.score })) },
+      }).catch((e: unknown) => console.warn("[taste] could not record the prediction:", e instanceof Error ? e.message : e));
+    }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     await sql.begin(async (tx: TxSql) => {

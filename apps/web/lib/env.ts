@@ -71,6 +71,17 @@ const schema = z.object({
   NEXT_PUBLIC_DROPBOX_APP_KEY: z.string().optional(),
   OPENVERSE_API_URL: z.string().url().default("https://api.openverse.org/v1"),
 
+  /** Ad platform integrations (performance area). All optional: without them the cards say "Not configured" and CSV import still works. */
+  META_APP_ID: z.string().optional(),
+  META_APP_SECRET: z.string().optional(),
+  TIKTOK_APP_ID: z.string().optional(),
+  TIKTOK_APP_SECRET: z.string().optional(),
+  GOOGLE_ADS_DEVELOPER_TOKEN: z.string().optional(),
+  GOOGLE_ADS_CLIENT_ID: z.string().optional(),
+  GOOGLE_ADS_CLIENT_SECRET: z.string().optional(),
+  SHOPIFY_CLIENT_ID: z.string().optional(),
+  SHOPIFY_CLIENT_SECRET: z.string().optional(),
+
   /** Dev/test only: hosts that may resolve to private IPs for server-side image fetches (ignored in production). */
   REMOTE_FETCH_ALLOW_HOSTS: z.string().default(""),
   ADMIN_EMAILS: z.string().default(""),

@@ -15,6 +15,7 @@ import { UploadDialog, type UploadKind } from "./upload-dialog";
 import { Segmented } from "@/components/ui/choice";
 import { ImportMenu } from "./import-menu";
 import { ExportDialog } from "@/components/export/export-dialog";
+import { RegionMarker } from "@/components/taste/region-marker";
 
 export interface LibraryAsset {
   id: string;
@@ -340,7 +341,8 @@ function AssetDetail({ asset, onClose, onSimilar }: { asset: LibraryAsset | null
       {asset && (
         <DialogContent title={asset.caption ?? asset.source_title ?? "Image"} wide>
           <div className="grid gap-6 md:grid-cols-[1fr_280px]">
-            <img src={asset.url} alt={asset.caption ?? ""} className="max-h-[70vh] w-full rounded object-contain bg-muted" />
+            {/* The image with the parts people marked as liked or disliked (taste signals). */}
+            <RegionMarker workspaceId={ws.id} assetId={asset.id} src={asset.url} alt={asset.caption ?? ""} editable={canEdit(ws)} />
             <div className="space-y-3 text-sm">
               <div><span className="text-muted-foreground">Origin:</span> {asset.origin.replace("_", " ")}</div>
               <div><span className="text-muted-foreground">Licence:</span> {asset.license.replace(/_/g, " ")}</div>

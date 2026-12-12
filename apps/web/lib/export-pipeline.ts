@@ -10,6 +10,8 @@ import { storage } from "./storage";
 import { enqueue } from "./jobs";
 import { imageProvider } from "./providers/image";
 import { adjustCredits } from "./credits";
+import { recordSignal } from "./taste/signals";
+import { atelierTag } from "./performance/match";
 
 export function expandPresets(req: Pick<ExportRequest, "presets" | "all_social">): string[] {
   const list = req.all_social ? [...SOCIAL_PRESET_IDS, ...req.presets] : req.presets;
@@ -31,6 +33,11 @@ export async function startExport(userId: string, req: ExportRequest): Promise<{
     values (${req.workspace_id}, ${req.campaign_id ?? null}, ${userId}, ${req.asset_ids}, ${presets}, ${req.format},
       ${sql.json({ file_format: req.file_format, fit: req.fit, overlay: req.overlay ?? null, campaign_name: req.campaign_name } as never)})
     returning id`;
+  // Exporting an image is a passive taste signal. It must never block the export itself.
+  for (const id of new Set(req.asset_ids)) {
+    await recordSignal({ workspaceId: req.workspace_id, kind: "export", assetId: id, userId, source: "export" })
+      .catch((e: unknown) => console.warn("[taste] export signal failed:", e instanceof Error ? e.message : e));
+  }
   await enqueue("runExport", { exportId: row!.id }, req.workspace_id);
   return { exportId: row!.id };
 }
@@ -146,8 +153,8 @@ export async function runExport(exportId: string): Promise<void> {
         let out = fit.buffer;
         if (ex.options.overlay) out = await applyOverlay(out, size.width, size.height, ex.options.overlay, { logo, primary, font });
         const data = await encode(out, fileFormat);
-        const base = exportFileName(brand, ex.options.campaign_name, size.id, size.width, size.height, fileFormat);
-        const name = assets.length > 1 ? base.replace(/(\.[a-z]+)$/, `_${a.id.slice(0, 8)}$1`) : base;
+        // brand_campaign_atl-<id>_preset_WxH: the tag lets a later ad results import link back to this image.
+        const name = exportFileName(brand, ex.options.campaign_name, `${atelierTag(a.id)}_${size.id}`, size.width, size.height, fileFormat);
         zip.file(name, data);
         single.push({ name, data });
         files.push({ name, asset_id: a.id, preset: size.id, width: size.width, height: size.height, mode: fit.mode, subject_visible: fit.subjectVisible });

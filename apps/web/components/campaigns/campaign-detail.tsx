@@ -75,7 +75,7 @@ export function CampaignDetail({ id }: { id: string }) {
     if (adding) next.add(assetId);
     else next.delete(assetId);
     setFavs(next);
-    if (adding) void apiFetch("/api/feedback", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, asset_id: assetId, rating: "favorite" }) }).catch(() => undefined);
+    if (adding) void apiFetch("/api/taste/feedback", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, asset_id: assetId, rating: "favorite" }) }).catch(() => undefined);
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       apiFetch(`/api/campaigns/${id}`, { method: "POST", body: JSON.stringify({ action: "favorites", asset_ids: [...next] }) })

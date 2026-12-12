@@ -11,6 +11,7 @@ import { CoverMosaic } from "@/components/ui/cover-mosaic";
 import { toast } from "@/components/ui/toast";
 import { apiFetch, cn } from "@/lib/utils";
 import { canEdit, useWorkspace } from "@/components/shell/workspace-context";
+import { TastePicker } from "@/components/taste/taste-picker";
 import { GenerationGrid, type Generation } from "@/components/studio/generation-grid";
 
 interface TasteOverview {
@@ -38,6 +39,7 @@ export function Home() {
   const [preset, setPreset] = useState("ig_post");
   const [n, setN] = useState(4);
   const [useTaste, setUseTaste] = useState(true);
+  const [tasteTrack, setTasteTrack] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -55,7 +57,7 @@ export function Home() {
     try {
       const r = await apiFetch<{ id: string }>("/api/generate", {
         method: "POST",
-        body: JSON.stringify({ workspace_id: ws.id, mode: "generate", prompt, size_preset: preset, num_outputs: n, quality: "final", use_taste: useTaste, reference_asset_ids: [], source_asset_id: null, upscale_factor: 2 }),
+        body: JSON.stringify({ workspace_id: ws.id, mode: "generate", prompt, size_preset: preset, num_outputs: n, quality: "final", use_taste: useTaste, taste_track_id: useTaste ? tasteTrack ?? undefined : undefined, reference_asset_ids: [], source_asset_id: null, upscale_factor: 2 }),
       });
       setCurrent(r.id);
       void qc.invalidateQueries({ queryKey: ["credits", ws.id] });
@@ -107,6 +109,7 @@ export function Home() {
                 </span>
               )}
             </Toggle>
+            {useTaste && <TastePicker value={tasteTrack} onChange={setTasteTrack} />}
             <Button variant="accent" size="lg" className="ml-auto" onClick={generate} loading={busy} disabled={!editor} data-testid="home-generate" title={editor ? "⌘ / Ctrl + Enter" : "Viewers can’t generate"}>
               Generate · {cost} credits <ArrowRight />
             </Button>

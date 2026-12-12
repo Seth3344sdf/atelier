@@ -54,7 +54,7 @@ async function warmUp(baseURL: string) {
   await page.getByTestId("onboarding-next").waitFor();
   const slug = new URL(page.url()).searchParams.get("ws")!;
   const settle = () => page.waitForLoadState("networkidle").catch(() => undefined);
-  for (const p of ["library", "boards", "studio", "campaigns", "exports", "taste", "settings?tab=general"]) {
+  for (const p of ["library", "boards", "studio", "campaigns", "exports", "taste", "settings?tab=general", "performance", "performance/import"]) {
     await page.goto(`/w/${slug}/${p}`);
     await settle();
   }

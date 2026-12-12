@@ -1,107 +1,202 @@
 "use client";
+/**
+ * The Brand page: one taste profile at a time (the default brand profile, or `?track=<id>`).
+ * Palette, what Claude learned, the six dimensions with editable and lockable rules, the brief,
+ * references, prediction accuracy, how learning is weighted, locks, versions.
+ */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { History, Pencil, RefreshCw, Sparkles, ThumbsDown, ThumbsUp, Heart, Cpu } from "lucide-react";
+import { History, Pencil, RefreshCw, Sparkles, ThumbsDown, ThumbsUp, Heart, Cpu, Lock } from "lucide-react";
 import type { SeedMeter as Meter, StoredTasteGrammar, TastePaletteEntry } from "@atelier/shared";
 import { contrastText, TASTE_RULES } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, EmptyState, ErrorState, Label, PageHeader, Skeleton, Textarea, Input } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/toast";
-import { apiFetch, formatDate } from "@/lib/utils";
+import { ApiError, apiFetch, formatDate } from "@/lib/utils";
 import { useWorkspace, canEdit } from "@/components/shell/workspace-context";
 import { SeedMeter } from "@/components/onboarding/seed-meter";
+import type { DimensionKey, SignalKind, TasteDimensions, TasteLocks, TrackKind } from "@/lib/taste/model";
+import { isColorLocked, lockedItems, type LockTarget } from "@/lib/taste/locks";
+import type { AccuracySummary } from "@/lib/taste/weights";
+import { DimensionCards, LockButton, type DimensionExample } from "./dimension-cards";
+import { TrackSwitcher, type TrackTab } from "./track-switcher";
+import { AccuracyCard, LearningExplainer } from "./learning-panel";
 
 interface Weighted { term: string; weight: number }
 interface Overview {
+  tracks: TrackTab[];
+  track: { id: string; kind: TrackKind; name: string; is_default: boolean; locks: TasteLocks; learning_paused: boolean };
   active: {
-    id: string; version: number; source: "auto" | "edit"; palette: TastePaletteEntry[]; mood: Weighted[]; subjects: Weighted[];
+    id: string; version: number; source: "auto" | "edit" | "seed" | "blend"; palette: TastePaletteEntry[]; mood: Weighted[]; subjects: Weighted[];
     composition: { rules?: string[]; observed?: Weighted[] }; lighting: { rules?: string[]; observed?: Weighted[] };
     typography: { fonts?: { family: string; role?: string }[]; observed?: string[] };
     style_brief: string; negative_brief: string; source_asset_count: number; created_at: string;
     grammar: StoredTasteGrammar | null;
+    dimensions: TasteDimensions;
+    dimensions_source: "claude" | "grammar" | "local";
   } | null;
-  history: { id: string; version: number; source: string; is_active: boolean; created_at: string; source_asset_count: number }[];
+  examples: Record<DimensionKey, DimensionExample[]>;
+  history: { id: string; version: number; source: string; is_active: boolean; created_at: string; source_asset_count: number; change_note: string | null }[];
   references: { id: string; thumb_url: string; caption: string | null; origin: string }[];
   feedback: { approved: number; rejected: number; favorite: number };
+  signals: Partial<Record<SignalKind, number>>;
+  accuracy: AccuracySummary;
+  excluded_boards: { id: string; name: string }[];
   rebuilding: boolean;
   lora: { enabled: boolean; eligible: number | null };
   seed: Meter;
 }
 
+const SOURCE_LABEL: Record<string, string> = { auto: "learned", edit: "edited by hand", seed: "copied", blend: "blended" };
+
 export function TasteView() {
   const ws = useWorkspace();
   const qc = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const trackParam = useSearchParams().get("track");
   const [editing, setEditing] = useState(false);
+  const [building, setBuilding] = useState(false);
   const q = useQuery({
-    queryKey: ["taste", ws.id],
-    queryFn: () => apiFetch<Overview>(`/api/taste?workspace_id=${ws.id}`),
+    queryKey: ["taste", ws.id, trackParam],
+    queryFn: () => apiFetch<Overview>(`/api/taste?workspace_id=${ws.id}${trackParam ? `&track_id=${trackParam}` : ""}`),
     refetchInterval: (s) => (s.state.data?.rebuilding ? 2000 : false),
+    // A profile that is gone or not yours (404) is final; anything else gets two more tries.
+    retry: (count, err) => count < 2 && !(err instanceof ApiError && err.status < 500),
   });
-  const refresh = () => qc.invalidateQueries({ queryKey: ["taste", ws.id] });
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["taste", ws.id] });
+    void qc.invalidateQueries({ queryKey: ["taste-tracks", ws.id] });
+  };
+  const select = (id: string | null) => {
+    setEditing(false);
+    router.replace(id ? `${pathname}?track=${id}` : pathname, { scroll: false });
+  };
 
   async function rebuild() {
+    const isDefault = q.data?.track.is_default ?? true;
+    setBuilding(!isDefault);
     try {
-      await apiFetch("/api/taste", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, action: "rebuild" }) });
-      toast.info("Rebuilding your taste profile…");
-      void refresh();
+      await apiFetch("/api/taste", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, action: "rebuild", track_id: q.data?.track.id }) });
+      if (isDefault) toast.info("Rebuilding your taste profile…");
+      else toast.success("Rebuilt from what this profile has learned");
+      refresh();
     } catch (e) {
       toast.error(e);
+    } finally {
+      setBuilding(false);
     }
   }
   async function restore(id: string, version: number) {
     try {
       await apiFetch("/api/taste", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, action: "restore", profile_id: id }) });
       toast.success(`Restored version ${version} as a new version`);
-      void refresh();
+      refresh();
+    } catch (e) {
+      toast.error(e);
+    }
+  }
+  async function lock(target: LockTarget, locked: boolean) {
+    try {
+      await apiFetch("/api/taste", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, action: "lock", track_id: q.data?.track.id, target, locked }) });
+      refresh();
     } catch (e) {
       toast.error(e);
     }
   }
 
   if (q.isLoading) return <div className="p-8"><Skeleton className="mb-6 h-10 w-64" /><Skeleton className="mb-4 h-20" /><Skeleton className="h-64" /></div>;
-  if (q.error) return <div className="p-8"><ErrorState error={q.error} onRetry={() => q.refetch()} /></div>;
+  if (q.error) {
+    return (
+      <div className="p-8">
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+        {trackParam && <p className="mt-4 text-sm"><button className="underline underline-offset-4" onClick={() => select(null)}>Back to the brand profile</button></p>}
+      </div>
+    );
+  }
   const d = q.data!;
   const t = d.active;
+  const track = d.track;
   const editor = canEdit(ws);
+  const busy = d.rebuilding || building;
+  const locks = lockedItems(track.locks);
+  const regionCount = (d.signals.region_like ?? 0) + (d.signals.region_dislike ?? 0);
+  const about = track.is_default
+    ? "What Atelier has learned about your look."
+    : track.kind === "personal" ? "Your own taste, separate from the brand. Only you can see it." : `A separate ${track.kind} profile with its own history.`;
 
   return (
     <div className="p-8">
       <PageHeader
         title="Brand"
-        description={t ? `What Atelier has learned about your look. Version ${t.version} · ${t.source === "edit" ? "edited by hand" : `built from ${t.source_asset_count} images`} · ${formatDate(t.created_at)}` : "Your brand's private taste profile — palette, mood and a style brief every generation follows."}
+        description={t ? `${about} Version ${t.version} · ${t.source === "auto" ? `built from ${t.source_asset_count} images` : SOURCE_LABEL[t.source] ?? t.source} · ${formatDate(t.created_at)}` : track.is_default ? "Your brand's private taste profile — palette, mood and a style brief every generation follows." : about}
         actions={editor && (
           <>
             {t && !editing && <Button variant="outline" onClick={() => setEditing(true)} data-testid="edit-brief"><Pencil /> Edit brief</Button>}
-            <Button variant="outline" onClick={rebuild} loading={d.rebuilding} data-testid="rebuild-taste"><RefreshCw /> {d.rebuilding ? "Rebuilding…" : "Rebuild now"}</Button>
+            <Button variant="outline" onClick={rebuild} loading={busy} data-testid="rebuild-taste"><RefreshCw /> {busy ? "Rebuilding…" : "Rebuild now"}</Button>
           </>
         )}
       />
+      <TrackSwitcher tracks={d.tracks} currentId={track.id} editable={editor} onSelect={select} onChanged={refresh} />
+      {track.learning_paused && (
+        <p className="mb-6 rounded-md border border-warning/30 bg-warning/5 px-4 py-3 text-sm" role="status" data-testid="paused-banner">
+          Learning is paused for this profile. Ratings, saves and marked parts are not being recorded for it.
+        </p>
+      )}
       {!t ? (
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <EmptyState
-            icon={<Sparkles className="size-8" />}
-            title={d.rebuilding ? "Building your taste profile…" : "No taste profile yet"}
-            description={`Add at least ${TASTE_RULES.minAssetsForFirstBuild} images (inspiration, past work, product photos) and we'll build one automatically. It's private to this workspace and never used to train shared models.`}
-            action={<div className="flex gap-2"><Button asChild variant="outline"><Link href={`/onboarding?ws=${ws.slug}`}>Guided setup</Link></Button>{editor && <Button onClick={rebuild} loading={d.rebuilding}>Build now</Button>}</div>}
-          />
-          <Card className="p-4"><SeedMeter meter={d.seed} /></Card>
-        </div>
+        track.is_default ? (
+          <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+            <EmptyState
+              icon={<Sparkles className="size-8" />}
+              title={d.rebuilding ? "Building your taste profile…" : "No taste profile yet"}
+              description={`Add at least ${TASTE_RULES.minAssetsForFirstBuild} images (inspiration, past work, product photos) and we'll build one automatically. It's private to this workspace and never used to train shared models.`}
+              action={<div className="flex gap-2"><Button asChild variant="outline"><Link href={`/onboarding?ws=${ws.slug}`}>Guided setup</Link></Button>{editor && <Button onClick={rebuild} loading={d.rebuilding}>Build now</Button>}</div>}
+            />
+            <aside className="grid content-start gap-4">
+              <Card className="p-4"><SeedMeter meter={d.seed} /></Card>
+              <LearningExplainer counts={d.signals} />
+            </aside>
+          </div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[1fr_320px]" data-testid="track-empty">
+            <EmptyState
+              icon={<Sparkles className="size-8" />}
+              title="This profile has not learned anything yet"
+              description="Choose it under Taste when you create images, then approve, favourite or reject the drafts, or mark the parts of an image you like. It builds itself once three images are liked."
+              action={editor && <Button onClick={rebuild} loading={busy} variant="outline">Build from what it has</Button>}
+            />
+            <aside className="grid content-start gap-4">
+              <AccuracyCard accuracy={d.accuracy} trackName={track.name} />
+              <LearningExplainer counts={d.signals} />
+            </aside>
+          </div>
+        )
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="grid gap-6">
             <section aria-label="Palette">
               <div className="flex h-24 overflow-hidden rounded-lg border" data-testid="taste-palette">
-                {t.palette.map((p) => (
-                  <div key={p.hex} className="flex flex-col justify-end p-2 text-xs" style={{ background: p.hex, color: contrastText(p.hex), flexGrow: Math.max(0.05, p.weight) }}>
-                    <span className="font-mono">{p.hex}</span><span className="opacity-80">{p.role}</span>
-                  </div>
-                ))}
+                {t.palette.map((p) => {
+                  const locked = isColorLocked(track.locks, p.hex);
+                  return (
+                    <div key={p.hex} className="group/swatch relative flex flex-col justify-end p-2 text-xs" style={{ background: p.hex, color: contrastText(p.hex), flexGrow: Math.max(0.05, p.weight) }} data-testid="palette-color" data-locked={locked}>
+                      {(editor || locked) && (
+                        <span className={`absolute right-1 top-1 rounded bg-[#08080a]/70 transition-opacity focus-within:opacity-100 group-hover/swatch:opacity-100 ${locked ? "" : "md:opacity-0"}`}>
+                          <LockButton locked={locked} label={`the colour ${p.hex}`} onToggle={() => void lock({ type: "color", hex: p.hex }, !locked)} disabled={!editor} testId="lock-color" />
+                        </span>
+                      )}
+                      <span className="font-mono">{p.hex}</span><span className="opacity-80">{p.role}</span>
+                    </div>
+                  );
+                })}
               </div>
             </section>
             {t.grammar && <Grammar g={t.grammar} />}
+            <DimensionCards dimensions={t.dimensions} examples={d.examples} locks={track.locks} trackId={track.id} editable={editor} source={t.dimensions_source} onChanged={refresh} />
             {editing ? (
-              <BriefEditor t={t} onDone={() => { setEditing(false); void refresh(); }} />
+              <BriefEditor t={t} trackId={track.id} onDone={() => { setEditing(false); refresh(); }} />
             ) : (
               <Card className="p-5">
                 <h2 className="mb-2 font-serif text-[22px] leading-tight">Style brief</h2>
@@ -112,8 +207,6 @@ export function TasteView() {
             <div className="grid gap-4 md:grid-cols-2">
               <Terms title="Mood" items={t.mood} />
               <Terms title="Subjects" items={t.subjects} />
-              <Rules title="Composition" rules={t.composition.rules} observed={t.composition.observed} />
-              <Rules title="Lighting" rules={t.lighting.rules} observed={t.lighting.observed} />
             </div>
             <section>
               <h2 className="mb-3 font-serif text-[22px] leading-tight">Reference images <span className="text-sm font-normal text-muted-foreground">— sent with every generation as temporary references</span></h2>
@@ -131,28 +224,60 @@ export function TasteView() {
             </section>
           </div>
           <aside className="grid content-start gap-4">
+            <AccuracyCard accuracy={d.accuracy} trackName={track.name} />
             <Card className="p-4">
-              <h2 className="mb-3 text-sm font-medium">Feedback loop</h2>
+              <h2 className="mb-3 text-sm font-medium">Feedback so far</h2>
               <div className="grid grid-cols-3 gap-2 text-center text-sm" data-testid="feedback-counts">
                 <div><ThumbsUp className="mx-auto mb-1 size-4 text-success" />{d.feedback.approved}<p className="text-xs text-muted-foreground">approved</p></div>
                 <div><ThumbsDown className="mx-auto mb-1 size-4 text-danger" />{d.feedback.rejected}<p className="text-xs text-muted-foreground">rejected</p></div>
                 <div><Heart className="mx-auto mb-1 size-4 text-accent" />{d.feedback.favorite}<p className="text-xs text-muted-foreground">favourites</p></div>
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">Approved generations join your profile at 1.5× weight; rejected ones become “avoid” patterns. The profile rebuilds automatically every {TASTE_RULES.rebuildEveryNewAssets} new images or ratings.</p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {regionCount === 1 ? "1 marked part of an image." : `${regionCount} marked parts of images.`}
+                {track.is_default ? ` The profile rebuilds on its own every ${TASTE_RULES.rebuildEveryNewAssets} new images or after new ratings.` : " The profile rebuilds on its own after new ratings."}
+              </p>
             </Card>
-            <Card className="p-4"><SeedMeter meter={d.seed} /></Card>
+            <LearningExplainer counts={d.signals} />
+            <Card className="p-4" data-testid="locked-list">
+              <h2 className="mb-2 flex items-center gap-2 text-sm font-medium"><Lock className="size-4" /> Locked</h2>
+              {locks.length === 0 ? (
+                <p className="text-xs text-muted-foreground">Nothing is locked. Use the lock beside a rule, a dimension or a colour to keep it exactly as it is when the profile rebuilds.</p>
+              ) : (
+                <ul className="grid gap-1.5 text-xs">
+                  {locks.map((l) => (
+                    <li key={l.label} className="flex items-start justify-between gap-2" data-testid="locked-item">
+                      <span className="leading-relaxed">{l.label}</span>
+                      {editor && <button className="shrink-0 underline underline-offset-2" onClick={() => void lock(l.target, false)}>Unlock</button>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+            {track.is_default && d.excluded_boards.length > 0 && (
+              <Card className="p-4" data-testid="excluded-boards">
+                <h2 className="mb-2 text-sm font-medium">Boards kept out of learning</h2>
+                <ul className="grid gap-1 text-xs">
+                  {d.excluded_boards.map((b) => <li key={b.id}><Link className="underline underline-offset-2" href={`/w/${ws.slug}/boards/${b.id}`}>{b.name}</Link></li>)}
+                </ul>
+                <p className="mt-2 text-xs text-muted-foreground">Images that sit only on these boards do not feed the profile. Change this on the Boards page.</p>
+              </Card>
+            )}
+            {track.is_default && <Card className="p-4"><SeedMeter meter={d.seed} /></Card>}
             <Card className="p-4">
               <h2 className="mb-2 flex items-center gap-2 text-sm font-medium"><History className="size-4" /> Versions</h2>
-              <ul className="grid gap-1 text-sm" data-testid="taste-history">
+              <ul className="grid gap-2 text-sm" data-testid="taste-history">
                 {d.history.map((h) => (
-                  <li key={h.id} className="flex items-center justify-between gap-2">
-                    <span>v{h.version} <span className="text-xs text-muted-foreground">{h.source} · {formatDate(h.created_at)}</span></span>
-                    {h.is_active ? <Badge tone="success">active</Badge> : editor && <button className="text-xs underline" onClick={() => restore(h.id, h.version)}>Restore</button>}
+                  <li key={h.id} className="flex items-start justify-between gap-2">
+                    <span>
+                      v{h.version} <span className="text-xs text-muted-foreground">{SOURCE_LABEL[h.source] ?? h.source} · {formatDate(h.created_at)}</span>
+                      {h.change_note && <span className="block text-xs text-muted-foreground">{h.change_note}</span>}
+                    </span>
+                    {h.is_active ? <Badge tone="success">active</Badge> : editor && <button className="text-xs underline" onClick={() => restore(h.id, h.version)} data-testid="restore-version">Restore</button>}
                   </li>
                 ))}
               </ul>
             </Card>
-            <LoraCard lora={d.lora} editor={editor} />
+            {track.is_default && <LoraCard lora={d.lora} editor={editor} />}
           </aside>
         </div>
       )}
@@ -207,18 +332,7 @@ function Terms({ title, items }: { title: string; items: Weighted[] }) {
   );
 }
 
-function Rules({ title, rules, observed }: { title: string; rules?: string[]; observed?: Weighted[] }) {
-  return (
-    <Card className="p-4">
-      <h3 className="mb-2 text-sm font-medium">{title}</h3>
-      {rules?.length ? <ul className="list-disc space-y-1 pl-4 text-xs">{rules.map((r) => <li key={r}>{r}</li>)}</ul> : null}
-      {observed?.length ? <p className="mt-2 text-xs text-muted-foreground">Seen: {observed.slice(0, 6).map((o) => o.term).join(", ")}</p> : null}
-      {!rules?.length && !observed?.length && <p className="text-xs text-muted-foreground">Not enough signal yet.</p>}
-    </Card>
-  );
-}
-
-function BriefEditor({ t, onDone }: { t: NonNullable<Overview["active"]>; onDone: () => void }) {
+function BriefEditor({ t, trackId, onDone }: { t: NonNullable<Overview["active"]>; trackId: string; onDone: () => void }) {
   const ws = useWorkspace();
   const [brief, setBrief] = useState(t.style_brief);
   const [neg, setNeg] = useState(t.negative_brief);
@@ -229,7 +343,7 @@ function BriefEditor({ t, onDone }: { t: NonNullable<Overview["active"]>; onDone
     setBusy(true);
     try {
       const moodList = mood.split(",").map((m) => m.trim()).filter(Boolean).slice(0, 16);
-      await apiFetch("/api/taste", { method: "PATCH", body: JSON.stringify({ workspace_id: ws.id, style_brief: brief, negative_brief: neg, mood: moodList.length ? moodList : undefined }) });
+      await apiFetch("/api/taste", { method: "PATCH", body: JSON.stringify({ workspace_id: ws.id, track_id: trackId, style_brief: brief, negative_brief: neg, mood: moodList.length ? moodList : undefined }) });
       toast.success("Saved as a new version");
       onDone();
     } catch (e) {

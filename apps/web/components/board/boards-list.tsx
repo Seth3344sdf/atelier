@@ -1,5 +1,5 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CoverMosaic } from "@/components/ui/cover-mosaic";
 import { useState } from "react";
 import Link from "next/link";
@@ -18,6 +18,7 @@ interface BoardCard {
   name: string;
   description: string | null;
   is_moodboard: boolean;
+  exclude_from_taste: boolean;
   updated_at: string;
   item_count: number;
   cover_urls: string[];
@@ -30,6 +31,7 @@ export function BoardsList() {
   const [name, setName] = useState("");
   const [moodboard, setMoodboard] = useState(true);
   const [busy, setBusy] = useState(false);
+  const qc = useQueryClient();
   const q = useQuery({ queryKey: ["boards", ws.id], queryFn: () => apiFetch<{ boards: BoardCard[] }>(`/api/boards?workspace_id=${ws.id}`) });
 
   async function create(templateId?: string, templateName?: string) {
@@ -41,6 +43,18 @@ export function BoardsList() {
     } catch (e) {
       toast.error(e);
       setBusy(false);
+    }
+  }
+
+  /** Keep a board's images out of taste learning (or let them back in). */
+  async function setExcluded(board: BoardCard, exclude: boolean) {
+    try {
+      await apiFetch("/api/taste/boards", { method: "PATCH", body: JSON.stringify({ workspace_id: ws.id, board_id: board.id, exclude_from_taste: exclude }) });
+      toast.success(exclude ? `“${board.name}” no longer feeds your taste profile` : `“${board.name}” feeds your taste profile again`);
+      void qc.invalidateQueries({ queryKey: ["boards", ws.id] });
+      void qc.invalidateQueries({ queryKey: ["taste", ws.id] });
+    } catch (e) {
+      toast.error(e);
     }
   }
 
@@ -60,16 +74,37 @@ export function BoardsList() {
       ) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {q.data!.boards.map((b) => (
-            <Link key={b.id} href={`/w/${ws.slug}/boards/${b.id}`} className="group overflow-hidden rounded-lg border bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-float" data-testid="board-card">
-              <CoverMosaic urls={b.cover_urls} />
-              <div className="p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="truncate font-medium">{b.name}</h3>
-                  {b.is_moodboard && <Badge tone="accent">moodboard</Badge>}
+            <div key={b.id} className="group overflow-hidden rounded-lg border bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-float" data-testid="board-card">
+              <Link href={`/w/${ws.slug}/boards/${b.id}`} className="block">
+                <CoverMosaic urls={b.cover_urls} />
+                <div className="p-3 pb-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="truncate font-medium">{b.name}</h3>
+                    {b.is_moodboard && <Badge tone="accent">moodboard</Badge>}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{b.item_count} images · edited {formatDate(b.updated_at)}</p>
                 </div>
-                <p className="text-xs text-muted-foreground">{b.item_count} images · edited {formatDate(b.updated_at)}</p>
+              </Link>
+              <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-xs">
+                {b.exclude_from_taste
+                  ? <span className="text-warning" data-testid="board-excluded">Excluded from taste</span>
+                  : <span className="text-muted-foreground">Feeds taste learning</span>}
+                {canEdit(ws) && (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={!b.exclude_from_taste}
+                    aria-label={`Learn taste from ${b.name}`}
+                    title={b.exclude_from_taste ? "Images that sit only on this board do not feed your taste profile. Click to include them." : "Click to keep this board's images out of taste learning."}
+                    onClick={() => void setExcluded(b, !b.exclude_from_taste)}
+                    data-testid="board-taste-switch"
+                    className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${b.exclude_from_taste ? "bg-ink/20" : "bg-signal"}`}
+                  >
+                    <span className={`absolute top-0.5 size-3 rounded-full bg-background transition-all ${b.exclude_from_taste ? "left-0.5" : "left-3.5"}`} />
+                  </button>
+                )}
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       )}

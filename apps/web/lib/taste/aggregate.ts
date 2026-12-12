@@ -17,6 +17,8 @@ export type WeightClass = "brand" | "approved" | "inspiration" | "rejected";
 export interface TasteSourceAsset {
   id: string;
   weightClass: WeightClass;
+  /** Multiplier from the image's taste signals (lib/taste/weights.ts signalBoost); 1 when absent. */
+  boost?: number;
   palette: { hex: string; proportion: number }[] | null;
   embedding: number[] | null;
   analysis: {
@@ -41,6 +43,11 @@ export interface BrandKitInput {
 export function weightOf(c: WeightClass): number {
   const w = TASTE_RULES.weights;
   return c === "brand" ? w.brandOwned : c === "approved" ? w.approvedGeneration : c === "inspiration" ? w.inspiration : 0;
+}
+
+/** An image's weight: its class weight scaled by what people did with it. */
+export function assetWeight(a: Pick<TasteSourceAsset, "weightClass" | "boost">): number {
+  return weightOf(a.weightClass) * (a.boost ?? 1);
 }
 
 function chroma(l: LAB) {
@@ -104,7 +111,7 @@ export function weightedKmeans(points: { lab: LAB; w: number }[], k: number, ite
 export function aggregatePalette(assets: TasteSourceAsset[], kit: BrandKitInput, k = 7): TastePaletteEntry[] {
   const points: { lab: LAB; w: number }[] = [];
   for (const a of assets) {
-    const w = weightOf(a.weightClass);
+    const w = assetWeight(a);
     for (const s of a.palette ?? []) points.push({ lab: rgbToLab(hexToRgb(s.hex)), w: w * s.proportion });
   }
   const clusters = weightedKmeans(points, k).filter((c) => c.w > 0);
@@ -159,7 +166,7 @@ export function topTerms(assets: TasteSourceAsset[], pick: (a: NonNullable<Taste
   const counts = new Map<string, number>();
   for (const a of assets) {
     if (!a.analysis || !classes.includes(a.weightClass)) continue;
-    const w = a.weightClass === "rejected" ? 1 : weightOf(a.weightClass);
+    const w = a.weightClass === "rejected" ? 1 : assetWeight(a);
     for (const raw of pick(a.analysis) ?? []) {
       const t = raw.toLowerCase().trim();
       if (t) counts.set(t, (counts.get(t) ?? 0) + w);
@@ -192,7 +199,7 @@ export function weightedCentroid(assets: TasteSourceAsset[]): number[] | null {
   let acc: number[] | null = null;
   let W = 0;
   for (const a of assets) {
-    const w = weightOf(a.weightClass);
+    const w = assetWeight(a);
     if (!a.embedding || w <= 0) continue;
     const v = normalizeVec(a.embedding);
     acc ??= new Array(v.length).fill(0);
@@ -214,7 +221,7 @@ export function selectReferences(assets: TasteSourceAsset[], centroid: number[] 
   const pool = assets.filter((a) => a.embedding && weightOf(a.weightClass) > 0);
   if (!centroid || pool.length === 0) return assets.filter((a) => weightOf(a.weightClass) > 0).slice(0, max).map((a) => a.id);
   const target = Math.min(pool.length, Math.max(min, Math.min(max, Math.round(pool.length * 0.35))));
-  const rel = new Map(pool.map((a) => [a.id, cosineSim(a.embedding!, centroid) + (weightOf(a.weightClass) - 1) * 0.05]));
+  const rel = new Map(pool.map((a) => [a.id, cosineSim(a.embedding!, centroid) + (assetWeight(a) - 1) * 0.05]));
   const picked: TasteSourceAsset[] = [];
   const remaining = [...pool];
   while (picked.length < target && remaining.length > 0) {

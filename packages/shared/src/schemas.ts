@@ -221,6 +221,8 @@ export const generateRequestSchema = z
       .max(15_000_000)
       .optional(),
     use_taste: z.boolean().default(true),
+    /** Which taste profile (track) to generate with; the workspace's default brand profile when absent. */
+    taste_track_id: uuid.nullable().optional(),
     upscale_factor: z.union([z.literal(2), z.literal(4)]).default(2),
     /** Where to place results on the board (generation slots). */
     anchor: z.object({ x: z.number(), y: z.number() }).optional(),

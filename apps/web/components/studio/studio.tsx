@@ -15,6 +15,7 @@ import { useWorkspace, canEdit } from "@/components/shell/workspace-context";
 import { AssetPicker, type PickedAsset } from "./asset-picker";
 import { MaskPainter } from "./mask-painter";
 import { ExportDialog } from "@/components/export/export-dialog";
+import { TastePicker } from "@/components/taste/taste-picker";
 import { BrandMatchBadge, GenerationGrid, RateButtons, type GenOutput, type Generation } from "./generation-grid";
 
 interface ModeDef {
@@ -62,6 +63,7 @@ export function Studio() {
   const [n, setN] = useState(4);
   const [quality, setQuality] = useState<"draft" | "final">("final");
   const [useTaste, setUseTaste] = useState(true);
+  const [tasteTrack, setTasteTrack] = useState<string | null>(null);
   const [refs, setRefs] = useState<PickedAsset[]>([]);
   const [source, setSource] = useState<PickedAsset | null>(null);
   const [mask, setMask] = useState<string | null>(null);
@@ -90,11 +92,12 @@ export function Studio() {
     num_outputs: def.outputs ? n : 1,
     quality,
     use_taste: useTaste,
+    taste_track_id: useTaste ? tasteTrack ?? undefined : undefined,
     reference_asset_ids: def.refs ? refs.map((r) => r.id) : [],
     source_asset_id: def.source ? source?.id ?? null : null,
     mask_data_url: mode === "inpaint" ? mask ?? undefined : undefined,
     upscale_factor: factor,
-  }), [ws.id, mode, def, prompt, preset, n, quality, useTaste, refs, source, mask, factor]);
+  }), [ws.id, mode, def, prompt, preset, n, quality, useTaste, tasteTrack, refs, source, mask, factor]);
 
   const kind = mode === "references" ? "generate" : mode;
   const cost = creditsFor(kind, def.outputs ? n : 1, quality);
@@ -230,6 +233,7 @@ export function Studio() {
               Use my brand style
               {palette.length > 0 && <span className="flex -space-x-1" aria-hidden>{palette.slice(0, 5).map((p) => <span key={p.hex} className="size-3 rounded-full ring-1 ring-white" style={{ background: p.hex }} />)}</span>}
             </Toggle>
+            {useTaste && <TastePicker value={tasteTrack} onChange={setTasteTrack} className="mt-3" />}
           </div>
 
           <section className="mt-6 border-t pt-4">

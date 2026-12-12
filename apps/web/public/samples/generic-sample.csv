@@ -1,0 +1,337 @@
+date,ad_id,ad_name,campaign,ad_set,audience,file_name,spend,impressions,clicks,conversions,revenue,new_customers,frequency,currency
+2026-10-05,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,19.56,1641,54,3,140.48,2,1.43,USD
+2026-10-06,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,23.22,1958,62,3,154.34,2,1.28,USD
+2026-10-07,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,21.91,1909,52,2,92.31,1,1.42,USD
+2026-10-08,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,19.02,1685,49,2,91.15,1,1.45,USD
+2026-10-09,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,19.53,1972,53,2,97.55,1,1.47,USD
+2026-10-10,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,19.32,1670,47,2,96.72,1,1.27,USD
+2026-10-11,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,20.24,1946,52,2,99.01,1,1.37,USD
+2026-10-12,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,21.98,2065,63,3,150.94,2,1.38,USD
+2026-10-13,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,21.56,2035,60,2,101.83,1,1.39,USD
+2026-10-14,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,18.09,1782,59,2,88.89,1,1.35,USD
+2026-10-15,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,20.15,1675,53,3,152.17,2,1.53,USD
+2026-10-16,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,17.37,1590,51,2,102.04,1,1.53,USD
+2026-10-17,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,17.20,1723,52,2,88.83,1,1.35,USD
+2026-10-18,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,18.47,1665,54,3,153.66,2,1.33,USD
+2026-10-19,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,22.94,1953,57,3,139.17,2,1.47,USD
+2026-10-20,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,22.64,2045,62,2,89.85,1,1.35,USD
+2026-10-21,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,22.15,1962,52,3,157.82,2,1.34,USD
+2026-10-22,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,20.55,1775,53,2,98.45,1,1.53,USD
+2026-10-23,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,18.03,1541,48,2,96.87,1,1.53,USD
+2026-10-24,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,22.01,1905,60,3,137.98,2,1.41,USD
+2026-10-25,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 25-34,serum-dropper-macro.jpg,19.86,1721,56,3,134.07,2,1.29,USD
+2026-10-05,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,14.24,1294,33,1,49.98,1,1.47,USD
+2026-10-06,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,16.00,1355,28,1,45.66,1,1.42,USD
+2026-10-07,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,11.53,1077,25,1,46.98,1,1.38,USD
+2026-10-08,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,15.17,1336,29,2,98.65,1,1.49,USD
+2026-10-09,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,15.19,1370,35,1,48.42,1,1.41,USD
+2026-10-10,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,12.27,1145,26,1,45.11,1,1.47,USD
+2026-10-11,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,11.35,1099,23,1,51.66,1,1.49,USD
+2026-10-12,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,12.08,1035,24,1,48.61,1,1.46,USD
+2026-10-13,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,15.91,1357,29,1,48.14,1,1.39,USD
+2026-10-14,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,12.39,1198,25,1,43.80,1,1.47,USD
+2026-10-15,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,11.66,1074,24,1,48.61,1,1.30,USD
+2026-10-16,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,10.21,1024,23,1,51.30,1,1.51,USD
+2026-10-17,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,14.19,1201,30,1,46.42,1,1.42,USD
+2026-10-18,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,15.93,1370,30,1,52.31,1,1.34,USD
+2026-10-19,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,11.76,1180,27,2,100.03,1,1.50,USD
+2026-10-20,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,15.68,1380,36,2,91.34,1,1.28,USD
+2026-10-21,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,12.78,1103,24,1,50.87,1,1.45,USD
+2026-10-22,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,12.15,1049,27,1,44.84,1,1.51,USD
+2026-10-23,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,13.75,1348,29,1,52.62,1,1.42,USD
+2026-10-24,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,12.21,1094,24,1,43.69,1,1.27,USD
+2026-10-25,gen-1001,Serum - dropper macro,Autumn skincare,Prospecting,Women 35-44,serum-dropper-macro.jpg,14.39,1274,28,1,48.49,1,1.38,USD
+2026-10-05,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,20.15,1982,40,2,96.87,1,1.40,USD
+2026-10-06,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,18.92,1714,38,2,97.89,1,1.50,USD
+2026-10-07,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,24.24,2120,46,2,93.31,1,1.34,USD
+2026-10-08,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,21.60,2058,49,2,103.16,1,1.50,USD
+2026-10-09,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,21.43,1810,39,1,49.24,1,1.33,USD
+2026-10-10,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,22.34,1900,42,2,93.43,1,1.47,USD
+2026-10-11,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,20.08,1722,35,1,52.48,1,1.50,USD
+2026-10-12,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,21.11,2012,42,1,50.12,1,1.48,USD
+2026-10-13,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,19.09,1656,38,2,96.67,1,1.49,USD
+2026-10-14,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,18.91,1793,43,2,94.28,1,1.30,USD
+2026-10-15,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,23.69,2177,46,1,45.46,1,1.44,USD
+2026-10-16,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,25.00,2067,45,2,96.00,1,1.36,USD
+2026-10-17,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,22.57,2171,52,2,91.83,1,1.52,USD
+2026-10-18,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,20.62,1736,39,1,50.25,1,1.52,USD
+2026-10-19,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,21.87,2032,44,2,90.76,1,1.46,USD
+2026-10-20,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,18.47,1816,42,2,92.27,1,1.27,USD
+2026-10-21,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,17.34,1651,33,1,51.20,1,1.35,USD
+2026-10-22,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,19.04,1726,37,1,52.36,1,1.37,USD
+2026-10-23,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,21.76,1827,42,2,92.61,1,1.46,USD
+2026-10-24,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,23.56,2111,47,2,98.38,1,1.29,USD
+2026-10-25,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 25-34,serum-shelf-lifestyle.jpg,21.79,2061,44,2,91.09,1,1.51,USD
+2026-10-05,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,12.28,1137,20,1,51.19,1,1.32,USD
+2026-10-06,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,14.97,1286,23,1,51.74,1,1.32,USD
+2026-10-07,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,13.10,1279,23,1,50.04,1,1.40,USD
+2026-10-08,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,13.19,1286,23,1,49.00,1,1.34,USD
+2026-10-09,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,13.81,1183,22,1,47.52,1,1.36,USD
+2026-10-10,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,15.57,1306,24,1,50.70,1,1.44,USD
+2026-10-11,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,15.06,1456,26,1,44.78,1,1.43,USD
+2026-10-12,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,15.64,1411,26,1,49.76,1,1.37,USD
+2026-10-13,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,17.38,1469,27,1,44.57,1,1.40,USD
+2026-10-14,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,16.29,1390,26,1,50.26,1,1.28,USD
+2026-10-15,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,17.35,1446,25,1,46.74,1,1.33,USD
+2026-10-16,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,14.74,1281,21,1,47.55,1,1.46,USD
+2026-10-17,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,14.06,1404,24,1,48.55,1,1.36,USD
+2026-10-18,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,14.68,1329,23,1,52.31,1,1.28,USD
+2026-10-19,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,12.76,1141,21,1,51.59,1,1.40,USD
+2026-10-20,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,15.30,1298,20,1,52.06,1,1.30,USD
+2026-10-21,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,16.28,1447,26,1,47.36,1,1.52,USD
+2026-10-22,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,15.48,1425,21,1,46.89,1,1.41,USD
+2026-10-23,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,13.85,1388,23,1,51.50,1,1.30,USD
+2026-10-24,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,15.17,1288,22,1,52.16,1,1.51,USD
+2026-10-25,gen-1002,Serum - shelf lifestyle,Autumn skincare,Prospecting,Women 35-44,serum-shelf-lifestyle.jpg,15.34,1278,24,1,52.52,1,1.27,USD
+2026-10-05,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,25.89,2357,61,2,59.32,1,1.48,USD
+2026-10-06,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,19.62,1930,48,2,55.20,1,1.30,USD
+2026-10-07,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,27.16,2283,60,3,93.21,2,1.45,USD
+2026-10-08,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,22.89,1899,49,1,31.28,1,1.35,USD
+2026-10-09,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,19.90,1842,43,2,54.79,1,1.46,USD
+2026-10-10,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,22.00,2003,50,2,53.90,1,1.35,USD
+2026-10-11,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,21.76,2121,50,2,56.41,1,1.27,USD
+2026-10-12,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,22.50,2062,58,2,58.82,1,1.35,USD
+2026-10-13,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,25.72,2174,53,3,80.07,2,1.47,USD
+2026-10-14,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,22.21,2027,50,2,58.68,1,1.44,USD
+2026-10-15,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,24.36,2092,53,2,59.96,1,1.50,USD
+2026-10-16,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,24.55,2257,60,3,92.31,2,1.28,USD
+2026-10-17,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,23.83,2295,62,2,53.86,1,1.49,USD
+2026-10-18,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,24.79,2077,56,2,61.39,1,1.42,USD
+2026-10-19,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,26.97,2295,57,2,63.31,1,1.27,USD
+2026-10-20,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,27.33,2285,59,2,53.83,1,1.45,USD
+2026-10-21,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,22.70,2027,57,2,54.14,1,1.44,USD
+2026-10-22,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,20.39,1882,46,2,61.44,1,1.34,USD
+2026-10-23,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,23.19,2157,53,1,31.16,1,1.33,USD
+2026-10-24,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,21.71,1993,53,2,61.54,1,1.43,USD
+2026-10-25,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 25-34,cleanser-splash.jpg,21.46,1801,47,2,53.33,1,1.46,USD
+2026-10-05,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,15.89,1389,26,1,28.00,1,1.47,USD
+2026-10-06,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,17.26,1439,32,2,55.38,1,1.28,USD
+2026-10-07,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,13.07,1259,26,1,29.87,1,1.48,USD
+2026-10-08,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,15.42,1529,30,1,30.20,1,1.36,USD
+2026-10-09,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,17.18,1427,27,1,31.21,1,1.28,USD
+2026-10-10,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,15.05,1455,32,1,29.94,1,1.46,USD
+2026-10-11,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,14.44,1430,29,1,30.08,1,1.43,USD
+2026-10-12,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,14.05,1395,27,1,28.79,1,1.38,USD
+2026-10-13,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,14.26,1290,28,1,29.68,1,1.43,USD
+2026-10-14,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,12.99,1219,25,1,31.69,1,1.43,USD
+2026-10-15,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,15.63,1439,29,1,26.62,1,1.43,USD
+2026-10-16,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,14.91,1476,33,1,27.72,1,1.39,USD
+2026-10-17,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,15.27,1287,27,1,30.61,1,1.46,USD
+2026-10-18,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,15.48,1322,24,1,29.41,1,1.28,USD
+2026-10-19,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,13.43,1198,24,1,30.58,1,1.29,USD
+2026-10-20,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,17.95,1535,30,1,27.37,1,1.41,USD
+2026-10-21,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,13.04,1229,26,1,27.94,1,1.50,USD
+2026-10-22,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,14.43,1417,27,1,30.98,1,1.32,USD
+2026-10-23,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,14.23,1255,26,1,31.22,1,1.37,USD
+2026-10-24,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,13.98,1295,23,1,28.64,1,1.49,USD
+2026-10-25,gen-1003,Cleanser - splash,Autumn skincare,Prospecting,Women 35-44,cleanser-splash.jpg,16.30,1492,30,1,30.42,1,1.52,USD
+2026-10-05,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,28.99,2432,46,2,57.40,1,1.44,USD
+2026-10-06,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,26.75,2368,36,1,31.06,1,1.40,USD
+2026-10-07,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,26.87,2278,38,1,31.53,1,1.28,USD
+2026-10-08,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,22.16,2045,37,1,28.38,1,1.47,USD
+2026-10-09,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,23.96,2095,33,1,27.67,1,1.40,USD
+2026-10-10,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,21.59,2029,35,1,31.02,1,1.39,USD
+2026-10-11,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,26.79,2313,39,1,31.20,1,1.33,USD
+2026-10-12,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,24.36,2167,40,1,29.72,1,1.28,USD
+2026-10-13,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,26.55,2283,43,1,30.43,1,1.29,USD
+2026-10-14,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,26.28,2418,43,2,60.25,1,1.28,USD
+2026-10-15,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,24.18,2114,40,1,29.48,1,1.50,USD
+2026-10-16,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,21.13,2097,34,1,30.07,1,1.42,USD
+2026-10-17,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,26.36,2486,48,1,31.03,1,1.31,USD
+2026-10-18,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,25.89,2299,42,2,60.62,1,1.26,USD
+2026-10-19,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,23.85,2072,35,1,28.43,1,1.30,USD
+2026-10-20,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,22.83,2176,34,2,54.51,1,1.49,USD
+2026-10-21,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,26.81,2445,46,2,53.62,1,1.32,USD
+2026-10-22,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,27.77,2414,40,1,26.51,1,1.51,USD
+2026-10-23,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,22.18,1915,36,1,26.88,1,1.45,USD
+2026-10-24,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,23.28,2216,41,1,29.31,1,1.53,USD
+2026-10-25,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 25-34,cleanser-plain-studio.jpg,21.06,1998,31,1,28.57,1,1.26,USD
+2026-10-05,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,17.22,1602,22,1,27.72,1,1.33,USD
+2026-10-06,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,16.70,1457,18,1,30.02,1,1.40,USD
+2026-10-07,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,13.59,1327,18,1,29.69,1,1.46,USD
+2026-10-08,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,15.96,1446,18,0,0.00,0,1.45,USD
+2026-10-09,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,17.46,1607,22,1,28.52,1,1.45,USD
+2026-10-10,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,15.67,1364,18,1,26.16,1,1.44,USD
+2026-10-11,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,18.40,1561,22,1,29.49,1,1.26,USD
+2026-10-12,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,17.60,1549,22,1,28.44,1,1.30,USD
+2026-10-13,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,14.62,1421,19,1,31.55,1,1.26,USD
+2026-10-14,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,19.73,1636,20,1,30.90,1,1.39,USD
+2026-10-15,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,18.85,1626,24,1,31.16,1,1.34,USD
+2026-10-16,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,14.50,1441,20,1,29.13,1,1.28,USD
+2026-10-17,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,15.01,1425,19,0,0.00,0,1.38,USD
+2026-10-18,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,16.93,1461,19,1,27.85,1,1.39,USD
+2026-10-19,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,16.03,1328,16,1,28.10,1,1.32,USD
+2026-10-20,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,17.59,1596,21,1,28.33,1,1.32,USD
+2026-10-21,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,14.84,1252,18,1,26.25,1,1.40,USD
+2026-10-22,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,15.91,1365,20,1,30.97,1,1.38,USD
+2026-10-23,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,17.86,1540,22,1,28.08,1,1.35,USD
+2026-10-24,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,15.74,1337,17,1,29.81,1,1.51,USD
+2026-10-25,gen-1004,Cleanser - plain studio,Autumn skincare,Prospecting,Women 35-44,cleanser-plain-studio.jpg,14.75,1444,18,1,29.99,1,1.53,USD
+2026-10-05,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,24.40,2441,75,3,131.29,2,1.54,USD
+2026-10-06,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,27.34,2309,60,3,115.95,2,1.31,USD
+2026-10-07,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,25.56,2205,65,3,113.31,2,1.40,USD
+2026-10-08,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,25.33,2399,59,4,164.85,2,1.38,USD
+2026-10-09,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,23.08,2069,56,2,86.17,1,1.50,USD
+2026-10-10,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,30.03,2662,82,3,120.66,2,1.42,USD
+2026-10-11,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,21.98,2028,56,4,160.98,3,1.40,USD
+2026-10-12,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,25.34,2460,63,4,153.18,2,1.32,USD
+2026-10-13,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,23.86,2375,65,4,148.80,3,1.44,USD
+2026-10-14,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,28.56,2402,60,4,156.31,3,1.32,USD
+2026-10-15,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,27.93,2460,73,4,170.58,2,1.41,USD
+2026-10-16,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,26.48,2455,60,4,161.96,3,1.40,USD
+2026-10-17,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,23.32,2308,68,3,127.87,2,1.43,USD
+2026-10-18,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,22.25,1990,50,3,113.36,2,1.45,USD
+2026-10-19,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,24.07,2340,65,3,121.20,2,1.33,USD
+2026-10-20,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,24.41,2054,57,3,110.89,2,1.33,USD
+2026-10-21,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,23.86,2279,56,2,83.60,1,1.28,USD
+2026-10-22,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,29.06,2436,73,4,155.16,2,1.46,USD
+2026-10-23,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,27.74,2453,72,4,156.09,2,1.29,USD
+2026-10-24,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,25.27,2274,64,4,169.63,3,1.30,USD
+2026-10-25,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 25-34,moisturiser-morning-light.jpg,28.56,2433,71,4,171.10,2,1.40,USD
+2026-10-05,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,20.36,1695,38,2,88.49,1,1.37,USD
+2026-10-06,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,20.75,1781,38,2,84.58,1,1.45,USD
+2026-10-07,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,16.64,1398,30,1,44.23,1,1.32,USD
+2026-10-08,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,17.07,1548,32,2,89.87,1,1.44,USD
+2026-10-09,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,15.72,1583,33,2,81.99,1,1.32,USD
+2026-10-10,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,19.97,1671,36,1,42.77,1,1.29,USD
+2026-10-11,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,16.75,1548,35,1,41.15,1,1.41,USD
+2026-10-12,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,15.20,1437,33,1,40.33,1,1.28,USD
+2026-10-13,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,17.51,1516,35,2,80.49,1,1.34,USD
+2026-10-14,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,15.18,1424,33,2,77.27,1,1.48,USD
+2026-10-15,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,18.91,1702,35,1,42.96,1,1.30,USD
+2026-10-16,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,19.31,1644,32,2,85.50,1,1.32,USD
+2026-10-17,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,16.13,1476,33,2,77.17,1,1.42,USD
+2026-10-18,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,19.71,1750,42,2,74.47,1,1.46,USD
+2026-10-19,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,19.28,1663,37,2,84.95,1,1.28,USD
+2026-10-20,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,14.66,1340,32,2,80.94,1,1.36,USD
+2026-10-21,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,17.42,1575,35,2,79.29,1,1.41,USD
+2026-10-22,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,16.38,1384,33,2,81.17,1,1.33,USD
+2026-10-23,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,15.65,1479,29,2,77.29,1,1.34,USD
+2026-10-24,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,15.19,1515,33,1,41.06,1,1.48,USD
+2026-10-25,gen-1005,Moisturiser - morning light,Autumn skincare,Prospecting,Women 35-44,moisturiser-morning-light.jpg,15.61,1540,36,2,79.69,1,1.42,USD
+2026-10-05,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,23.54,2225,43,1,43.01,1,1.31,USD
+2026-10-06,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,25.93,2592,54,2,87.85,1,1.53,USD
+2026-10-07,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,29.38,2820,50,2,85.20,1,1.35,USD
+2026-10-08,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,27.01,2370,49,1,39.68,1,1.29,USD
+2026-10-09,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,26.31,2331,44,2,80.26,1,1.50,USD
+2026-10-10,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,28.34,2811,52,2,88.08,1,1.49,USD
+2026-10-11,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,25.46,2282,43,2,76.79,1,1.41,USD
+2026-10-12,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,31.93,2678,54,2,74.65,1,1.44,USD
+2026-10-13,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,26.07,2455,47,2,85.25,1,1.39,USD
+2026-10-14,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,31.08,2685,48,2,88.69,1,1.36,USD
+2026-10-15,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,27.98,2321,47,2,82.06,1,1.33,USD
+2026-10-16,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,31.92,2671,55,2,74.44,1,1.40,USD
+2026-10-17,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,24.69,2134,40,1,40.60,1,1.47,USD
+2026-10-18,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,24.72,2383,51,2,87.48,1,1.41,USD
+2026-10-19,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,28.35,2752,48,2,80.53,1,1.38,USD
+2026-10-20,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,29.95,2479,48,1,42.80,1,1.37,USD
+2026-10-21,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,26.16,2368,46,2,78.10,1,1.46,USD
+2026-10-22,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,29.88,2607,53,3,124.59,2,1.40,USD
+2026-10-23,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,26.58,2580,45,2,81.04,1,1.28,USD
+2026-10-24,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,28.14,2718,55,3,111.92,2,1.33,USD
+2026-10-25,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 25-34,moisturiser-texture-swatch.jpg,31.28,2756,57,2,81.27,1,1.32,USD
+2026-10-05,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,20.04,1874,27,1,37.26,1,1.33,USD
+2026-10-06,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,16.94,1402,21,1,39.07,1,1.34,USD
+2026-10-07,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,20.22,1741,29,1,40.72,1,1.42,USD
+2026-10-08,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,15.64,1397,21,1,42.91,1,1.35,USD
+2026-10-09,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,22.51,1865,32,1,42.71,1,1.41,USD
+2026-10-10,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,15.52,1539,24,1,37.50,1,1.48,USD
+2026-10-11,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,19.99,1719,28,1,37.67,1,1.36,USD
+2026-10-12,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,21.28,1812,25,1,36.97,1,1.53,USD
+2026-10-13,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,18.77,1826,26,1,37.44,1,1.34,USD
+2026-10-14,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,16.36,1537,21,1,41.73,1,1.46,USD
+2026-10-15,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,20.93,1844,29,1,40.64,1,1.36,USD
+2026-10-16,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,22.23,1843,31,1,37.67,1,1.41,USD
+2026-10-17,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,21.71,1853,28,1,38.68,1,1.35,USD
+2026-10-18,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,16.84,1559,22,1,40.76,1,1.32,USD
+2026-10-19,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,18.79,1619,24,1,38.30,1,1.41,USD
+2026-10-20,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,15.16,1422,22,1,38.13,1,1.48,USD
+2026-10-21,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,21.61,1859,29,1,40.75,1,1.33,USD
+2026-10-22,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,18.74,1601,23,1,38.30,1,1.36,USD
+2026-10-23,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,18.19,1551,27,1,39.88,1,1.32,USD
+2026-10-24,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,16.14,1503,23,1,37.62,1,1.40,USD
+2026-10-25,gen-1006,Moisturiser - texture swatch,Autumn skincare,Prospecting,Women 35-44,moisturiser-texture-swatch.jpg,16.04,1537,26,1,39.89,1,1.47,USD
+2026-10-05,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,23.65,2294,49,2,193.64,1,1.35,USD
+2026-10-06,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,26.91,2260,46,2,203.06,1,1.32,USD
+2026-10-07,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,26.57,2287,48,2,185.42,1,1.37,USD
+2026-10-08,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,25.55,2518,61,2,201.91,1,1.37,USD
+2026-10-09,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,25.70,2394,61,1,100.53,1,1.46,USD
+2026-10-10,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,24.25,2211,50,2,206.75,1,1.38,USD
+2026-10-11,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,29.48,2567,63,2,195.78,1,1.28,USD
+2026-10-12,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,27.37,2489,53,2,203.13,1,1.35,USD
+2026-10-13,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,29.45,2639,54,2,180.00,1,1.54,USD
+2026-10-14,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,30.86,2730,57,2,182.68,1,1.37,USD
+2026-10-15,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,33.72,2872,68,3,298.88,2,1.51,USD
+2026-10-16,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,30.37,2519,60,2,206.19,1,1.50,USD
+2026-10-17,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,31.48,2911,62,2,201.55,1,1.43,USD
+2026-10-18,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,28.96,2723,64,2,184.94,1,1.44,USD
+2026-10-19,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,34.30,2956,69,2,185.81,1,1.52,USD
+2026-10-20,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,26.50,2477,57,1,86.90,1,1.52,USD
+2026-10-21,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,31.38,2690,60,2,182.26,1,1.48,USD
+2026-10-22,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,31.85,2876,63,2,174.79,1,1.30,USD
+2026-10-23,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,31.18,2868,60,2,198.62,1,1.48,USD
+2026-10-24,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,24.60,2464,52,2,181.89,1,1.41,USD
+2026-10-25,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 25-34,bundle-bathroom-shelf.jpg,22.66,2283,51,2,173.84,1,1.32,USD
+2026-10-05,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,18.92,1751,29,1,90.13,1,1.34,USD
+2026-10-06,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,19.74,1861,32,1,102.94,1,1.43,USD
+2026-10-07,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,16.69,1613,31,1,97.78,1,1.33,USD
+2026-10-08,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,19.45,1900,35,1,91.73,1,1.44,USD
+2026-10-09,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,14.73,1478,26,1,90.73,1,1.36,USD
+2026-10-10,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,17.51,1612,29,1,104.23,1,1.46,USD
+2026-10-11,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,21.75,1976,33,1,94.28,1,1.33,USD
+2026-10-12,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,16.99,1648,31,1,89.69,1,1.41,USD
+2026-10-13,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,19.18,1850,30,1,105.46,1,1.41,USD
+2026-10-14,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,17.82,1513,30,1,103.20,1,1.44,USD
+2026-10-15,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,22.47,1897,32,1,98.86,1,1.27,USD
+2026-10-16,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,22.91,1896,36,1,89.08,1,1.47,USD
+2026-10-17,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,16.07,1474,28,1,103.59,1,1.45,USD
+2026-10-18,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,20.13,1721,29,1,96.77,1,1.38,USD
+2026-10-19,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,19.63,1710,31,1,91.08,1,1.30,USD
+2026-10-20,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,17.13,1650,31,1,101.86,1,1.44,USD
+2026-10-21,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,19.20,1883,36,1,103.48,1,1.34,USD
+2026-10-22,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,20.23,1715,34,1,103.24,1,1.47,USD
+2026-10-23,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,21.35,1951,32,1,90.47,1,1.27,USD
+2026-10-24,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,17.56,1479,28,1,93.87,1,1.40,USD
+2026-10-25,gen-1007,Bundle - bathroom shelf,Autumn skincare,Prospecting,Women 35-44,bundle-bathroom-shelf.jpg,16.89,1577,30,1,101.53,1,1.50,USD
+2026-10-05,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,26.76,2406,34,1,97.14,1,1.48,USD
+2026-10-06,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,26.01,2360,34,1,98.74,1,1.33,USD
+2026-10-07,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,26.79,2678,37,1,98.41,1,1.34,USD
+2026-10-08,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,29.65,2847,35,1,97.78,1,1.26,USD
+2026-10-09,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,29.65,2605,40,1,88.20,1,1.31,USD
+2026-10-10,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,28.86,2494,31,1,104.32,1,1.29,USD
+2026-10-11,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,29.96,2568,39,1,95.77,1,1.34,USD
+2026-10-12,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,30.96,2966,45,2,205.24,1,1.41,USD
+2026-10-13,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,34.73,2887,44,1,102.87,1,1.46,USD
+2026-10-14,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,31.03,2895,43,1,103.17,1,1.48,USD
+2026-10-15,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,26.98,2355,30,1,91.60,1,1.30,USD
+2026-10-16,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,31.30,2968,41,1,90.74,1,1.28,USD
+2026-10-17,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,29.50,2504,32,1,100.59,1,1.52,USD
+2026-10-18,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,28.22,2519,31,1,94.94,1,1.45,USD
+2026-10-19,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,31.16,2977,36,1,102.25,1,1.50,USD
+2026-10-20,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,28.63,2639,40,1,103.56,1,1.52,USD
+2026-10-21,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,34.92,3084,41,1,91.98,1,1.37,USD
+2026-10-22,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,29.64,2721,36,1,94.82,1,1.35,USD
+2026-10-23,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,29.44,2499,33,1,105.54,1,1.44,USD
+2026-10-24,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,31.37,3031,39,1,91.88,1,1.35,USD
+2026-10-25,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 25-34,bundle-headline-offer.jpg,27.61,2680,41,1,97.59,1,1.32,USD
+2026-10-05,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,18.38,1846,18,1,91.37,1,1.41,USD
+2026-10-06,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,22.09,1930,23,1,97.03,1,1.54,USD
+2026-10-07,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,16.90,1555,18,1,93.70,1,1.37,USD
+2026-10-08,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,21.43,1782,19,0,0.00,0,1.39,USD
+2026-10-09,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,21.10,1976,20,0,0.00,0,1.37,USD
+2026-10-10,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,18.07,1697,19,1,89.62,1,1.36,USD
+2026-10-11,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,20.56,1812,17,1,98.82,1,1.31,USD
+2026-10-12,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,18.58,1807,21,0,0.00,0,1.48,USD
+2026-10-13,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,19.21,1828,18,1,90.98,1,1.48,USD
+2026-10-14,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,18.97,1617,19,0,0.00,0,1.26,USD
+2026-10-15,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,19.09,1719,19,1,89.54,1,1.47,USD
+2026-10-16,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,16.05,1573,17,0,0.00,0,1.29,USD
+2026-10-17,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,19.86,1716,19,1,104.24,1,1.45,USD
+2026-10-18,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,20.95,1784,19,1,97.13,1,1.52,USD
+2026-10-19,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,18.02,1760,19,1,98.83,1,1.41,USD
+2026-10-20,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,20.60,2005,21,1,92.36,1,1.46,USD
+2026-10-21,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,17.32,1575,16,0,0.00,0,1.34,USD
+2026-10-22,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,16.02,1611,19,1,91.84,1,1.47,USD
+2026-10-23,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,18.75,1635,17,1,93.57,1,1.40,USD
+2026-10-24,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,23.34,1990,19,1,101.95,1,1.40,USD
+2026-10-25,gen-1008,Bundle - headline offer,Autumn skincare,Prospecting,Women 35-44,bundle-headline-offer.jpg,24.21,2058,23,1,101.09,1,1.31,USD

@@ -11,6 +11,8 @@ export interface BoardSummary {
   description: string | null;
   is_moodboard: boolean;
   is_template: boolean;
+  /** Images that sit only on excluded boards do not feed taste rebuilds. */
+  exclude_from_taste: boolean;
   updated_at: Date;
   item_count: number;
   covers: string[];
@@ -18,7 +20,7 @@ export interface BoardSummary {
 
 export async function listBoards(userId: string, workspaceId: string): Promise<(Omit<BoardSummary, "covers"> & { cover_urls: string[] })[]> {
   const rows = await asUser(userId, (tx) => tx<(Omit<BoardSummary, "covers"> & { cover_ids: string[] })[]>`
-    select b.id, b.name, b.description, b.is_moodboard, b.is_template, b.updated_at,
+    select b.id, b.name, b.description, b.is_moodboard, b.is_template, b.exclude_from_taste, b.updated_at,
       (select count(*)::int from board_items i where i.board_id = b.id and i.kind = 'image') as item_count,
       coalesce((select array_agg(x.asset_id) from (select i.asset_id from board_items i join assets a on a.id = i.asset_id and a.status = 'active'
         where i.board_id = b.id and i.asset_id is not null order by i.z limit 4) x), '{}') as cover_ids
@@ -31,6 +33,13 @@ export async function listBoards(userId: string, workspaceId: string): Promise<(
     : [];
   const urls = new Map((await withUrls(assets)).map((a) => [a.id, a.thumb_url]));
   return rows.map(({ cover_ids, ...r }) => ({ ...r, cover_urls: cover_ids.map((id) => urls.get(id)).filter((u): u is string => Boolean(u)) }));
+}
+
+/** The exclude-from-taste switch. False when the board is not in this workspace (or not visible to the user). */
+export async function setBoardExcludedFromTaste(userId: string, workspaceId: string, boardId: string, exclude: boolean): Promise<boolean> {
+  const rows = await asUser(userId, (tx) => tx`
+    update boards set exclude_from_taste = ${exclude} where id = ${boardId} and workspace_id = ${workspaceId} returning id`);
+  return rows.length > 0;
 }
 
 export const boardItemSchema = z.object({

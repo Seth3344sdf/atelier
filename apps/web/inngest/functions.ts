@@ -2,6 +2,7 @@ import "server-only";
 import { inngest } from "./client";
 import { runJob, type JobPayloads, type JobType } from "@/lib/jobs";
 import { grantMonthlyCredits } from "@/lib/billing";
+import { syncDueConnections } from "@/lib/performance/integrations/sync";
 import "./handlers";
 
 function fn<T extends JobType>(type: T, opts: { concurrency?: number; retries?: number } = {}) {
@@ -35,4 +36,11 @@ export const monthlyCredits = inngest.createFunction(
   async ({ step }) => step.run("grant", () => grantMonthlyCredits()),
 );
 
-export const functions = [embedAsset, analyzeAsset, rebuildTaste, runGeneration, runExport, conciergeBuild, monthlyCredits];
+/** Daily: pull yesterday's ad results for connected ad accounts whose last sync is over a day old. */
+export const adResultsSync = inngest.createFunction(
+  { id: "ad-results-sync", retries: 1 },
+  { cron: "TZ=UTC 41 4 * * *" },
+  async ({ step }) => step.run("sync", () => syncDueConnections()),
+);
+
+export const functions = [embedAsset, analyzeAsset, rebuildTaste, runGeneration, runExport, conciergeBuild, monthlyCredits, adResultsSync];

@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 export const FIXTURES = fileURLToPath(new URL("./.fixtures", import.meta.url));
-export const IMAGE_HOST_PORT = 4011;
+/** E2E_IMAGE_PORT lets two runs at once each serve their own fixtures. */
+export const IMAGE_HOST_PORT = Number(process.env.E2E_IMAGE_PORT ?? 4011);
 export const IMAGE_HOST = `http://127.0.0.1:${IMAGE_HOST_PORT}`;
 
 const PALETTES: [string, string, string][] = [

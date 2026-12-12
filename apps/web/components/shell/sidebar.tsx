@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { House, Images, LayoutGrid, Wand2, Sparkles, Megaphone, Download, Settings, Shield, Coins } from "lucide-react";
+import { House, Images, LayoutGrid, Wand2, Sparkles, Megaphone, Download, Settings, Shield, Coins, ChartNoAxesColumn } from "lucide-react";
 import { cn, apiFetch } from "@/lib/utils";
 import { useWorkspace } from "./workspace-context";
 import { Wordmark } from "@/components/ui/wordmark";
@@ -17,6 +17,7 @@ const NAV = [
   { href: "taste", label: "Brand", icon: Sparkles },
 ];
 const MORE = [
+  { href: "performance", label: "Performance", icon: ChartNoAxesColumn },
   { href: "exports", label: "Exports", icon: Download },
   { href: "settings", label: "Settings", icon: Settings },
 ];

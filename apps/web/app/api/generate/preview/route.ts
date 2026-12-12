@@ -13,7 +13,7 @@ export const POST = route(async (req) => {
   // Field validation only: the preview is shown while the prompt is still being typed.
   const body = await parseBody(req, generateRequestSchema.innerType());
   await assertWorkspace(user, body.workspace_id, "viewer");
-  const p = await planGeneration(body);
+  const p = await planGeneration(body, user.id);
   return NextResponse.json({
     final_prompt: p.assembled.finalPrompt,
     negative_prompt: p.assembled.negativePrompt,

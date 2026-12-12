@@ -1,10 +1,13 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Heart, ThumbsDown, ThumbsUp, AlertTriangle } from "lucide-react";
+import { useState } from "react";
+import { Crosshair, Heart, ThumbsDown, ThumbsUp, AlertTriangle } from "lucide-react";
 import { TASTE_RULES } from "@atelier/shared";
 import { Badge, ErrorState, Skeleton } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/toast";
 import { apiFetch, cn } from "@/lib/utils";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { RegionMarker } from "@/components/taste/region-marker";
 
 export interface GenOutput {
   id: string;
@@ -63,11 +66,17 @@ export function BrandMatchBadge({ score, flagged, review }: { score: number | nu
   );
 }
 
-/** Rate a generated image: feeds taste_feedback (and the next taste rebuild). */
-export function RateButtons({ workspaceId, generationId, assetId, rating, onRated }: { workspaceId: string; generationId?: string; assetId: string; rating: string | null; onRated?: () => void }) {
+/**
+ * Rate a generated image. The rating joins the taste signal ledger for the profile the image was
+ * made with (and the next rebuild); a first approval or favourite among a set of drafts also
+ * settles the app's prediction for that set. With `image`, a fourth control opens the image to
+ * mark the part of it someone likes or dislikes.
+ */
+export function RateButtons({ workspaceId, generationId, assetId, rating, onRated, image }: { workspaceId: string; generationId?: string; assetId: string; rating: string | null; onRated?: () => void; image?: { url: string; alt: string } }) {
+  const [marking, setMarking] = useState(false);
   async function rate(r: "approved" | "rejected" | "favorite") {
     try {
-      await apiFetch("/api/feedback", { method: "POST", body: JSON.stringify({ workspace_id: workspaceId, generation_id: generationId, asset_id: assetId, rating: r }) });
+      await apiFetch("/api/taste/feedback", { method: "POST", body: JSON.stringify({ workspace_id: workspaceId, generation_id: generationId, asset_id: assetId, rating: r }) });
       toast.success(r === "rejected" ? "Got it — we'll steer away from this" : r === "favorite" ? "Added to favourites" : "Approved — your taste profile learns from this");
       onRated?.();
     } catch (e) {
@@ -85,6 +94,21 @@ export function RateButtons({ workspaceId, generationId, assetId, rating, onRate
       {btn("approved", ThumbsUp, "Approve")}
       {btn("rejected", ThumbsDown, "Reject")}
       {btn("favorite", Heart, "Favourite")}
+      {image && (
+        <>
+          <button type="button" onClick={() => setMarking(true)} aria-label="Mark a part you like or dislike" title="Mark a part you like or dislike" data-testid="rate-region"
+            className="rounded-full bg-white/90 p-1.5 shadow hover:bg-white">
+            <Crosshair className="size-4" />
+          </button>
+          <Dialog open={marking} onOpenChange={setMarking}>
+            {marking && (
+              <DialogContent title="What do you like or dislike here?" description="Mark a part of the image. Atelier uses it the next time this taste profile rebuilds." wide>
+                <RegionMarker workspaceId={workspaceId} assetId={assetId} src={image.url} alt={image.alt} editable />
+              </DialogContent>
+            )}
+          </Dialog>
+        </>
+      )}
     </div>
   );
 }
@@ -118,7 +142,7 @@ export function GenerationGrid({ generationId, columns = 4, selectable, selected
                 {selectable && <input type="checkbox" checked={selected?.has(o.id) ?? false} onChange={() => onToggle?.(o.id)} aria-label="Pick" className="size-4" />}
               </figcaption>
               <div className="absolute inset-x-0 bottom-0 flex justify-end p-2 opacity-100 transition md:opacity-0 md:group-hover:opacity-100">
-                <RateButtons workspaceId={g.workspace_id} generationId={g.id} assetId={o.id} rating={o.rating}
+                <RateButtons workspaceId={g.workspace_id} generationId={g.id} assetId={o.id} rating={o.rating} image={{ url: o.url, alt: o.caption ?? "Generated image" }}
                   onRated={() => void qc.invalidateQueries({ queryKey: ["generation", generationId] })} />
               </div>
             </figure>

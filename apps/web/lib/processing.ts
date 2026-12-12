@@ -73,8 +73,10 @@ export async function maybeQueueTasteRebuild(workspaceId: string, reason = "new_
     select
       (select count(*)::int from assets where workspace_id = ${workspaceId} and status = 'active' and analysis is not null and not is_logo
          and origin not in ('generated','edited')) as analyzed,
-      (select source_asset_count from taste_profiles where workspace_id = ${workspaceId} and source = 'auto' order by version desc limit 1) as last_count,
-      (select created_at from taste_profiles where workspace_id = ${workspaceId} and source = 'auto' order by version desc limit 1) as last_at,
+      (select source_asset_count from taste_profiles where workspace_id = ${workspaceId} and source = 'auto'
+         and track_id = (select id from taste_tracks where workspace_id = ${workspaceId} and is_default) order by version desc limit 1) as last_count,
+      (select created_at from taste_profiles where workspace_id = ${workspaceId} and source = 'auto'
+         and track_id = (select id from taste_tracks where workspace_id = ${workspaceId} and is_default) order by version desc limit 1) as last_at,
       (select count(*)::int from jobs where workspace_id = ${workspaceId} and type = 'rebuildTaste' and status in ('queued','running')) as pending`;
   if (!state || state.pending > 0) return false;
   const [fb] = await sql<{ n: number }[]>`select count(*)::int as n from taste_feedback where workspace_id = ${workspaceId} and created_at > ${state.last_at ?? new Date(0)}`;

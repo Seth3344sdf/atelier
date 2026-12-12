@@ -11,8 +11,8 @@ registerHandler("embedAsset", async ({ assetId }) => embedAssetNow(assetId));
 registerHandler("analyzeAsset", async ({ assetId }) => {
   await analyzeAssetNow(assetId);
 });
-registerHandler("rebuildTaste", async ({ workspaceId, force }) => {
-  await rebuildTaste(workspaceId, { force });
+registerHandler("rebuildTaste", async ({ workspaceId, force, reason, trackId }) => {
+  await rebuildTaste(workspaceId, { force, reason, trackId });
 });
 registerHandler("runGeneration", async ({ generationId }) => runGeneration(generationId));
 registerHandler("runExport", async ({ exportId }) => runExport(exportId));
