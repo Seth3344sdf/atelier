@@ -1,0 +1,722 @@
+{
+ "q-001": {
+  "warmth": -0.3,
+  "ornament": -0.7,
+  "form": 0.3,
+  "era": -0.7,
+  "light": -0.5,
+  "chroma": -0.8,
+  "energy": -0.9
+ },
+ "q-002": {
+  "warmth": -0.2,
+  "ornament": -0.7,
+  "form": 0.4,
+  "era": -0.7,
+  "light": 0.2,
+  "chroma": -0.9,
+  "energy": -0.8
+ },
+ "q-003": {
+  "warmth": 0.1,
+  "ornament": -0.7,
+  "form": 0.6,
+  "era": -0.6,
+  "light": -0.6,
+  "chroma": -0.6,
+  "energy": -0.9
+ },
+ "q-004": {
+  "warmth": 0.3,
+  "ornament": 0.6,
+  "form": -0.1,
+  "era": -0.7,
+  "light": -0.6,
+  "chroma": 0.1,
+  "energy": 0.1
+ },
+ "q-005": {
+  "warmth": 0.3,
+  "ornament": 0.4,
+  "form": 0.3,
+  "era": -0.7,
+  "light": -0.6,
+  "chroma": 0.4,
+  "energy": -0.2
+ },
+ "q-006": {
+  "warmth": 0.2,
+  "ornament": 0.4,
+  "form": 0.6,
+  "era": 0.2,
+  "light": 0.3,
+  "chroma": 0.3,
+  "energy": 0.4
+ },
+ "q-007": {
+  "warmth": 0.3,
+  "ornament": -0.4,
+  "form": 0.6,
+  "era": 0.4,
+  "light": 0.7,
+  "chroma": 0.6,
+  "energy": -0.3
+ },
+ "q-008": {
+  "warmth": 0,
+  "ornament": -0.8,
+  "form": 0.7,
+  "era": -0.6,
+  "light": -0.3,
+  "chroma": -1,
+  "energy": -0.7
+ },
+ "q-009": {
+  "warmth": 0,
+  "ornament": 0.4,
+  "form": 0.8,
+  "era": -0.3,
+  "light": 0.9,
+  "chroma": -1,
+  "energy": 0.8
+ },
+ "q-010": {
+  "warmth": 0.4,
+  "ornament": 1,
+  "form": -0.6,
+  "era": -0.9,
+  "light": -0.4,
+  "chroma": -0.7,
+  "energy": 0.3
+ },
+ "q-012": {
+  "warmth": -0.4,
+  "ornament": 0.8,
+  "form": 0.6,
+  "era": 0.9,
+  "light": 0.6,
+  "chroma": 0.1,
+  "energy": 0.6
+ },
+ "q-013": {
+  "warmth": 0.3,
+  "ornament": 0.6,
+  "form": -0.5,
+  "era": -0.7,
+  "light": 0.2,
+  "chroma": -0.8,
+  "energy": 0.2
+ },
+ "q-014": {
+  "warmth": 0.3,
+  "ornament": 0.2,
+  "form": -0.9,
+  "era": -0.7,
+  "light": 0.2,
+  "chroma": -0.8,
+  "energy": 0.4
+ },
+ "q-015": {
+  "warmth": -0.9,
+  "ornament": 0.6,
+  "form": -0.9,
+  "era": -0.9,
+  "light": -0.3,
+  "chroma": 0.3,
+  "energy": 0.2
+ },
+ "q-016": {
+  "warmth": 0.3,
+  "ornament": 0.6,
+  "form": 0.2,
+  "era": -0.8,
+  "light": 0.1,
+  "chroma": -0.8,
+  "energy": 0.6
+ },
+ "q-017": {
+  "warmth": 0,
+  "ornament": -0.1,
+  "form": -0.6,
+  "era": -0.9,
+  "light": -0.4,
+  "chroma": -1,
+  "energy": -0.6
+ },
+ "q-018": {
+  "warmth": 0,
+  "ornament": 0.2,
+  "form": -0.7,
+  "era": -0.5,
+  "light": 0.8,
+  "chroma": -1,
+  "energy": 0.2
+ },
+ "q-019": {
+  "warmth": 0,
+  "ornament": 0.4,
+  "form": 0.8,
+  "era": -0.4,
+  "light": 0.9,
+  "chroma": -1,
+  "energy": 0.3
+ },
+ "q-020": {
+  "warmth": 0,
+  "ornament": -0.2,
+  "form": 0,
+  "era": -0.5,
+  "light": 0,
+  "chroma": -1,
+  "energy": 0.6
+ },
+ "q-021": {
+  "warmth": -0.7,
+  "ornament": -0.5,
+  "form": 0,
+  "era": 0.9,
+  "light": 0.8,
+  "chroma": 0.3,
+  "energy": -0.3
+ },
+ "q-022": {
+  "warmth": -0.7,
+  "ornament": 0.1,
+  "form": 0.3,
+  "era": 0.8,
+  "light": 0.6,
+  "chroma": 0.1,
+  "energy": 0.3
+ },
+ "q-023": {
+  "warmth": 0.1,
+  "ornament": 0.5,
+  "form": 0.6,
+  "era": 0.9,
+  "light": 0.5,
+  "chroma": 0.3,
+  "energy": 0.9
+ },
+ "q-024": {
+  "warmth": -0.2,
+  "ornament": -0.1,
+  "form": -0.1,
+  "era": 0.4,
+  "light": 0.9,
+  "chroma": -0.7,
+  "energy": -0.2
+ },
+ "q-025": {
+  "warmth": -0.1,
+  "ornament": 0.2,
+  "form": -0.4,
+  "era": 0.2,
+  "light": 0.3,
+  "chroma": -1,
+  "energy": -0.6
+ },
+ "q-026": {
+  "warmth": 0.3,
+  "ornament": 0.4,
+  "form": 0.9,
+  "era": 1,
+  "light": 0.6,
+  "chroma": 0.2,
+  "energy": 0.1
+ },
+ "q-027": {
+  "warmth": 0.1,
+  "ornament": -0.4,
+  "form": 1,
+  "era": -0.1,
+  "light": 0.6,
+  "chroma": 0.6,
+  "energy": -0.4
+ },
+ "q-028": {
+  "warmth": 0,
+  "ornament": 0.6,
+  "form": 0.8,
+  "era": -0.4,
+  "light": -0.5,
+  "chroma": -0.6,
+  "energy": 0.3
+ },
+ "q-029": {
+  "warmth": 0.4,
+  "ornament": -0.2,
+  "form": 0.9,
+  "era": -0.1,
+  "light": 0.7,
+  "chroma": 0.8,
+  "energy": 0.6
+ },
+ "q-030": {
+  "warmth": 0.2,
+  "ornament": 0.1,
+  "form": 0.8,
+  "era": -0.1,
+  "light": 0.4,
+  "chroma": 0.6,
+  "energy": 0.8
+ },
+ "q-031": {
+  "warmth": 0.2,
+  "ornament": -0.1,
+  "form": 0.8,
+  "era": 0.1,
+  "light": 0.4,
+  "chroma": 0.2,
+  "energy": 0.7
+ },
+ "q-032": {
+  "warmth": 0.4,
+  "ornament": 0.9,
+  "form": -0.8,
+  "era": -0.7,
+  "light": -0.3,
+  "chroma": 0.1,
+  "energy": 0.2
+ },
+ "q-033": {
+  "warmth": 0.2,
+  "ornament": 0.9,
+  "form": -0.8,
+  "era": -0.7,
+  "light": -0.2,
+  "chroma": -0.4,
+  "energy": 0.4
+ },
+ "q-034": {
+  "warmth": 0.1,
+  "ornament": 0.9,
+  "form": -0.9,
+  "era": -0.8,
+  "light": -0.7,
+  "chroma": -0.7,
+  "energy": 0.2
+ },
+ "q-035": {
+  "warmth": 0.3,
+  "ornament": 0.8,
+  "form": -0.6,
+  "era": -0.2,
+  "light": 0.1,
+  "chroma": 0.8,
+  "energy": 1
+ },
+ "q-036": {
+  "warmth": -0.4,
+  "ornament": -0.3,
+  "form": 1,
+  "era": 0.2,
+  "light": 0.7,
+  "chroma": 0.3,
+  "energy": -0.5
+ },
+ "q-037": {
+  "warmth": -0.2,
+  "ornament": 0.1,
+  "form": 0.6,
+  "era": -0.2,
+  "light": -0.2,
+  "chroma": 0.5,
+  "energy": 0
+ },
+ "q-038": {
+  "warmth": 0.8,
+  "ornament": 0.6,
+  "form": -0.5,
+  "era": -0.7,
+  "light": -0.4,
+  "chroma": -0.1,
+  "energy": 0.6
+ },
+ "q-039": {
+  "warmth": 0.2,
+  "ornament": 0.7,
+  "form": -0.6,
+  "era": -0.8,
+  "light": -0.5,
+  "chroma": -0.2,
+  "energy": 0.5
+ },
+ "q-040": {
+  "warmth": 0.4,
+  "ornament": 1,
+  "form": 1,
+  "era": -0.7,
+  "light": 0,
+  "chroma": 0.4,
+  "energy": 0.4
+ },
+ "q-041": {
+  "warmth": 0.8,
+  "ornament": 0.6,
+  "form": 0.6,
+  "era": 0.8,
+  "light": 0.7,
+  "chroma": 1,
+  "energy": 0.8
+ },
+ "q-042": {
+  "warmth": 0.6,
+  "ornament": -0.3,
+  "form": 0.5,
+  "era": 0.8,
+  "light": -0.6,
+  "chroma": -0.1,
+  "energy": -0.3
+ },
+ "q-044": {
+  "warmth": 0.7,
+  "ornament": 0.4,
+  "form": 0.8,
+  "era": 0.3,
+  "light": 0.4,
+  "chroma": 0.5,
+  "energy": 0.3
+ },
+ "q-045": {
+  "warmth": -0.3,
+  "ornament": 0.6,
+  "form": 0.6,
+  "era": 0.9,
+  "light": 0.7,
+  "chroma": 0.5,
+  "energy": 0.6
+ },
+ "q-046": {
+  "warmth": 0.1,
+  "ornament": 0.8,
+  "form": -0.2,
+  "era": 0.8,
+  "light": 0.2,
+  "chroma": 0.4,
+  "energy": 0.7
+ },
+ "q-047": {
+  "warmth": 0.1,
+  "ornament": 0.5,
+  "form": -0.4,
+  "era": -0.6,
+  "light": 0.2,
+  "chroma": 0.4,
+  "energy": 0.3
+ },
+ "q-048": {
+  "warmth": 0.6,
+  "ornament": 0.6,
+  "form": -0.6,
+  "era": -0.8,
+  "light": -0.6,
+  "chroma": 0.1,
+  "energy": -0.3
+ },
+ "q-049": {
+  "warmth": 0,
+  "ornament": 0.8,
+  "form": -0.4,
+  "era": -0.7,
+  "light": 0.6,
+  "chroma": -1,
+  "energy": 0.4
+ },
+ "q-050": {
+  "warmth": 0.1,
+  "ornament": 0.7,
+  "form": -0.7,
+  "era": -0.8,
+  "light": 0.2,
+  "chroma": -0.6,
+  "energy": 0.1
+ },
+ "q-051": {
+  "warmth": -0.6,
+  "ornament": 0.7,
+  "form": -0.5,
+  "era": -0.8,
+  "light": -0.3,
+  "chroma": 0.5,
+  "energy": -0.2
+ },
+ "q-053": {
+  "warmth": -0.1,
+  "ornament": -0.7,
+  "form": 0.1,
+  "era": -0.7,
+  "light": -0.4,
+  "chroma": -0.8,
+  "energy": -0.7
+ },
+ "q-054": {
+  "warmth": -0.3,
+  "ornament": 0.4,
+  "form": -0.2,
+  "era": -0.7,
+  "light": -0.5,
+  "chroma": -0.4,
+  "energy": -0.4
+ },
+ "q-055": {
+  "warmth": -0.3,
+  "ornament": -0.3,
+  "form": 0.5,
+  "era": -0.4,
+  "light": 0.3,
+  "chroma": 0.2,
+  "energy": -0.4
+ },
+ "q-056": {
+  "warmth": 0.2,
+  "ornament": 0.1,
+  "form": 0.3,
+  "era": -0.4,
+  "light": 0.2,
+  "chroma": 0.3,
+  "energy": -0.2
+ },
+ "q-057": {
+  "warmth": 0.1,
+  "ornament": 0.4,
+  "form": 0.4,
+  "era": -0.5,
+  "light": 0.3,
+  "chroma": -0.4,
+  "energy": -0.5
+ },
+ "q-058": {
+  "warmth": 0.2,
+  "ornament": 0.9,
+  "form": -0.9,
+  "era": -0.7,
+  "light": 0.1,
+  "chroma": 0.6,
+  "energy": 0.7
+ },
+ "q-059": {
+  "warmth": 0,
+  "ornament": 0.9,
+  "form": -0.5,
+  "era": -0.7,
+  "light": 0.9,
+  "chroma": -1,
+  "energy": 0.4
+ },
+ "q-060": {
+  "warmth": 0.5,
+  "ornament": 1,
+  "form": -1,
+  "era": -0.7,
+  "light": -0.2,
+  "chroma": 0.5,
+  "energy": 0.6
+ },
+ "q-061": {
+  "warmth": 0,
+  "ornament": -0.6,
+  "form": -0.6,
+  "era": -0.8,
+  "light": 0.3,
+  "chroma": -0.8,
+  "energy": -0.4
+ },
+ "q-062": {
+  "warmth": 0.3,
+  "ornament": 0.1,
+  "form": 0.2,
+  "era": -0.8,
+  "light": -0.1,
+  "chroma": 0.6,
+  "energy": -0.4
+ },
+ "q-063": {
+  "warmth": -0.4,
+  "ornament": 0.6,
+  "form": -0.7,
+  "era": -0.8,
+  "light": 0.3,
+  "chroma": 0.3,
+  "energy": 0.9
+ },
+ "q-064": {
+  "warmth": 0.1,
+  "ornament": 0.8,
+  "form": -0.8,
+  "era": 0.6,
+  "light": 0.6,
+  "chroma": 0.8,
+  "energy": 0.8
+ },
+ "q-065": {
+  "warmth": 0.1,
+  "ornament": 0.3,
+  "form": -0.4,
+  "era": 0.6,
+  "light": 0.7,
+  "chroma": 0.8,
+  "energy": 0.2
+ },
+ "q-066": {
+  "warmth": 0.4,
+  "ornament": 0.6,
+  "form": -0.9,
+  "era": 0.5,
+  "light": -0.3,
+  "chroma": 0.5,
+  "energy": 0.5
+ },
+ "q-067": {
+  "warmth": -0.4,
+  "ornament": 0.1,
+  "form": -0.7,
+  "era": -0.9,
+  "light": -0.4,
+  "chroma": -0.6,
+  "energy": -0.4
+ },
+ "q-068": {
+  "warmth": 0.5,
+  "ornament": 0.4,
+  "form": -0.8,
+  "era": -0.9,
+  "light": 0.3,
+  "chroma": -0.1,
+  "energy": 0.1
+ },
+ "q-069": {
+  "warmth": 0.2,
+  "ornament": -0.3,
+  "form": -0.9,
+  "era": -0.9,
+  "light": -0.6,
+  "chroma": -0.2,
+  "energy": -0.6
+ },
+ "q-070": {
+  "warmth": 0.1,
+  "ornament": 0.2,
+  "form": -0.6,
+  "era": -0.8,
+  "light": 0.2,
+  "chroma": 0.5,
+  "energy": 0
+ },
+ "q-071": {
+  "warmth": -0.3,
+  "ornament": 0.3,
+  "form": 0.3,
+  "era": -0.8,
+  "light": 0.1,
+  "chroma": 0.2,
+  "energy": 0.6
+ },
+ "q-072": {
+  "warmth": -0.6,
+  "ornament": 0.2,
+  "form": -0.3,
+  "era": 0.5,
+  "light": 0.7,
+  "chroma": 0.2,
+  "energy": 0
+ },
+ "q-073": {
+  "warmth": 0,
+  "ornament": 0.4,
+  "form": 0.1,
+  "era": -0.7,
+  "light": -0.6,
+  "chroma": -0.9,
+  "energy": -0.7
+ },
+ "q-074": {
+  "warmth": 0.5,
+  "ornament": 0.9,
+  "form": 0.1,
+  "era": -0.8,
+  "light": -0.5,
+  "chroma": 0.2,
+  "energy": 0.1
+ },
+ "q-075": {
+  "warmth": 0.6,
+  "ornament": 0.8,
+  "form": -0.7,
+  "era": -0.6,
+  "light": 0.7,
+  "chroma": 0.1,
+  "energy": 0.4
+ },
+ "q-076": {
+  "warmth": 0.8,
+  "ornament": 0.8,
+  "form": -0.8,
+  "era": -0.6,
+  "light": 0.7,
+  "chroma": 0.6,
+  "energy": 0.4
+ },
+ "q-077": {
+  "warmth": 0.1,
+  "ornament": 0.4,
+  "form": -0.6,
+  "era": -0.5,
+  "light": 0.2,
+  "chroma": 0.4,
+  "energy": 0.2
+ },
+ "q-078": {
+  "warmth": 0.1,
+  "ornament": 0.6,
+  "form": -0.7,
+  "era": -0.6,
+  "light": 0.4,
+  "chroma": 0.3,
+  "energy": 0.3
+ },
+ "q-079": {
+  "warmth": 0.7,
+  "ornament": 0.2,
+  "form": 0.7,
+  "era": 0.8,
+  "light": 0.6,
+  "chroma": 0.4,
+  "energy": 0.1
+ },
+ "q-080": {
+  "warmth": -0.2,
+  "ornament": -0.9,
+  "form": -0.4,
+  "era": -0.7,
+  "light": -0.5,
+  "chroma": -0.9,
+  "energy": -0.9
+ },
+ "q-081": {
+  "warmth": 0.8,
+  "ornament": -0.6,
+  "form": -0.6,
+  "era": -0.7,
+  "light": -0.5,
+  "chroma": 0.5,
+  "energy": -0.6
+ },
+ "q-082": {
+  "warmth": -0.5,
+  "ornament": -0.6,
+  "form": -0.2,
+  "era": -0.9,
+  "light": -0.6,
+  "chroma": -0.4,
+  "energy": -0.8
+ },
+ "q-084": {
+  "warmth": -0.8,
+  "ornament": -0.2,
+  "form": 0.6,
+  "era": 0.1,
+  "light": 0.2,
+  "chroma": -0.8,
+  "energy": -0.3
+ }
+}

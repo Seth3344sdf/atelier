@@ -152,6 +152,10 @@ function BasicsStep({ s, onNext }: { s: Status; onNext: () => void }) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <StepHeader n={1} title="Tell us about your brand" blurb="Five questions, then a few uploads. At the end you'll get a taste profile and your first pack of 8 on-brand ads." />
+      <p className="mb-6 max-w-lg border-l border-border pl-4 text-sm leading-relaxed text-muted-foreground" data-testid="onboarding-quiz-offer">
+        Want to start with your own eye? The 60-second taste quiz gives you a personal taste profile, kept separate from the brand&apos;s.{" "}
+        <a href="/quiz?from=onboarding" className="text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">Take the quiz first</a>
+      </p>
       <div className="grid max-w-lg gap-4">
         <div className="grid gap-1.5"><Label htmlFor="brand">Brand name</Label><Input id="brand" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus /></div>
         <div className="grid gap-1.5"><Label htmlFor="site">Website <span className="font-normal text-muted-foreground">(optional)</span></Label><Input id="site" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="yourbrand.com" maxLength={300} /></div>

@@ -13,6 +13,12 @@ export type SizePresetId =
   | "display_300x250"
   | "display_728x90"
   | "display_160x600"
+  | "ecom_store_hero"
+  | "ecom_collection_banner"
+  | "ecom_product_square"
+  | "ecom_marketplace_main"
+  | "email_header"
+  | "web_hero"
   | "custom";
 
 export interface SizePreset {
@@ -39,6 +45,12 @@ export const SIZE_PRESETS: readonly SizePreset[] = [
   { id: "display_300x250", label: "Display 300×250", platform: "display", width: 300, height: 250, social: false },
   { id: "display_728x90", label: "Display 728×90", platform: "display", width: 728, height: 90, social: false },
   { id: "display_160x600", label: "Display 160×600", platform: "display", width: 160, height: 600, social: false },
+  { id: "ecom_store_hero", label: "Store hero", platform: "ecommerce", width: 1920, height: 1080, social: false },
+  { id: "ecom_collection_banner", label: "Collection banner", platform: "ecommerce", width: 2000, height: 600, social: false },
+  { id: "ecom_product_square", label: "Product square", platform: "ecommerce", width: 2048, height: 2048, social: false },
+  { id: "ecom_marketplace_main", label: "Marketplace main image", platform: "ecommerce", width: 2000, height: 2000, social: false },
+  { id: "email_header", label: "Email header", platform: "email", width: 1200, height: 400, social: false },
+  { id: "web_hero", label: "Website hero", platform: "web", width: 2400, height: 1200, social: false },
 ] as const;
 
 export const SOCIAL_PRESET_IDS: SizePresetId[] = SIZE_PRESETS.filter((p) => p.social).map((p) => p.id);
@@ -229,6 +241,9 @@ export const CHANNELS = {
   pinterest: { label: "Pinterest", presets: ["pinterest_pin"] },
   youtube: { label: "YouTube", presets: ["youtube_thumb"] },
   display: { label: "Display ads", presets: ["display_300x250", "display_728x90", "display_160x600"] },
+  ecommerce: { label: "Ecommerce", presets: ["ecom_store_hero", "ecom_collection_banner", "ecom_product_square", "ecom_marketplace_main", "email_header"] },
+  website: { label: "Website", presets: ["web_hero"] },
+  email: { label: "Email", presets: ["email_header"] },
 } as const satisfies Record<string, { label: string; presets: readonly SizePresetId[] }>;
 export type ChannelId = keyof typeof CHANNELS;
 export const CHANNEL_IDS = Object.keys(CHANNELS) as ChannelId[];
@@ -246,4 +261,43 @@ export function presetsForChannels(channels: readonly string[]): SizePresetId[] 
 export function campaignGenerationPreset(channels: readonly string[]): SizePresetId {
   const first = channels.map((c) => CHANNELS[c as ChannelId]).find(Boolean);
   return first?.presets[0] ?? "ig_post";
+}
+
+/**
+ * Safe areas: the share of each edge to keep clear of the subject, logo and text, because the
+ * platform covers or crops it. Fractions of the frame (0.14 = 14% of the height or width).
+ * Formats without an entry have no platform overlay; `safeArea` then returns a small even margin.
+ */
+export interface SafeArea {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+  /** Why, in a few words, for the people placing type. */
+  note: string;
+}
+
+export const SAFE_AREAS: Partial<Record<SizePresetId, SafeArea>> = {
+  story: { top: 0.14, right: 0.05, bottom: 0.2, left: 0.05, note: "Profile bar at the top, caption and buttons at the bottom" },
+  pinterest_pin: { top: 0.05, right: 0.05, bottom: 0.12, left: 0.05, note: "Title overlay and buttons at the bottom" },
+  youtube_thumb: { top: 0.05, right: 0.14, bottom: 0.14, left: 0.05, note: "Duration badge sits bottom right" },
+  ecom_store_hero: { top: 0.1, right: 0.12, bottom: 0.1, left: 0.12, note: "Sides crop on narrow screens; headline and button sit over the image" },
+  ecom_collection_banner: { top: 0.08, right: 0.15, bottom: 0.08, left: 0.15, note: "Sides crop on phones" },
+  ecom_marketplace_main: { top: 0.075, right: 0.075, bottom: 0.075, left: 0.075, note: "Product fills about 85% of the frame on a plain background" },
+  email_header: { top: 0.08, right: 0.06, bottom: 0.08, left: 0.06, note: "Some inboxes round the corners and trim the edges" },
+  web_hero: { top: 0.1, right: 0.15, bottom: 0.1, left: 0.15, note: "Sides crop on narrow screens; navigation overlaps the top" },
+};
+
+const DEFAULT_SAFE_AREA: SafeArea = { top: 0.05, right: 0.05, bottom: 0.05, left: 0.05, note: "A small even margin" };
+
+export function safeArea(presetId: string): SafeArea {
+  return SAFE_AREAS[presetId as SizePresetId] ?? DEFAULT_SAFE_AREA;
+}
+
+/** The safe area of a preset in pixels: the rectangle that stays visible and uncovered. */
+export function safeRect(presetId: string, width: number, height: number): Box {
+  const s = safeArea(presetId);
+  const x = Math.round(width * s.left);
+  const y = Math.round(height * s.top);
+  return { x, y, width: Math.round(width * (1 - s.left - s.right)), height: Math.round(height * (1 - s.top - s.bottom)) };
 }

@@ -49,8 +49,8 @@ export default function Landing() {
           </p>
           <div className="flex flex-wrap items-center gap-6">
             <Link href="/login" className={buttonVariants({ variant: "accent", size: "lg" })}>Start free</Link>
-            <Link href="/pricing" className="flex items-center gap-1.5 text-[15px] text-ink underline decoration-ink/30 underline-offset-[6px] hover:decoration-ink">
-              See pricing <ArrowRight className="size-4" />
+            <Link href="/quiz" data-testid="landing-quiz-cta" className="flex items-center gap-1.5 text-[15px] text-ink underline decoration-ink/30 underline-offset-[6px] hover:decoration-ink">
+              Find your taste in 60 seconds <ArrowRight className="size-4" />
             </Link>
           </div>
         </div>

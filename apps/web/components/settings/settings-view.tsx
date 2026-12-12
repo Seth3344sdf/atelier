@@ -7,11 +7,15 @@ import { BrandTab } from "./brand-tab";
 import { MembersTab } from "./members-tab";
 import { BillingTab } from "./billing-tab";
 import { ExtensionTab } from "./extension-tab";
+import { ClientsTab } from "@/components/agency/clients-tab";
+import { PoliciesTab } from "@/components/agency/policies-tab";
 
 const TABS = [
   { id: "general", label: "General" },
   { id: "brand", label: "Brand kit" },
   { id: "members", label: "Members" },
+  { id: "clients", label: "Clients" },
+  { id: "policies", label: "Policies" },
   { id: "billing", label: "Billing" },
   { id: "extension", label: "Extension" },
 ] as const;
@@ -26,7 +30,7 @@ export function SettingsView() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-8">
-      <PageHeader title="Settings" description="Workspace, brand kit, people, billing and the browser extension." />
+      <PageHeader title="Settings" description="Workspace, brand kit, people, clients, policies, billing and the browser extension." />
       <div role="tablist" aria-label="Settings sections" className="mt-6 flex gap-1 overflow-x-auto border-b">
         {TABS.map((t) => (
           <button
@@ -49,6 +53,8 @@ export function SettingsView() {
         {tab === "general" && <GeneralTab />}
         {tab === "brand" && <BrandTab />}
         {tab === "members" && <MembersTab />}
+        {tab === "clients" && <ClientsTab />}
+        {tab === "policies" && <PoliciesTab />}
         {tab === "billing" && <BillingTab />}
         {tab === "extension" && <ExtensionTab />}
       </div>

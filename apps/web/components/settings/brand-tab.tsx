@@ -1,7 +1,7 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import type { SeedMeter as Meter } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,9 @@ import { Dropzone, uploadFiles } from "@/components/library/upload-dialog";
 import { AssetPicker, type PickedAsset } from "@/components/studio/asset-picker";
 import { ColorsEditor, FontsEditor, ListEditor, type KitColor, type KitFont } from "@/components/brand/kit-editors";
 import { SeedMeter } from "@/components/onboarding/seed-meter";
+import { BrandRules } from "@/components/agency/brand-rules";
+import { KitFiles } from "@/components/agency/kit-files";
+import { PastCampaigns } from "@/components/agency/past-campaigns";
 
 interface KitResponse {
   kit: {
@@ -51,6 +54,20 @@ export function BrandTab() {
   useEffect(() => {
     if (q.data && !draft) setDraft(toDraft(q.data));
   }, [q.data, draft]);
+  // Rejected examples added under "More brand material" become never-examples on the server straight away:
+  // bring any the form has not seen yet into the unsaved draft, so "Save brand kit" does not drop them.
+  const seenNever = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!q.data) return;
+    const server = q.data.never_examples;
+    if (seenNever.current === null) {
+      seenNever.current = new Set(server.map((n) => n.id));
+      return;
+    }
+    const fresh = server.filter((n) => !seenNever.current!.has(n.id));
+    for (const n of server) seenNever.current.add(n.id);
+    if (fresh.length) setDraft((d) => (d ? { ...d, never: [...d.never, ...fresh.filter((n) => !d.never.some((x) => x.id === n.id))] } : d));
+  }, [q.data]);
 
   if (q.isLoading || (q.data && !draft)) return <Skeleton className="h-96" />;
   if (q.error || !q.data || !draft) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
@@ -204,6 +221,10 @@ export function BrandTab() {
           <Button onClick={save} loading={saving} data-testid="save-kit" className="shadow-lg">Save brand kit</Button>
         </div>
       )}
+
+      <BrandRules />
+      <KitFiles />
+      <Card className="p-6"><PastCampaigns compact /></Card>
 
       <AssetPicker
         open={picking}

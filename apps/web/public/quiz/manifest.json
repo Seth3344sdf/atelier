@@ -1,0 +1,3870 @@
+[
+ {
+  "id": "q-001",
+  "src": "/quiz/q-001.jpg",
+  "small": "/quiz/q-001-s.jpg",
+  "width": 1003,
+  "height": 1200,
+  "domain": "interiors",
+  "title": "Interior with a Woman Seen from Behind",
+  "creator": "Vilhelm Hammershøi",
+  "year": "1904",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/2679809",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/5/56/Vilhelm_Hammershoi_-_Interieur_mit_Rueckenansicht_einer_Frau_-_1903-1904_-_Randers_Kunstmuseum.jpg",
+  "axes": {
+   "warmth": -0.3,
+   "ornament": -0.7,
+   "form": 0.3,
+   "era": -0.7,
+   "light": -0.5,
+   "chroma": -0.8,
+   "energy": -0.9
+  },
+  "palette": [
+   {
+    "hex": "#6a666c",
+    "proportion": 0.342
+   },
+   {
+    "hex": "#464044",
+    "proportion": 0.308
+   },
+   {
+    "hex": "#1e181a",
+    "proportion": 0.292
+   },
+   {
+    "hex": "#8e8881",
+    "proportion": 0.059
+   }
+  ],
+  "alt": "Interior with a Woman Seen from Behind, Vilhelm Hammershøi, 1904"
+ },
+ {
+  "id": "q-002",
+  "src": "/quiz/q-002.jpg",
+  "small": "/quiz/q-002-s.jpg",
+  "width": 1027,
+  "height": 1200,
+  "domain": "interiors",
+  "title": "Interior, Strandgade 30",
+  "creator": "Vilhelm Hammershøi",
+  "year": "1900",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/84283958",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/1/19/Vilhelm_Hammersh%C3%B8i%2C_Interi%C3%B8r_fra_Strandgade_30%2C_1900.jpg",
+  "axes": {
+   "warmth": -0.2,
+   "ornament": -0.7,
+   "form": 0.4,
+   "era": -0.7,
+   "light": 0.2,
+   "chroma": -0.9,
+   "energy": -0.8
+  },
+  "palette": [
+   {
+    "hex": "#655e5a",
+    "proportion": 0.327
+   },
+   {
+    "hex": "#413c39",
+    "proportion": 0.27
+   },
+   {
+    "hex": "#211e1e",
+    "proportion": 0.185
+   },
+   {
+    "hex": "#948a84",
+    "proportion": 0.128
+   },
+   {
+    "hex": "#c9bbb1",
+    "proportion": 0.089
+   }
+  ],
+  "alt": "Interior, Strandgade 30, Vilhelm Hammershøi, 1900"
+ },
+ {
+  "id": "q-003",
+  "src": "/quiz/q-003.jpg",
+  "small": "/quiz/q-003-s.jpg",
+  "width": 929,
+  "height": 1200,
+  "domain": "interiors",
+  "title": "Interior with a Bust",
+  "creator": "Vilhelm Hammershøi",
+  "year": "c. 1900",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/154132790",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Vilhelm_Hammersh%C3%B8i_-_Interior_with_a_Bust.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": -0.7,
+   "form": 0.6,
+   "era": -0.6,
+   "light": -0.6,
+   "chroma": -0.6,
+   "energy": -0.9
+  },
+  "palette": [
+   {
+    "hex": "#aca891",
+    "proportion": 0.27
+   },
+   {
+    "hex": "#918b77",
+    "proportion": 0.258
+   },
+   {
+    "hex": "#6e6a5c",
+    "proportion": 0.188
+   },
+   {
+    "hex": "#c8c4a8",
+    "proportion": 0.188
+   },
+   {
+    "hex": "#5f4d32",
+    "proportion": 0.052
+   },
+   {
+    "hex": "#746236",
+    "proportion": 0.044
+   }
+  ],
+  "alt": "Interior with a Bust, Vilhelm Hammershøi, c. 1900"
+ },
+ {
+  "id": "q-004",
+  "src": "/quiz/q-004.jpg",
+  "small": "/quiz/q-004-s.jpg",
+  "width": 1200,
+  "height": 817,
+  "domain": "interiors",
+  "title": "Lazy Nook (Lathörnet)",
+  "creator": "Carl Larsson",
+  "year": "1894",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/10323717",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/4/47/Carl_Larsson-Lath%C3%B6rnet.jpg",
+  "axes": {
+   "warmth": 0.3,
+   "ornament": 0.6,
+   "form": -0.1,
+   "era": -0.7,
+   "light": -0.6,
+   "chroma": 0.1,
+   "energy": 0.1
+  },
+  "palette": [
+   {
+    "hex": "#d0b296",
+    "proportion": 0.408
+   },
+   {
+    "hex": "#b0987e",
+    "proportion": 0.277
+   },
+   {
+    "hex": "#8b7764",
+    "proportion": 0.123
+   },
+   {
+    "hex": "#a49d94",
+    "proportion": 0.114
+   },
+   {
+    "hex": "#5a504b",
+    "proportion": 0.042
+   },
+   {
+    "hex": "#ad7c56",
+    "proportion": 0.036
+   }
+  ],
+  "alt": "Lazy Nook (Lathörnet), Carl Larsson, 1894"
+ },
+ {
+  "id": "q-005",
+  "src": "/quiz/q-005.jpg",
+  "small": "/quiz/q-005-s.jpg",
+  "width": 1200,
+  "height": 785,
+  "domain": "interiors",
+  "title": "The Dining Room, from A Home",
+  "creator": "Carl Larsson",
+  "year": "1899",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/15776362",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Carl_Larsson_-_Matsalen_-_Ett_hem_-_1899.tiff",
+  "axes": {
+   "warmth": 0.3,
+   "ornament": 0.4,
+   "form": 0.3,
+   "era": -0.7,
+   "light": -0.6,
+   "chroma": 0.4,
+   "energy": -0.2
+  },
+  "palette": [
+   {
+    "hex": "#ebe6da",
+    "proportion": 0.361
+   },
+   {
+    "hex": "#8fb2a6",
+    "proportion": 0.204
+   },
+   {
+    "hex": "#e2d4ab",
+    "proportion": 0.169
+   },
+   {
+    "hex": "#b5b49e",
+    "proportion": 0.133
+   },
+   {
+    "hex": "#d9ad77",
+    "proportion": 0.081
+   },
+   {
+    "hex": "#e38d4a",
+    "proportion": 0.052
+   }
+  ],
+  "alt": "The Dining Room, from A Home, Carl Larsson, 1899"
+ },
+ {
+  "id": "q-006",
+  "src": "/quiz/q-006.jpg",
+  "small": "/quiz/q-006-s.jpg",
+  "width": 1200,
+  "height": 934,
+  "domain": "interiors",
+  "title": "Modern Diner, Pawtucket, Rhode Island",
+  "creator": "Carol M. Highsmith",
+  "year": "1980–2006",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/52077504",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Modern_diner%2C_Pawtucket%2C_Rhode_Island_LCCN2011630228.tif",
+  "axes": {
+   "warmth": 0.2,
+   "ornament": 0.4,
+   "form": 0.6,
+   "era": 0.2,
+   "light": 0.3,
+   "chroma": 0.3,
+   "energy": 0.4
+  },
+  "palette": [
+   {
+    "hex": "#a49b91",
+    "proportion": 0.298
+   },
+   {
+    "hex": "#d0cac7",
+    "proportion": 0.254
+   },
+   {
+    "hex": "#191414",
+    "proportion": 0.141
+   },
+   {
+    "hex": "#6d6a66",
+    "proportion": 0.128
+   },
+   {
+    "hex": "#56463d",
+    "proportion": 0.109
+   },
+   {
+    "hex": "#431918",
+    "proportion": 0.07
+   }
+  ],
+  "alt": "Modern Diner, Pawtucket, Rhode Island, Carol M. Highsmith, 1980–2006"
+ },
+ {
+  "id": "q-007",
+  "src": "/quiz/q-007.jpg",
+  "small": "/quiz/q-007-s.jpg",
+  "width": 1200,
+  "height": 902,
+  "domain": "interiors",
+  "title": "Twin Palms Estate, Palm Springs",
+  "creator": "Carol M. Highsmith",
+  "year": "2013",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/51125776",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Frank_Sinatra%27s_Twin_Palms_Estate%2C_a_spectacular_example_of_mid-century_architecture_in_the_heart_of_Palm_Springs%2C_California_LCCN2013635062.tif",
+  "axes": {
+   "warmth": 0.3,
+   "ornament": -0.4,
+   "form": 0.6,
+   "era": 0.4,
+   "light": 0.7,
+   "chroma": 0.6,
+   "energy": -0.3
+  },
+  "palette": [
+   {
+    "hex": "#a7becf",
+    "proportion": 0.316
+   },
+   {
+    "hex": "#e4c6ac",
+    "proportion": 0.244
+   },
+   {
+    "hex": "#a6907b",
+    "proportion": 0.174
+   },
+   {
+    "hex": "#75664d",
+    "proportion": 0.132
+   },
+   {
+    "hex": "#3b3a30",
+    "proportion": 0.092
+   },
+   {
+    "hex": "#7d7139",
+    "proportion": 0.042
+   }
+  ],
+  "alt": "Twin Palms Estate, Palm Springs, Carol M. Highsmith, 2013"
+ },
+ {
+  "id": "q-008",
+  "src": "/quiz/q-008.jpg",
+  "small": "/quiz/q-008-s.jpg",
+  "width": 1200,
+  "height": 824,
+  "domain": "interiors",
+  "title": "Shaker Meeting House, Hancock, Massachusetts",
+  "creator": "William F. Winter Jr., Historic American Buildings Survey",
+  "year": "1930s",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/34098010",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Historic_American_Buildings_Survey_William_F._Winter%2C_Jr.%2C_Photographer_1931_INTERIOR_OF_MEETING_ROOM_-_Shaker_Meetinghouse_%28first%29%2C_U.S._Route_20%2C_Hancock%2C_Berkshire_County%2C_MA_HABS_MASS%2C2-HANC%2C15-2.tif",
+  "axes": {
+   "warmth": 0,
+   "ornament": -0.8,
+   "form": 0.7,
+   "era": -0.6,
+   "light": -0.3,
+   "chroma": -1,
+   "energy": -0.7
+  },
+  "palette": [
+   {
+    "hex": "#747474",
+    "proportion": 0.301
+   },
+   {
+    "hex": "#999999",
+    "proportion": 0.24
+   },
+   {
+    "hex": "#575757",
+    "proportion": 0.185
+   },
+   {
+    "hex": "#333333",
+    "proportion": 0.114
+   },
+   {
+    "hex": "#191919",
+    "proportion": 0.09
+   },
+   {
+    "hex": "#c6c6c6",
+    "proportion": 0.07
+   }
+  ],
+  "alt": "Shaker Meeting House, Hancock, Massachusetts, William F. Winter Jr., Historic American Buildings Survey, 1930s"
+ },
+ {
+  "id": "q-009",
+  "src": "/quiz/q-009.jpg",
+  "small": "/quiz/q-009-s.jpg",
+  "width": 1200,
+  "height": 957,
+  "domain": "interiors",
+  "title": "Round Stone Barn, Hancock Shaker Village",
+  "creator": "Elmer R. Pearson, Historic American Buildings Survey",
+  "year": "20th century",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/34097749",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Historic_American_Buildings_Survey_Elmer_R._Pearson%2C_Photographer_1970_INTERIOR_CENTER_AIR_SHAFT_-_Shaker_Church_Family_Round_Barn%2C_U.S._Route_20%2C_Hancock%2C_Berkshire_County%2C_MA_HABS_MASS%2C2-HANC%2C9-22.tif",
+  "axes": {
+   "warmth": 0,
+   "ornament": 0.4,
+   "form": 0.8,
+   "era": -0.3,
+   "light": 0.9,
+   "chroma": -1,
+   "energy": 0.8
+  },
+  "palette": [
+   {
+    "hex": "#151515",
+    "proportion": 0.412
+   },
+   {
+    "hex": "#313131",
+    "proportion": 0.297
+   },
+   {
+    "hex": "#525252",
+    "proportion": 0.174
+   },
+   {
+    "hex": "#7b7b7b",
+    "proportion": 0.085
+   },
+   {
+    "hex": "#a3a3a3",
+    "proportion": 0.022
+   },
+   {
+    "hex": "#cfcfcf",
+    "proportion": 0.009
+   }
+  ],
+  "alt": "Round Stone Barn, Hancock Shaker Village, Elmer R. Pearson, Historic American Buildings Survey, 20th century"
+ },
+ {
+  "id": "q-010",
+  "src": "/quiz/q-010.jpg",
+  "small": "/quiz/q-010-s.jpg",
+  "width": 951,
+  "height": 1200,
+  "domain": "interiors",
+  "title": "Salon of a Financier, Paris",
+  "creator": "Eugène Atget",
+  "year": "1910",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/64881894",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Atget%2C_Eug%C3%A8ne_-_Interieurs%2C_Salon_eines_Finanzmanns_%28Zeno_Fotografie%29.jpg",
+  "axes": {
+   "warmth": 0.4,
+   "ornament": 1,
+   "form": -0.6,
+   "era": -0.9,
+   "light": -0.4,
+   "chroma": -0.7,
+   "energy": 0.3
+  },
+  "palette": [
+   {
+    "hex": "#58443f",
+    "proportion": 0.216
+   },
+   {
+    "hex": "#c0b5ae",
+    "proportion": 0.212
+   },
+   {
+    "hex": "#8d7d77",
+    "proportion": 0.152
+   },
+   {
+    "hex": "#705e58",
+    "proportion": 0.141
+   },
+   {
+    "hex": "#aa9c96",
+    "proportion": 0.14
+   },
+   {
+    "hex": "#d0c6c0",
+    "proportion": 0.139
+   }
+  ],
+  "alt": "Salon of a Financier, Paris, Eugène Atget, 1910"
+ },
+ {
+  "id": "q-012",
+  "src": "/quiz/q-012.jpg",
+  "small": "/quiz/q-012-s.jpg",
+  "width": 1200,
+  "height": 1200,
+  "domain": "interiors",
+  "title": "The Cupola of the International Space Station",
+  "creator": "NASA",
+  "year": "2011",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/12833777",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/0/0f/ISS-26_Cupola_with_robotic_workstation.jpg",
+  "axes": {
+   "warmth": -0.4,
+   "ornament": 0.8,
+   "form": 0.6,
+   "era": 0.9,
+   "light": 0.6,
+   "chroma": 0.1,
+   "energy": 0.6
+  },
+  "palette": [
+   {
+    "hex": "#0b0c0d",
+    "proportion": 0.656
+   },
+   {
+    "hex": "#2b2927",
+    "proportion": 0.199
+   },
+   {
+    "hex": "#554e48",
+    "proportion": 0.084
+   },
+   {
+    "hex": "#83868e",
+    "proportion": 0.036
+   },
+   {
+    "hex": "#cbced0",
+    "proportion": 0.019
+   },
+   {
+    "hex": "#5677af",
+    "proportion": 0.006
+   }
+  ],
+  "alt": "The Cupola of the International Space Station, NASA, 2011"
+ },
+ {
+  "id": "q-013",
+  "src": "/quiz/q-013.jpg",
+  "small": "/quiz/q-013-s.jpg",
+  "width": 926,
+  "height": 1200,
+  "domain": "photography",
+  "title": "Acanthus mollis",
+  "creator": "Karl Blossfeldt",
+  "year": "1928",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/63894928",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/9/98/Karl_Blossfeldt._Acanthus_mollis%2C_1928.jpg",
+  "axes": {
+   "warmth": 0.3,
+   "ornament": 0.6,
+   "form": -0.5,
+   "era": -0.7,
+   "light": 0.2,
+   "chroma": -0.8,
+   "energy": 0.2
+  },
+  "palette": [
+   {
+    "hex": "#e3d7c5",
+    "proportion": 0.442
+   },
+   {
+    "hex": "#d6c9b8",
+    "proportion": 0.25
+   },
+   {
+    "hex": "#9b9080",
+    "proportion": 0.12
+   },
+   {
+    "hex": "#2d231c",
+    "proportion": 0.097
+   },
+   {
+    "hex": "#665b4d",
+    "proportion": 0.091
+   }
+  ],
+  "alt": "Acanthus mollis, Karl Blossfeldt, 1928"
+ },
+ {
+  "id": "q-014",
+  "src": "/quiz/q-014.jpg",
+  "small": "/quiz/q-014-s.jpg",
+  "width": 943,
+  "height": 1200,
+  "domain": "photography",
+  "title": "Cucurbita (pumpkin tendrils)",
+  "creator": "Karl Blossfeldt",
+  "year": "1928",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/63894927",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/7/78/Karl_Blossfeldt._Cucurbita%2C_1928.jpg",
+  "axes": {
+   "warmth": 0.3,
+   "ornament": 0.2,
+   "form": -0.9,
+   "era": -0.7,
+   "light": 0.2,
+   "chroma": -0.8,
+   "energy": 0.4
+  },
+  "palette": [
+   {
+    "hex": "#eae0ce",
+    "proportion": 0.698
+   },
+   {
+    "hex": "#5c5044",
+    "proportion": 0.089
+   },
+   {
+    "hex": "#877b6c",
+    "proportion": 0.074
+   },
+   {
+    "hex": "#33281f",
+    "proportion": 0.071
+   },
+   {
+    "hex": "#b6ab9a",
+    "proportion": 0.068
+   }
+  ],
+  "alt": "Cucurbita (pumpkin tendrils), Karl Blossfeldt, 1928"
+ },
+ {
+  "id": "q-015",
+  "src": "/quiz/q-015.jpg",
+  "small": "/quiz/q-015-s.jpg",
+  "width": 930,
+  "height": 1200,
+  "domain": "photography",
+  "title": "Ferns, specimen of cyanotype",
+  "creator": "Anna Atkins",
+  "year": "1840s",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/80950146",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Anna_Atkins%2C_Ferns._Specimen_of_Cyanotype%2C_1840s%2C_NGA_136477.jpg",
+  "axes": {
+   "warmth": -0.9,
+   "ornament": 0.6,
+   "form": -0.9,
+   "era": -0.9,
+   "light": -0.3,
+   "chroma": 0.3,
+   "energy": 0.2
+  },
+  "palette": [
+   {
+    "hex": "#394e6e",
+    "proportion": 0.427
+   },
+   {
+    "hex": "#657888",
+    "proportion": 0.21
+   },
+   {
+    "hex": "#7a8b92",
+    "proportion": 0.188
+   },
+   {
+    "hex": "#4f637b",
+    "proportion": 0.176
+   }
+  ],
+  "alt": "Ferns, specimen of cyanotype, Anna Atkins, 1840s"
+ },
+ {
+  "id": "q-016",
+  "src": "/quiz/q-016.jpg",
+  "small": "/quiz/q-016-s.jpg",
+  "width": 953,
+  "height": 1200,
+  "domain": "photography",
+  "title": "The Steerage",
+  "creator": "Alfred Stieglitz",
+  "year": "1907",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/22622285",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Alfred_Stieglitz_-_The_Steerage_-_Google_Art_Project%2C_from_Getty.jpg",
+  "axes": {
+   "warmth": 0.3,
+   "ornament": 0.6,
+   "form": 0.2,
+   "era": -0.8,
+   "light": 0.1,
+   "chroma": -0.8,
+   "energy": 0.6
+  },
+  "palette": [
+   {
+    "hex": "#68594c",
+    "proportion": 0.38
+   },
+   {
+    "hex": "#3f362d",
+    "proportion": 0.336
+   },
+   {
+    "hex": "#907c69",
+    "proportion": 0.214
+   },
+   {
+    "hex": "#dac3a5",
+    "proportion": 0.069
+   }
+  ],
+  "alt": "The Steerage, Alfred Stieglitz, 1907"
+ },
+ {
+  "id": "q-017",
+  "src": "/quiz/q-017.jpg",
+  "small": "/quiz/q-017-s.jpg",
+  "width": 1200,
+  "height": 985,
+  "domain": "photography",
+  "title": "Cathedral Rock, Yosemite",
+  "creator": "Carleton Watkins",
+  "year": "c. 1865",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/152966231",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/8/81/Cathedral_Rock%2C_Yosemite_by_Carleton_Watkins%2C_edit.jpg",
+  "axes": {
+   "warmth": 0,
+   "ornament": -0.1,
+   "form": -0.6,
+   "era": -0.9,
+   "light": -0.4,
+   "chroma": -1,
+   "energy": -0.6
+  },
+  "palette": [
+   {
+    "hex": "#d2d2d2",
+    "proportion": 0.381
+   },
+   {
+    "hex": "#b0b0b0",
+    "proportion": 0.22
+   },
+   {
+    "hex": "#5a5a5a",
+    "proportion": 0.117
+   },
+   {
+    "hex": "#848484",
+    "proportion": 0.11
+   },
+   {
+    "hex": "#383838",
+    "proportion": 0.099
+   },
+   {
+    "hex": "#171717",
+    "proportion": 0.072
+   }
+  ],
+  "alt": "Cathedral Rock, Yosemite, Carleton Watkins, c. 1865"
+ },
+ {
+  "id": "q-018",
+  "src": "/quiz/q-018.jpg",
+  "small": "/quiz/q-018-s.jpg",
+  "width": 1200,
+  "height": 961,
+  "domain": "photography",
+  "title": "The Tetons and the Snake River",
+  "creator": "Ansel Adams",
+  "year": "1942",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/118192",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/2/21/Adams_The_Tetons_and_the_Snake_River.jpg",
+  "axes": {
+   "warmth": 0,
+   "ornament": 0.2,
+   "form": -0.7,
+   "era": -0.5,
+   "light": 0.8,
+   "chroma": -1,
+   "energy": 0.2
+  },
+  "palette": [
+   {
+    "hex": "#131313",
+    "proportion": 0.268
+   },
+   {
+    "hex": "#2d2d2d",
+    "proportion": 0.221
+   },
+   {
+    "hex": "#484848",
+    "proportion": 0.191
+   },
+   {
+    "hex": "#6d6d6d",
+    "proportion": 0.145
+   },
+   {
+    "hex": "#959595",
+    "proportion": 0.093
+   },
+   {
+    "hex": "#bfbfbf",
+    "proportion": 0.081
+   }
+  ],
+  "alt": "The Tetons and the Snake River, Ansel Adams, 1942"
+ },
+ {
+  "id": "q-019",
+  "src": "/quiz/q-019.jpg",
+  "small": "/quiz/q-019-s.jpg",
+  "width": 949,
+  "height": 1200,
+  "domain": "photography",
+  "title": "Seventh Avenue Looking South from 35th Street",
+  "creator": "Berenice Abbott",
+  "year": "1935",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/52629497",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Seventh_Avenue_looking_south_from_35th_Street%2C_Manhattan_%28NYPL_b13668355-482802%29.jpg",
+  "axes": {
+   "warmth": 0,
+   "ornament": 0.4,
+   "form": 0.8,
+   "era": -0.4,
+   "light": 0.9,
+   "chroma": -1,
+   "energy": 0.3
+  },
+  "palette": [
+   {
+    "hex": "#322b24",
+    "proportion": 0.544
+   },
+   {
+    "hex": "#463e32",
+    "proportion": 0.207
+   },
+   {
+    "hex": "#7d7364",
+    "proportion": 0.133
+   },
+   {
+    "hex": "#c3baac",
+    "proportion": 0.115
+   }
+  ],
+  "alt": "Seventh Avenue Looking South from 35th Street, Berenice Abbott, 1935"
+ },
+ {
+  "id": "q-020",
+  "src": "/quiz/q-020.jpg",
+  "small": "/quiz/q-020-s.jpg",
+  "width": 1200,
+  "height": 960,
+  "domain": "photography",
+  "title": "Icarus, Empire State Building",
+  "creator": "Lewis Hine",
+  "year": "1930",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/60426546",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Icarus%2C_Empire_State_Building_MET_DT1655.jpg",
+  "axes": {
+   "warmth": 0,
+   "ornament": -0.2,
+   "form": 0,
+   "era": -0.5,
+   "light": 0,
+   "chroma": -1,
+   "energy": 0.6
+  },
+  "palette": [
+   {
+    "hex": "#d7cec7",
+    "proportion": 0.354
+   },
+   {
+    "hex": "#9c9792",
+    "proportion": 0.237
+   },
+   {
+    "hex": "#beb6af",
+    "proportion": 0.232
+   },
+   {
+    "hex": "#75716c",
+    "proportion": 0.108
+   },
+   {
+    "hex": "#45413d",
+    "proportion": 0.069
+   }
+  ],
+  "alt": "Icarus, Empire State Building, Lewis Hine, 1930"
+ },
+ {
+  "id": "q-021",
+  "src": "/quiz/q-021.jpg",
+  "small": "/quiz/q-021-s.jpg",
+  "width": 1200,
+  "height": 1200,
+  "domain": "photography",
+  "title": "Bruce McCandless II on the first untethered spacewalk",
+  "creator": "NASA",
+  "year": "1984",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/48209",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/9/91/Bruce_McCandless_II_during_EVA_in_1984.jpg",
+  "axes": {
+   "warmth": -0.7,
+   "ornament": -0.5,
+   "form": 0,
+   "era": 0.9,
+   "light": 0.8,
+   "chroma": 0.3,
+   "energy": -0.3
+  },
+  "palette": [
+   {
+    "hex": "#030209",
+    "proportion": 0.398
+   },
+   {
+    "hex": "#8992d5",
+    "proportion": 0.362
+   },
+   {
+    "hex": "#bab9cc",
+    "proportion": 0.178
+   },
+   {
+    "hex": "#31234d",
+    "proportion": 0.062
+   }
+  ],
+  "alt": "Bruce McCandless II on the first untethered spacewalk, NASA, 1984"
+ },
+ {
+  "id": "q-022",
+  "src": "/quiz/q-022.jpg",
+  "small": "/quiz/q-022-s.jpg",
+  "width": 1200,
+  "height": 797,
+  "domain": "photography",
+  "title": "Spacewalk outside the International Space Station, STS-130",
+  "creator": "NASA",
+  "year": "2010",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/9501141",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/a/a8/STS-130_EVA3_Nicholas_Patrick_1.jpg",
+  "axes": {
+   "warmth": -0.7,
+   "ornament": 0.1,
+   "form": 0.3,
+   "era": 0.8,
+   "light": 0.6,
+   "chroma": 0.1,
+   "energy": 0.3
+  },
+  "palette": [
+   {
+    "hex": "#d5d9e0",
+    "proportion": 0.376
+   },
+   {
+    "hex": "#0d0d10",
+    "proportion": 0.268
+   },
+   {
+    "hex": "#696765",
+    "proportion": 0.192
+   },
+   {
+    "hex": "#749ac5",
+    "proportion": 0.147
+   },
+   {
+    "hex": "#27436a",
+    "proportion": 0.017
+   }
+  ],
+  "alt": "Spacewalk outside the International Space Station, STS-130, NASA, 2010"
+ },
+ {
+  "id": "q-023",
+  "src": "/quiz/q-023.jpg",
+  "small": "/quiz/q-023-s.jpg",
+  "width": 1200,
+  "height": 799,
+  "domain": "photography",
+  "title": "Star trails from the International Space Station",
+  "creator": "Don Pettit, NASA",
+  "year": "2012",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/21969565",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/f/f2/International_Space_Station_star_trails_-_JSC2012E039800.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.5,
+   "form": 0.6,
+   "era": 0.9,
+   "light": 0.5,
+   "chroma": 0.3,
+   "energy": 0.9
+  },
+  "palette": [
+   {
+    "hex": "#1e1817",
+    "proportion": 0.397
+   },
+   {
+    "hex": "#2c354f",
+    "proportion": 0.269
+   },
+   {
+    "hex": "#65546a",
+    "proportion": 0.128
+   },
+   {
+    "hex": "#554033",
+    "proportion": 0.119
+   },
+   {
+    "hex": "#ab9a8a",
+    "proportion": 0.08
+   },
+   {
+    "hex": "#313d18",
+    "proportion": 0.008
+   }
+  ],
+  "alt": "Star trails from the International Space Station, Don Pettit, NASA, 2012"
+ },
+ {
+  "id": "q-024",
+  "src": "/quiz/q-024.jpg",
+  "small": "/quiz/q-024-s.jpg",
+  "width": 1200,
+  "height": 1200,
+  "domain": "photography",
+  "title": "Buzz Aldrin on the Moon, Apollo 11",
+  "creator": "Neil Armstrong, NASA",
+  "year": "1969",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/32049",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Aldrin_Apollo_11.jpg",
+  "axes": {
+   "warmth": -0.2,
+   "ornament": -0.1,
+   "form": -0.1,
+   "era": 0.4,
+   "light": 0.9,
+   "chroma": -0.7,
+   "energy": -0.2
+  },
+  "palette": [
+   {
+    "hex": "#0c090c",
+    "proportion": 0.269
+   },
+   {
+    "hex": "#312c32",
+    "proportion": 0.194
+   },
+   {
+    "hex": "#524c54",
+    "proportion": 0.18
+   },
+   {
+    "hex": "#746f75",
+    "proportion": 0.165
+   },
+   {
+    "hex": "#99989d",
+    "proportion": 0.122
+   },
+   {
+    "hex": "#c7cbce",
+    "proportion": 0.07
+   }
+  ],
+  "alt": "Buzz Aldrin on the Moon, Apollo 11, Neil Armstrong, NASA, 1969"
+ },
+ {
+  "id": "q-025",
+  "src": "/quiz/q-025.jpg",
+  "small": "/quiz/q-025-s.jpg",
+  "width": 1190,
+  "height": 1200,
+  "domain": "photography",
+  "title": "Bootprint on the Moon, Apollo 11",
+  "creator": "Buzz Aldrin, NASA",
+  "year": "1969",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/468121",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/8/89/Apollo_11_bootprint.jpg",
+  "axes": {
+   "warmth": -0.1,
+   "ornament": 0.2,
+   "form": -0.4,
+   "era": 0.2,
+   "light": 0.3,
+   "chroma": -1,
+   "energy": -0.6
+  },
+  "palette": [
+   {
+    "hex": "#9b9c9b",
+    "proportion": 0.315
+   },
+   {
+    "hex": "#848383",
+    "proportion": 0.255
+   },
+   {
+    "hex": "#b2b5b3",
+    "proportion": 0.171
+   },
+   {
+    "hex": "#676566",
+    "proportion": 0.151
+   },
+   {
+    "hex": "#444243",
+    "proportion": 0.077
+   },
+   {
+    "hex": "#111111",
+    "proportion": 0.031
+   }
+  ],
+  "alt": "Bootprint on the Moon, Apollo 11, Buzz Aldrin, NASA, 1969"
+ },
+ {
+  "id": "q-026",
+  "src": "/quiz/q-026.jpg",
+  "small": "/quiz/q-026-s.jpg",
+  "width": 1200,
+  "height": 799,
+  "domain": "photography",
+  "title": "Primary mirror segments of the James Webb Space Telescope",
+  "creator": "David Higginbotham, NASA",
+  "year": "2011",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/14921563",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/1/10/James_Webb_Primary_Mirror.jpg",
+  "axes": {
+   "warmth": 0.3,
+   "ornament": 0.4,
+   "form": 0.9,
+   "era": 1,
+   "light": 0.6,
+   "chroma": 0.2,
+   "energy": 0.1
+  },
+  "palette": [
+   {
+    "hex": "#191a18",
+    "proportion": 0.317
+   },
+   {
+    "hex": "#474c4f",
+    "proportion": 0.282
+   },
+   {
+    "hex": "#798288",
+    "proportion": 0.215
+   },
+   {
+    "hex": "#4b3d0f",
+    "proportion": 0.102
+   },
+   {
+    "hex": "#f0d284",
+    "proportion": 0.062
+   },
+   {
+    "hex": "#958350",
+    "proportion": 0.022
+   }
+  ],
+  "alt": "Primary mirror segments of the James Webb Space Telescope, David Higginbotham, NASA, 2011"
+ },
+ {
+  "id": "q-027",
+  "src": "/quiz/q-027.jpg",
+  "small": "/quiz/q-027-s.jpg",
+  "width": 1193,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Composition",
+  "creator": "Piet Mondrian",
+  "year": "1921",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/57396450",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Composition%2C_1921_-_Piet_Mondrian%2C_MET_DT4479.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": -0.4,
+   "form": 1,
+   "era": -0.1,
+   "light": 0.6,
+   "chroma": 0.6,
+   "energy": -0.4
+  },
+  "palette": [
+   {
+    "hex": "#b85033",
+    "proportion": 0.307
+   },
+   {
+    "hex": "#748fa8",
+    "proportion": 0.246
+   },
+   {
+    "hex": "#141a22",
+    "proportion": 0.196
+   },
+   {
+    "hex": "#92a7b6",
+    "proportion": 0.157
+   },
+   {
+    "hex": "#653e31",
+    "proportion": 0.055
+   },
+   {
+    "hex": "#9ba695",
+    "proportion": 0.04
+   }
+  ],
+  "alt": "Composition, Piet Mondrian, 1921"
+ },
+ {
+  "id": "q-028",
+  "src": "/quiz/q-028.jpg",
+  "small": "/quiz/q-028-s.jpg",
+  "width": 837,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Composition No. IV",
+  "creator": "Piet Mondrian",
+  "year": "1914",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/37677244",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/6/66/Composition_No_IV%2C_by_Piet_Mondriaan.jpg",
+  "axes": {
+   "warmth": 0,
+   "ornament": 0.6,
+   "form": 0.8,
+   "era": -0.4,
+   "light": -0.5,
+   "chroma": -0.6,
+   "energy": 0.3
+  },
+  "palette": [
+   {
+    "hex": "#c1bec0",
+    "proportion": 0.332
+   },
+   {
+    "hex": "#a3a3a7",
+    "proportion": 0.283
+   },
+   {
+    "hex": "#8c8d92",
+    "proportion": 0.233
+   },
+   {
+    "hex": "#76767a",
+    "proportion": 0.115
+   },
+   {
+    "hex": "#5f6064",
+    "proportion": 0.036
+   }
+  ],
+  "alt": "Composition No. IV, Piet Mondrian, 1914"
+ },
+ {
+  "id": "q-029",
+  "src": "/quiz/q-029.jpg",
+  "small": "/quiz/q-029-s.jpg",
+  "width": 1200,
+  "height": 1193,
+  "domain": "graphic",
+  "title": "Suprematism: Abstract Composition",
+  "creator": "Kazimir Malevich",
+  "year": "1915",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/51247267",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/0/06/Suprematism_-_Abstract_Composition_%28Malevich%2C_1915%29.jpg",
+  "axes": {
+   "warmth": 0.4,
+   "ornament": -0.2,
+   "form": 0.9,
+   "era": -0.1,
+   "light": 0.7,
+   "chroma": 0.8,
+   "energy": 0.6
+  },
+  "palette": [
+   {
+    "hex": "#eff0f1",
+    "proportion": 0.498
+   },
+   {
+    "hex": "#29252e",
+    "proportion": 0.206
+   },
+   {
+    "hex": "#dc4427",
+    "proportion": 0.178
+   },
+   {
+    "hex": "#d09a93",
+    "proportion": 0.061
+   },
+   {
+    "hex": "#d4a71e",
+    "proportion": 0.043
+   },
+   {
+    "hex": "#282080",
+    "proportion": 0.015
+   }
+  ],
+  "alt": "Suprematism: Abstract Composition, Kazimir Malevich, 1915"
+ },
+ {
+  "id": "q-030",
+  "src": "/quiz/q-030.jpg",
+  "small": "/quiz/q-030-s.jpg",
+  "width": 1041,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Suprematism",
+  "creator": "Kazimir Malevich",
+  "year": "1915",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/21854523",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Kazimir_Malevich_-_Suprematism_-_Google_Art_Project.jpg",
+  "axes": {
+   "warmth": 0.2,
+   "ornament": 0.1,
+   "form": 0.8,
+   "era": -0.1,
+   "light": 0.4,
+   "chroma": 0.6,
+   "energy": 0.8
+  },
+  "palette": [
+   {
+    "hex": "#e1e4e0",
+    "proportion": 0.836
+   },
+   {
+    "hex": "#1a2332",
+    "proportion": 0.05
+   },
+   {
+    "hex": "#979696",
+    "proportion": 0.047
+   },
+   {
+    "hex": "#ce9015",
+    "proportion": 0.028
+   },
+   {
+    "hex": "#932b1f",
+    "proportion": 0.02
+   },
+   {
+    "hex": "#decb85",
+    "proportion": 0.019
+   }
+  ],
+  "alt": "Suprematism, Kazimir Malevich, 1915"
+ },
+ {
+  "id": "q-031",
+  "src": "/quiz/q-031.jpg",
+  "small": "/quiz/q-031-s.jpg",
+  "width": 904,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Proun 5A",
+  "creator": "El Lissitzky",
+  "year": "1923",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/148473340",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/7/7e/El_Lissitzky_-_Proun_5A.jpg",
+  "axes": {
+   "warmth": 0.2,
+   "ornament": -0.1,
+   "form": 0.8,
+   "era": 0.1,
+   "light": 0.4,
+   "chroma": 0.2,
+   "energy": 0.7
+  },
+  "palette": [
+   {
+    "hex": "#c5b6b3",
+    "proportion": 0.343
+   },
+   {
+    "hex": "#9a8985",
+    "proportion": 0.217
+   },
+   {
+    "hex": "#44161d",
+    "proportion": 0.212
+   },
+   {
+    "hex": "#271c20",
+    "proportion": 0.113
+   },
+   {
+    "hex": "#5e4f52",
+    "proportion": 0.086
+   },
+   {
+    "hex": "#781e2b",
+    "proportion": 0.03
+   }
+  ],
+  "alt": "Proun 5A, El Lissitzky, 1923"
+ },
+ {
+  "id": "q-032",
+  "src": "/quiz/q-032.jpg",
+  "small": "/quiz/q-032-s.jpg",
+  "width": 897,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Poster for F. Champenois (Reverie)",
+  "creator": "Alphonse Mucha",
+  "year": "1897",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/41905046",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/6/63/F._Champenois_imprimeur-%C3%A9diteur.jpg",
+  "axes": {
+   "warmth": 0.4,
+   "ornament": 0.9,
+   "form": -0.8,
+   "era": -0.7,
+   "light": -0.3,
+   "chroma": 0.1,
+   "energy": 0.2
+  },
+  "palette": [
+   {
+    "hex": "#ceb08a",
+    "proportion": 0.25
+   },
+   {
+    "hex": "#a69176",
+    "proportion": 0.213
+   },
+   {
+    "hex": "#dfccb1",
+    "proportion": 0.169
+   },
+   {
+    "hex": "#67695b",
+    "proportion": 0.165
+   },
+   {
+    "hex": "#2f3836",
+    "proportion": 0.109
+   },
+   {
+    "hex": "#9d634f",
+    "proportion": 0.094
+   }
+  ],
+  "alt": "Poster for F. Champenois (Reverie), Alphonse Mucha, 1897"
+ },
+ {
+  "id": "q-033",
+  "src": "/quiz/q-033.jpg",
+  "small": "/quiz/q-033-s.jpg",
+  "width": 788,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Grafton wallpaper",
+  "creator": "William Morris",
+  "year": "c. 1883",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/2440958",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/9/90/Morris_Grafton_wallpaper_c_1883.jpg",
+  "axes": {
+   "warmth": 0.2,
+   "ornament": 0.9,
+   "form": -0.8,
+   "era": -0.7,
+   "light": -0.2,
+   "chroma": -0.4,
+   "energy": 0.4
+  },
+  "palette": [
+   {
+    "hex": "#cac5bd",
+    "proportion": 0.52
+   },
+   {
+    "hex": "#c1ae9d",
+    "proportion": 0.17
+   },
+   {
+    "hex": "#8b8685",
+    "proportion": 0.133
+   },
+   {
+    "hex": "#a9a4a0",
+    "proportion": 0.129
+   },
+   {
+    "hex": "#6a6668",
+    "proportion": 0.047
+   }
+  ],
+  "alt": "Grafton wallpaper, William Morris, c. 1883"
+ },
+ {
+  "id": "q-034",
+  "src": "/quiz/q-034.jpg",
+  "small": "/quiz/q-034-s.jpg",
+  "width": 789,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Jasmine wallpaper",
+  "creator": "William Morris",
+  "year": "1872",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/2409857",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Morris_Jasmine_Wallpaper_1872.png",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.9,
+   "form": -0.9,
+   "era": -0.8,
+   "light": -0.7,
+   "chroma": -0.7,
+   "energy": 0.2
+  },
+  "palette": [
+   {
+    "hex": "#c2bb9d",
+    "proportion": 0.294
+   },
+   {
+    "hex": "#b2ab92",
+    "proportion": 0.257
+   },
+   {
+    "hex": "#d3caaa",
+    "proportion": 0.241
+   },
+   {
+    "hex": "#a09984",
+    "proportion": 0.158
+   },
+   {
+    "hex": "#807a68",
+    "proportion": 0.05
+   }
+  ],
+  "alt": "Jasmine wallpaper, William Morris, 1872"
+ },
+ {
+  "id": "q-035",
+  "src": "/quiz/q-035.jpg",
+  "small": "/quiz/q-035-s.jpg",
+  "width": 1200,
+  "height": 797,
+  "domain": "graphic",
+  "title": "Composition VII",
+  "creator": "Wassily Kandinsky",
+  "year": "1913",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/178839132",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/0/01/Composition_VII_-_Wassily_Kandinsky%2C_GAC.jpg",
+  "axes": {
+   "warmth": 0.3,
+   "ornament": 0.8,
+   "form": -0.6,
+   "era": -0.2,
+   "light": 0.1,
+   "chroma": 0.8,
+   "energy": 1
+  },
+  "palette": [
+   {
+    "hex": "#a9a796",
+    "proportion": 0.266
+   },
+   {
+    "hex": "#6c6e59",
+    "proportion": 0.224
+   },
+   {
+    "hex": "#ada461",
+    "proportion": 0.157
+   },
+   {
+    "hex": "#4f4b62",
+    "proportion": 0.137
+   },
+   {
+    "hex": "#96652a",
+    "proportion": 0.127
+   },
+   {
+    "hex": "#8a4143",
+    "proportion": 0.09
+   }
+  ],
+  "alt": "Composition VII, Wassily Kandinsky, 1913"
+ },
+ {
+  "id": "q-036",
+  "src": "/quiz/q-036.jpg",
+  "small": "/quiz/q-036-s.jpg",
+  "width": 1200,
+  "height": 1199,
+  "domain": "graphic",
+  "title": "Composition in Half-Tones",
+  "creator": "Theo van Doesburg",
+  "year": "1928",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/63452418",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Komposition_in_Halbt%C3%B6nen%2C_Theo_van_Doesburg%2C_1928.jpg",
+  "axes": {
+   "warmth": -0.4,
+   "ornament": -0.3,
+   "form": 1,
+   "era": 0.2,
+   "light": 0.7,
+   "chroma": 0.3,
+   "energy": -0.5
+  },
+  "palette": [
+   {
+    "hex": "#d0cee1",
+    "proportion": 0.366
+   },
+   {
+    "hex": "#f3efea",
+    "proportion": 0.291
+   },
+   {
+    "hex": "#051f7c",
+    "proportion": 0.133
+   },
+   {
+    "hex": "#dab717",
+    "proportion": 0.075
+   },
+   {
+    "hex": "#0c1219",
+    "proportion": 0.07
+   },
+   {
+    "hex": "#767778",
+    "proportion": 0.066
+   }
+  ],
+  "alt": "Composition in Half-Tones, Theo van Doesburg, 1928"
+ },
+ {
+  "id": "q-037",
+  "src": "/quiz/q-037.jpg",
+  "small": "/quiz/q-037-s.jpg",
+  "width": 1200,
+  "height": 823,
+  "domain": "graphic",
+  "title": "Ships at Rest",
+  "creator": "Paul Klee",
+  "year": "1927",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/132368414",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/9/97/Ruehende_Schiffe_by_Paul_Klee%2C_1927.jpg",
+  "axes": {
+   "warmth": -0.2,
+   "ornament": 0.1,
+   "form": 0.6,
+   "era": -0.2,
+   "light": -0.2,
+   "chroma": 0.5,
+   "energy": 0
+  },
+  "palette": [
+   {
+    "hex": "#3b5360",
+    "proportion": 0.331
+   },
+   {
+    "hex": "#595147",
+    "proportion": 0.268
+   },
+   {
+    "hex": "#1f4f79",
+    "proportion": 0.197
+   },
+   {
+    "hex": "#86462f",
+    "proportion": 0.096
+   },
+   {
+    "hex": "#ca4729",
+    "proportion": 0.072
+   },
+   {
+    "hex": "#adb09e",
+    "proportion": 0.036
+   }
+  ],
+  "alt": "Ships at Rest, Paul Klee, 1927"
+ },
+ {
+  "id": "q-038",
+  "src": "/quiz/q-038.jpg",
+  "small": "/quiz/q-038-s.jpg",
+  "width": 987,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Dance of the Trout (Forellenreigen), textile design",
+  "creator": "Koloman Moser",
+  "year": "1899",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/10373675",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Kolo_Moser_-_Forellenreigen%2C_1899.jpeg",
+  "axes": {
+   "warmth": 0.8,
+   "ornament": 0.6,
+   "form": -0.5,
+   "era": -0.7,
+   "light": -0.4,
+   "chroma": -0.1,
+   "energy": 0.6
+  },
+  "palette": [
+   {
+    "hex": "#a97756",
+    "proportion": 0.282
+   },
+   {
+    "hex": "#b3835e",
+    "proportion": 0.228
+   },
+   {
+    "hex": "#9d6a4f",
+    "proportion": 0.184
+   },
+   {
+    "hex": "#855650",
+    "proportion": 0.142
+   },
+   {
+    "hex": "#bf9169",
+    "proportion": 0.141
+   },
+   {
+    "hex": "#c5ab9e",
+    "proportion": 0.023
+   }
+  ],
+  "alt": "Dance of the Trout (Forellenreigen), textile design, Koloman Moser, 1899"
+ },
+ {
+  "id": "q-039",
+  "src": "/quiz/q-039.jpg",
+  "small": "/quiz/q-039-s.jpg",
+  "width": 754,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Plate from Shin-bijutsukai, volume 2",
+  "creator": "Unknown designer, published by Unsōdō",
+  "year": "1902",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/192671007",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/8/88/Shin-bijutsukai_vol2_0111.jpg",
+  "axes": {
+   "warmth": 0.2,
+   "ornament": 0.7,
+   "form": -0.6,
+   "era": -0.8,
+   "light": -0.5,
+   "chroma": -0.2,
+   "energy": 0.5
+  },
+  "palette": [
+   {
+    "hex": "#e8d8bc",
+    "proportion": 0.579
+   },
+   {
+    "hex": "#d0b99c",
+    "proportion": 0.185
+   },
+   {
+    "hex": "#a3957f",
+    "proportion": 0.107
+   },
+   {
+    "hex": "#727462",
+    "proportion": 0.067
+   },
+   {
+    "hex": "#c28b71",
+    "proportion": 0.063
+   }
+  ],
+  "alt": "Plate from Shin-bijutsukai, volume 2, Unknown designer, published by Unsōdō, 1902"
+ },
+ {
+  "id": "q-040",
+  "src": "/quiz/q-040.jpg",
+  "small": "/quiz/q-040-s.jpg",
+  "width": 770,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Chinese ornament, plate 59 of The Grammar of Ornament",
+  "creator": "Owen Jones",
+  "year": "1868",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/26541075",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Owen_Jones_-_Grammar_of_Ornament_-_1868_-_plate_059_-_300ppi.jpg",
+  "axes": {
+   "warmth": 0.4,
+   "ornament": 1,
+   "form": 1,
+   "era": -0.7,
+   "light": 0,
+   "chroma": 0.4,
+   "energy": 0.4
+  },
+  "palette": [
+   {
+    "hex": "#ada578",
+    "proportion": 0.3
+   },
+   {
+    "hex": "#ece8df",
+    "proportion": 0.279
+   },
+   {
+    "hex": "#818c51",
+    "proportion": 0.13
+   },
+   {
+    "hex": "#b48c66",
+    "proportion": 0.129
+   },
+   {
+    "hex": "#c65556",
+    "proportion": 0.106
+   },
+   {
+    "hex": "#717972",
+    "proportion": 0.056
+   }
+  ],
+  "alt": "Chinese ornament, plate 59 of The Grammar of Ornament, Owen Jones, 1868"
+ },
+ {
+  "id": "q-041",
+  "src": "/quiz/q-041.jpg",
+  "small": "/quiz/q-041-s.jpg",
+  "width": 800,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Visions of the Future: Mars",
+  "creator": "NASA/JPL-Caltech",
+  "year": "2016",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/70608407",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/5/57/JPL_Visions_of_the_Future%2C_Mars.jpg",
+  "axes": {
+   "warmth": 0.8,
+   "ornament": 0.6,
+   "form": 0.6,
+   "era": 0.8,
+   "light": 0.7,
+   "chroma": 1,
+   "energy": 0.8
+  },
+  "palette": [
+   {
+    "hex": "#e8392d",
+    "proportion": 0.322
+   },
+   {
+    "hex": "#f9f5f1",
+    "proportion": 0.304
+   },
+   {
+    "hex": "#932841",
+    "proportion": 0.12
+   },
+   {
+    "hex": "#373752",
+    "proportion": 0.091
+   },
+   {
+    "hex": "#ea9e30",
+    "proportion": 0.089
+   },
+   {
+    "hex": "#c18571",
+    "proportion": 0.074
+   }
+  ],
+  "alt": "Visions of the Future: Mars, NASA/JPL-Caltech, 2016"
+ },
+ {
+  "id": "q-042",
+  "src": "/quiz/q-042.jpg",
+  "small": "/quiz/q-042-s.jpg",
+  "width": 800,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Visions of the Future: Venus",
+  "creator": "NASA/JPL-Caltech",
+  "year": "2016",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/70619356",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/5/5a/JPL_Visions_of_the_Future%2C_Venus.jpg",
+  "axes": {
+   "warmth": 0.6,
+   "ornament": -0.3,
+   "form": 0.5,
+   "era": 0.8,
+   "light": -0.6,
+   "chroma": -0.1,
+   "energy": -0.3
+  },
+  "palette": [
+   {
+    "hex": "#fcfbfa",
+    "proportion": 0.411
+   },
+   {
+    "hex": "#ede3d8",
+    "proportion": 0.342
+   },
+   {
+    "hex": "#f3d7c0",
+    "proportion": 0.183
+   },
+   {
+    "hex": "#eaba9c",
+    "proportion": 0.064
+   }
+  ],
+  "alt": "Visions of the Future: Venus, NASA/JPL-Caltech, 2016"
+ },
+ {
+  "id": "q-044",
+  "src": "/quiz/q-044.jpg",
+  "small": "/quiz/q-044-s.jpg",
+  "width": 970,
+  "height": 1200,
+  "domain": "graphic",
+  "title": "Stepped house, from La Città Nuova",
+  "creator": "Antonio Sant'Elia (photograph: W. J. Arendshorst)",
+  "year": "1914",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/128523512",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Casa_a_gradinata_%28La_Citt%C3%A0_Nuova%29_1914_ART_Antonio_Sant%27Elia_2023_RET_WjArendshorst.png",
+  "axes": {
+   "warmth": 0.7,
+   "ornament": 0.4,
+   "form": 0.8,
+   "era": 0.3,
+   "light": 0.4,
+   "chroma": 0.5,
+   "energy": 0.3
+  },
+  "palette": [
+   {
+    "hex": "#393c47",
+    "proportion": 0.274
+   },
+   {
+    "hex": "#f6f4ed",
+    "proportion": 0.245
+   },
+   {
+    "hex": "#994723",
+    "proportion": 0.181
+   },
+   {
+    "hex": "#5f3925",
+    "proportion": 0.162
+   },
+   {
+    "hex": "#a96f3e",
+    "proportion": 0.091
+   },
+   {
+    "hex": "#c1b7a9",
+    "proportion": 0.047
+   }
+  ],
+  "alt": "Stepped house, from La Città Nuova, Antonio Sant'Elia (photograph: W. J. Arendshorst), 1914"
+ },
+ {
+  "id": "q-045",
+  "src": "/quiz/q-045.jpg",
+  "small": "/quiz/q-045-s.jpg",
+  "width": 1200,
+  "height": 862,
+  "domain": "graphic",
+  "title": "Bernal Sphere space colony, exterior",
+  "creator": "Rick Guidice, NASA Ames",
+  "year": "1976",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/177356797",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/4/44/Artist-_Rick_Guidice_Space_Colonization_-_Bernal_Sphere_-_The_residential_area_is_in_the_central_sphere_%28ARC-1976-AC76-0965%29.jpg",
+  "axes": {
+   "warmth": -0.3,
+   "ornament": 0.6,
+   "form": 0.6,
+   "era": 0.9,
+   "light": 0.7,
+   "chroma": 0.5,
+   "energy": 0.6
+  },
+  "palette": [
+   {
+    "hex": "#1d191c",
+    "proportion": 0.517
+   },
+   {
+    "hex": "#afb4aa",
+    "proportion": 0.172
+   },
+   {
+    "hex": "#4c3e46",
+    "proportion": 0.123
+   },
+   {
+    "hex": "#75736e",
+    "proportion": 0.104
+   },
+   {
+    "hex": "#7d403a",
+    "proportion": 0.058
+   },
+   {
+    "hex": "#ac9453",
+    "proportion": 0.026
+   }
+  ],
+  "alt": "Bernal Sphere space colony, exterior, Rick Guidice, NASA Ames, 1976"
+ },
+ {
+  "id": "q-046",
+  "src": "/quiz/q-046.jpg",
+  "small": "/quiz/q-046-s.jpg",
+  "width": 1200,
+  "height": 942,
+  "domain": "graphic",
+  "title": "Toroidal space colony, interior",
+  "creator": "Rick Guidice, NASA Ames",
+  "year": "1970s",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/1816348",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Spacecolony3.jpeg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.8,
+   "form": -0.2,
+   "era": 0.8,
+   "light": 0.2,
+   "chroma": 0.4,
+   "energy": 0.7
+  },
+  "palette": [
+   {
+    "hex": "#211821",
+    "proportion": 0.301
+   },
+   {
+    "hex": "#41392b",
+    "proportion": 0.262
+   },
+   {
+    "hex": "#645c42",
+    "proportion": 0.175
+   },
+   {
+    "hex": "#4d4757",
+    "proportion": 0.117
+   },
+   {
+    "hex": "#8f8685",
+    "proportion": 0.076
+   },
+   {
+    "hex": "#8f815f",
+    "proportion": 0.069
+   }
+  ],
+  "alt": "Toroidal space colony, interior, Rick Guidice, NASA Ames, 1970s"
+ },
+ {
+  "id": "q-047",
+  "src": "/quiz/q-047.jpg",
+  "small": "/quiz/q-047-s.jpg",
+  "width": 784,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "La belle Torquatienne, from Gazette du Bon Ton",
+  "creator": "Charles Martin",
+  "year": "1920",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/197080183",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/4/47/Charles_Martin_-_Gazette_du_bon_ton_-_La_belle_torquatienne.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.5,
+   "form": -0.4,
+   "era": -0.6,
+   "light": 0.2,
+   "chroma": 0.4,
+   "energy": 0.3
+  },
+  "palette": [
+   {
+    "hex": "#ded2bf",
+    "proportion": 0.423
+   },
+   {
+    "hex": "#3a8887",
+    "proportion": 0.251
+   },
+   {
+    "hex": "#b0aca0",
+    "proportion": 0.167
+   },
+   {
+    "hex": "#938269",
+    "proportion": 0.07
+   },
+   {
+    "hex": "#c9ad78",
+    "proportion": 0.069
+   },
+   {
+    "hex": "#3c5d6e",
+    "proportion": 0.021
+   }
+  ],
+  "alt": "La belle Torquatienne, from Gazette du Bon Ton, Charles Martin, 1920"
+ },
+ {
+  "id": "q-048",
+  "src": "/quiz/q-048.jpg",
+  "small": "/quiz/q-048-s.jpg",
+  "width": 900,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "Evening dress in pink silk",
+  "creator": "House of Worth",
+  "year": "1898–1900",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/94615531",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Evening_dress_-_MET_DP238565.jpg",
+  "axes": {
+   "warmth": 0.6,
+   "ornament": 0.6,
+   "form": -0.6,
+   "era": -0.8,
+   "light": -0.6,
+   "chroma": 0.1,
+   "energy": -0.3
+  },
+  "palette": [
+   {
+    "hex": "#cdcccb",
+    "proportion": 0.687
+   },
+   {
+    "hex": "#ccaea0",
+    "proportion": 0.113
+   },
+   {
+    "hex": "#b1765f",
+    "proportion": 0.062
+   },
+   {
+    "hex": "#b08471",
+    "proportion": 0.06
+   },
+   {
+    "hex": "#c59580",
+    "proportion": 0.06
+   },
+   {
+    "hex": "#966858",
+    "proportion": 0.019
+   }
+  ],
+  "alt": "Evening dress in pink silk, House of Worth, 1898–1900"
+ },
+ {
+  "id": "q-049",
+  "src": "/quiz/q-049.jpg",
+  "small": "/quiz/q-049-s.jpg",
+  "width": 960,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "Evening dress in black and white",
+  "creator": "House of Worth",
+  "year": "1898–1900",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/94658297",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Evening_dress_-_MET_DT10335.jpg",
+  "axes": {
+   "warmth": 0,
+   "ornament": 0.8,
+   "form": -0.4,
+   "era": -0.7,
+   "light": 0.6,
+   "chroma": -1,
+   "energy": 0.4
+  },
+  "palette": [
+   {
+    "hex": "#f2f1e7",
+    "proportion": 0.466
+   },
+   {
+    "hex": "#bebdba",
+    "proportion": 0.265
+   },
+   {
+    "hex": "#8b8883",
+    "proportion": 0.148
+   },
+   {
+    "hex": "#4d4b47",
+    "proportion": 0.122
+   }
+  ],
+  "alt": "Evening dress in black and white, House of Worth, 1898–1900"
+ },
+ {
+  "id": "q-050",
+  "src": "/quiz/q-050.jpg",
+  "small": "/quiz/q-050-s.jpg",
+  "width": 921,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "Evening dress with black velvet scrolls",
+  "creator": "House of Worth",
+  "year": "1898–1900",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/94658061",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Evening_dress_-_MET_DT10337.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.7,
+   "form": -0.7,
+   "era": -0.8,
+   "light": 0.2,
+   "chroma": -0.6,
+   "energy": 0.1
+  },
+  "palette": [
+   {
+    "hex": "#70717c",
+    "proportion": 0.321
+   },
+   {
+    "hex": "#52524f",
+    "proportion": 0.293
+   },
+   {
+    "hex": "#9999ac",
+    "proportion": 0.242
+   },
+   {
+    "hex": "#262522",
+    "proportion": 0.094
+   },
+   {
+    "hex": "#878273",
+    "proportion": 0.05
+   }
+  ],
+  "alt": "Evening dress with black velvet scrolls, House of Worth, 1898–1900"
+ },
+ {
+  "id": "q-051",
+  "src": "/quiz/q-051.jpg",
+  "small": "/quiz/q-051-s.jpg",
+  "width": 816,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "Evening dress in blue velvet",
+  "creator": "House of Worth",
+  "year": "1898–1900",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/94659354",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Evening_dress_-_MET_1976.258.3a%2C_b.jpg",
+  "axes": {
+   "warmth": -0.6,
+   "ornament": 0.7,
+   "form": -0.5,
+   "era": -0.8,
+   "light": -0.3,
+   "chroma": 0.5,
+   "energy": -0.2
+  },
+  "palette": [
+   {
+    "hex": "#e1ddd8",
+    "proportion": 0.638
+   },
+   {
+    "hex": "#121927",
+    "proportion": 0.138
+   },
+   {
+    "hex": "#223455",
+    "proportion": 0.115
+   },
+   {
+    "hex": "#485e80",
+    "proportion": 0.044
+   },
+   {
+    "hex": "#a19170",
+    "proportion": 0.037
+   },
+   {
+    "hex": "#989da5",
+    "proportion": 0.027
+   }
+  ],
+  "alt": "Evening dress in blue velvet, House of Worth, 1898–1900"
+ },
+ {
+  "id": "q-053",
+  "src": "/quiz/q-053.jpg",
+  "small": "/quiz/q-053-s.jpg",
+  "width": 660,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "Kimono in black",
+  "creator": "Japan",
+  "year": "c. 1875",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/59496493",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/8/89/Kimono_MET_1977.359b_F.jpg",
+  "axes": {
+   "warmth": -0.1,
+   "ornament": -0.7,
+   "form": 0.1,
+   "era": -0.7,
+   "light": -0.4,
+   "chroma": -0.8,
+   "energy": -0.7
+  },
+  "palette": [
+   {
+    "hex": "#30322d",
+    "proportion": 0.366
+   },
+   {
+    "hex": "#efefeb",
+    "proportion": 0.365
+   },
+   {
+    "hex": "#d3d1c9",
+    "proportion": 0.228
+   },
+   {
+    "hex": "#777971",
+    "proportion": 0.033
+   },
+   {
+    "hex": "#cab48b",
+    "proportion": 0.008
+   }
+  ],
+  "alt": "Kimono in black, Japan, c. 1875"
+ },
+ {
+  "id": "q-054",
+  "src": "/quiz/q-054.jpg",
+  "small": "/quiz/q-054-s.jpg",
+  "width": 592,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "Kimono in grey with a red lining",
+  "creator": "Japan",
+  "year": "1800–1941",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/110561008",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/5/52/Kimono_MET_CI41.110.69_F.jpg",
+  "axes": {
+   "warmth": -0.3,
+   "ornament": 0.4,
+   "form": -0.2,
+   "era": -0.7,
+   "light": -0.5,
+   "chroma": -0.4,
+   "energy": -0.4
+  },
+  "palette": [
+   {
+    "hex": "#c0bcae",
+    "proportion": 0.339
+   },
+   {
+    "hex": "#ecece4",
+    "proportion": 0.274
+   },
+   {
+    "hex": "#9c9684",
+    "proportion": 0.202
+   },
+   {
+    "hex": "#766f58",
+    "proportion": 0.131
+   },
+   {
+    "hex": "#b6816e",
+    "proportion": 0.034
+   },
+   {
+    "hex": "#8f3526",
+    "proportion": 0.02
+   }
+  ],
+  "alt": "Kimono in grey with a red lining, Japan, 1800–1941"
+ },
+ {
+  "id": "q-055",
+  "src": "/quiz/q-055.jpg",
+  "small": "/quiz/q-055-s.jpg",
+  "width": 775,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "Fashion plate from Journal des Dames et des Modes",
+  "creator": "Journal des Dames et des Modes",
+  "year": "1913",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/85792679",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Journal_des_Dames_et_des_Modes_de_modetekenaars_Journal_des_Dames_et_des_Modes%2C_Costumes_Parisiens%2C_1913%2C_No._100_Manteau_de_voyag_%28..%29%2C_RP-P-2009-1783.jpg",
+  "axes": {
+   "warmth": -0.3,
+   "ornament": -0.3,
+   "form": 0.5,
+   "era": -0.4,
+   "light": 0.3,
+   "chroma": 0.2,
+   "energy": -0.4
+  },
+  "palette": [
+   {
+    "hex": "#eae4d7",
+    "proportion": 0.591
+   },
+   {
+    "hex": "#c9c3b7",
+    "proportion": 0.24
+   },
+   {
+    "hex": "#93887b",
+    "proportion": 0.068
+   },
+   {
+    "hex": "#514e4b",
+    "proportion": 0.063
+   },
+   {
+    "hex": "#4e4d6c",
+    "proportion": 0.037
+   },
+   {
+    "hex": "#3e4687",
+    "proportion": 0.001
+   }
+  ],
+  "alt": "Fashion plate from Journal des Dames et des Modes, Journal des Dames et des Modes, 1913"
+ },
+ {
+  "id": "q-056",
+  "src": "/quiz/q-056.jpg",
+  "small": "/quiz/q-056-s.jpg",
+  "width": 814,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "Fashion plate from Journal des Dames et des Modes",
+  "creator": "Journal des Dames et des Modes",
+  "year": "1913",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/85791237",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Journal_des_Dames_et_des_Modes_de_modetekenaars_Journal_des_Dames_et_des_Modes%2C_Costumes_Parisiens%2C_1913%2C_No._118_Toilette_de_promenade%2C_RP-P-2009-1849.jpg",
+  "axes": {
+   "warmth": 0.2,
+   "ornament": 0.1,
+   "form": 0.3,
+   "era": -0.4,
+   "light": 0.2,
+   "chroma": 0.3,
+   "energy": -0.2
+  },
+  "palette": [
+   {
+    "hex": "#dfdbcc",
+    "proportion": 0.765
+   },
+   {
+    "hex": "#c1bcaf",
+    "proportion": 0.131
+   },
+   {
+    "hex": "#849792",
+    "proportion": 0.034
+   },
+   {
+    "hex": "#886440",
+    "proportion": 0.025
+   },
+   {
+    "hex": "#9b8976",
+    "proportion": 0.024
+   },
+   {
+    "hex": "#b17b83",
+    "proportion": 0.021
+   }
+  ],
+  "alt": "Fashion plate from Journal des Dames et des Modes, Journal des Dames et des Modes, 1913"
+ },
+ {
+  "id": "q-057",
+  "src": "/quiz/q-057.jpg",
+  "small": "/quiz/q-057-s.jpg",
+  "width": 900,
+  "height": 1200,
+  "domain": "fashion",
+  "title": "Coat (detail)",
+  "creator": "Paul Poiret",
+  "year": "c. 1925",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/59499521",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Coat_MET_DP142054.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.4,
+   "form": 0.4,
+   "era": -0.5,
+   "light": 0.3,
+   "chroma": -0.4,
+   "energy": -0.5
+  },
+  "palette": [
+   {
+    "hex": "#0b0c11",
+    "proportion": 0.601
+   },
+   {
+    "hex": "#f2f1f3",
+    "proportion": 0.245
+   },
+   {
+    "hex": "#3c3635",
+    "proportion": 0.053
+   },
+   {
+    "hex": "#815d41",
+    "proportion": 0.05
+   },
+   {
+    "hex": "#8e7456",
+    "proportion": 0.028
+   },
+   {
+    "hex": "#90949f",
+    "proportion": 0.022
+   }
+  ],
+  "alt": "Coat (detail), Paul Poiret, c. 1925"
+ },
+ {
+  "id": "q-058",
+  "src": "/quiz/q-058.jpg",
+  "small": "/quiz/q-058-s.jpg",
+  "width": 836,
+  "height": 1200,
+  "domain": "nature",
+  "title": "Discomedusae, from Art Forms in Nature",
+  "creator": "Ernst Haeckel",
+  "year": "1904",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/566456",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/d/de/Haeckel_Discomedusae_8.jpg",
+  "axes": {
+   "warmth": 0.2,
+   "ornament": 0.9,
+   "form": -0.9,
+   "era": -0.7,
+   "light": 0.1,
+   "chroma": 0.6,
+   "energy": 0.7
+  },
+  "palette": [
+   {
+    "hex": "#eee9e6",
+    "proportion": 0.371
+   },
+   {
+    "hex": "#bd9f9b",
+    "proportion": 0.304
+   },
+   {
+    "hex": "#7b8f9d",
+    "proportion": 0.12
+   },
+   {
+    "hex": "#534f55",
+    "proportion": 0.087
+   },
+   {
+    "hex": "#9b5037",
+    "proportion": 0.086
+   },
+   {
+    "hex": "#d5984f",
+    "proportion": 0.032
+   }
+  ],
+  "alt": "Discomedusae, from Art Forms in Nature, Ernst Haeckel, 1904"
+ },
+ {
+  "id": "q-059",
+  "src": "/quiz/q-059.jpg",
+  "small": "/quiz/q-059-s.jpg",
+  "width": 855,
+  "height": 1200,
+  "domain": "nature",
+  "title": "Prosobranchia, from Art Forms in Nature",
+  "creator": "Ernst Haeckel",
+  "year": "1904",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/593751",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/4/44/Haeckel_Prosobranchia.jpg",
+  "axes": {
+   "warmth": 0,
+   "ornament": 0.9,
+   "form": -0.5,
+   "era": -0.7,
+   "light": 0.9,
+   "chroma": -1,
+   "energy": 0.4
+  },
+  "palette": [
+   {
+    "hex": "#080807",
+    "proportion": 0.349
+   },
+   {
+    "hex": "#b4b9b6",
+    "proportion": 0.266
+   },
+   {
+    "hex": "#7c8180",
+    "proportion": 0.242
+   },
+   {
+    "hex": "#3e4141",
+    "proportion": 0.142
+   }
+  ],
+  "alt": "Prosobranchia, from Art Forms in Nature, Ernst Haeckel, 1904"
+ },
+ {
+  "id": "q-060",
+  "src": "/quiz/q-060.jpg",
+  "small": "/quiz/q-060-s.jpg",
+  "width": 858,
+  "height": 1200,
+  "domain": "nature",
+  "title": "Muscinae, from Art Forms in Nature",
+  "creator": "Ernst Haeckel",
+  "year": "1904",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/566797",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Haeckel_Muscinae.jpg",
+  "axes": {
+   "warmth": 0.5,
+   "ornament": 1,
+   "form": -1,
+   "era": -0.7,
+   "light": -0.2,
+   "chroma": 0.5,
+   "energy": 0.6
+  },
+  "palette": [
+   {
+    "hex": "#616942",
+    "proportion": 0.268
+   },
+   {
+    "hex": "#413c28",
+    "proportion": 0.184
+   },
+   {
+    "hex": "#989668",
+    "proportion": 0.177
+   },
+   {
+    "hex": "#bfd4c0",
+    "proportion": 0.165
+   },
+   {
+    "hex": "#6f4e31",
+    "proportion": 0.129
+   },
+   {
+    "hex": "#a86f3c",
+    "proportion": 0.076
+   }
+  ],
+  "alt": "Muscinae, from Art Forms in Nature, Ernst Haeckel, 1904"
+ },
+ {
+  "id": "q-061",
+  "src": "/quiz/q-061.jpg",
+  "small": "/quiz/q-061-s.jpg",
+  "width": 795,
+  "height": 1200,
+  "domain": "nature",
+  "title": "Cawing Crow on a Snowy Branch",
+  "creator": "Ohara Koson",
+  "year": "c. 1900s",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/146605858",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Cawing_crow_by_Ohara_Koson.jpg",
+  "axes": {
+   "warmth": 0,
+   "ornament": -0.6,
+   "form": -0.6,
+   "era": -0.8,
+   "light": 0.3,
+   "chroma": -0.8,
+   "energy": -0.4
+  },
+  "palette": [
+   {
+    "hex": "#d6c7b0",
+    "proportion": 0.517
+   },
+   {
+    "hex": "#bdb09b",
+    "proportion": 0.292
+   },
+   {
+    "hex": "#a09786",
+    "proportion": 0.095
+   },
+   {
+    "hex": "#44423f",
+    "proportion": 0.065
+   },
+   {
+    "hex": "#726c61",
+    "proportion": 0.031
+   }
+  ],
+  "alt": "Cawing Crow on a Snowy Branch, Ohara Koson, c. 1900s"
+ },
+ {
+  "id": "q-062",
+  "src": "/quiz/q-062.jpg",
+  "small": "/quiz/q-062-s.jpg",
+  "width": 1200,
+  "height": 813,
+  "domain": "nature",
+  "title": "Fine Wind, Clear Morning (Red Fuji)",
+  "creator": "Katsushika Hokusai",
+  "year": "c. 1830",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/39740407",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Katsushika_Hokusai%2C_published_by_Nishimuraya_Yohachi_%28Eijud%C5%8D%29_-_Fine_Wind%2C_Clear_Weather_%28Gaif%C5%AB_kaisei%29%2C_also_known_as_Red_Fuji%2C_from_the_series_Thirty-six_Views_o..._-_Google_Art_Project_-_Cropped.jpg",
+  "axes": {
+   "warmth": 0.3,
+   "ornament": 0.1,
+   "form": 0.2,
+   "era": -0.8,
+   "light": -0.1,
+   "chroma": 0.6,
+   "energy": -0.4
+  },
+  "palette": [
+   {
+    "hex": "#3b6163",
+    "proportion": 0.27
+   },
+   {
+    "hex": "#a96252",
+    "proportion": 0.21
+   },
+   {
+    "hex": "#6f8680",
+    "proportion": 0.184
+   },
+   {
+    "hex": "#a3a698",
+    "proportion": 0.171
+   },
+   {
+    "hex": "#0e385d",
+    "proportion": 0.092
+   },
+   {
+    "hex": "#7f6152",
+    "proportion": 0.072
+   }
+  ],
+  "alt": "Fine Wind, Clear Morning (Red Fuji), Katsushika Hokusai, c. 1830"
+ },
+ {
+  "id": "q-063",
+  "src": "/quiz/q-063.jpg",
+  "small": "/quiz/q-063-s.jpg",
+  "width": 1200,
+  "height": 806,
+  "domain": "nature",
+  "title": "The Great Wave off Kanagawa",
+  "creator": "Katsushika Hokusai",
+  "year": "c. 1831",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/2798407",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Tsunami_by_hokusai_19th_century.jpg",
+  "axes": {
+   "warmth": -0.4,
+   "ornament": 0.6,
+   "form": -0.7,
+   "era": -0.8,
+   "light": 0.3,
+   "chroma": 0.3,
+   "energy": 0.9
+  },
+  "palette": [
+   {
+    "hex": "#f2e8cd",
+    "proportion": 0.501
+   },
+   {
+    "hex": "#c7cabf",
+    "proportion": 0.21
+   },
+   {
+    "hex": "#969d9c",
+    "proportion": 0.103
+   },
+   {
+    "hex": "#45627b",
+    "proportion": 0.068
+   },
+   {
+    "hex": "#697e8c",
+    "proportion": 0.059
+   },
+   {
+    "hex": "#2a4c6d",
+    "proportion": 0.059
+   }
+  ],
+  "alt": "The Great Wave off Kanagawa, Katsushika Hokusai, c. 1831"
+ },
+ {
+  "id": "q-064",
+  "src": "/quiz/q-064.jpg",
+  "small": "/quiz/q-064-s.jpg",
+  "width": 1200,
+  "height": 1200,
+  "domain": "nature",
+  "title": "The Crab Nebula",
+  "creator": "NASA, ESA, J. Hester and A. Loll",
+  "year": "2005",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/516106",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/0/00/Crab_Nebula.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.8,
+   "form": -0.8,
+   "era": 0.6,
+   "light": 0.6,
+   "chroma": 0.8,
+   "energy": 0.8
+  },
+  "palette": [
+   {
+    "hex": "#0f0909",
+    "proportion": 0.456
+   },
+   {
+    "hex": "#503720",
+    "proportion": 0.146
+   },
+   {
+    "hex": "#4c7662",
+    "proportion": 0.121
+   },
+   {
+    "hex": "#8d7647",
+    "proportion": 0.109
+   },
+   {
+    "hex": "#77b6cb",
+    "proportion": 0.102
+   },
+   {
+    "hex": "#b3bba5",
+    "proportion": 0.067
+   }
+  ],
+  "alt": "The Crab Nebula, NASA, ESA, J. Hester and A. Loll, 2005"
+ },
+ {
+  "id": "q-065",
+  "src": "/quiz/q-065.jpg",
+  "small": "/quiz/q-065-s.jpg",
+  "width": 1200,
+  "height": 1115,
+  "domain": "nature",
+  "title": "The Ring Nebula",
+  "creator": "NASA, ESA, C. R. O'Dell",
+  "year": "2013",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/26273358",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Hubble_reveals_the_Ring_Nebula%E2%80%99s_true_shape.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.3,
+   "form": -0.4,
+   "era": 0.6,
+   "light": 0.7,
+   "chroma": 0.8,
+   "energy": 0.2
+  },
+  "palette": [
+   {
+    "hex": "#0e0405",
+    "proportion": 0.896
+   },
+   {
+    "hex": "#591f1f",
+    "proportion": 0.055
+   },
+   {
+    "hex": "#a8944e",
+    "proportion": 0.016
+   },
+   {
+    "hex": "#66c798",
+    "proportion": 0.013
+   },
+   {
+    "hex": "#24a4c1",
+    "proportion": 0.01
+   },
+   {
+    "hex": "#4766b6",
+    "proportion": 0.01
+   }
+  ],
+  "alt": "The Ring Nebula, NASA, ESA, C. R. O'Dell, 2013"
+ },
+ {
+  "id": "q-066",
+  "src": "/quiz/q-066.jpg",
+  "small": "/quiz/q-066-s.jpg",
+  "width": 1200,
+  "height": 775,
+  "domain": "nature",
+  "title": "The Keyhole Nebula",
+  "creator": "NASA, The Hubble Heritage Team",
+  "year": "2000",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/1157811",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Keyhole_Nebula_-_Hubble_1999.jpg",
+  "axes": {
+   "warmth": 0.4,
+   "ornament": 0.6,
+   "form": -0.9,
+   "era": 0.5,
+   "light": -0.3,
+   "chroma": 0.5,
+   "energy": 0.5
+  },
+  "palette": [
+   {
+    "hex": "#a25c39",
+    "proportion": 0.251
+   },
+   {
+    "hex": "#66665f",
+    "proportion": 0.205
+   },
+   {
+    "hex": "#623718",
+    "proportion": 0.175
+   },
+   {
+    "hex": "#bb8e60",
+    "proportion": 0.165
+   },
+   {
+    "hex": "#b1b1ac",
+    "proportion": 0.11
+   },
+   {
+    "hex": "#7da1ce",
+    "proportion": 0.094
+   }
+  ],
+  "alt": "The Keyhole Nebula, NASA, The Hubble Heritage Team, 2000"
+ },
+ {
+  "id": "q-067",
+  "src": "/quiz/q-067.jpg",
+  "small": "/quiz/q-067-s.jpg",
+  "width": 937,
+  "height": 1200,
+  "domain": "nature",
+  "title": "Wanderer above the Sea of Fog",
+  "creator": "Caspar David Friedrich",
+  "year": "c. 1817",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/1020146",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg",
+  "axes": {
+   "warmth": -0.4,
+   "ornament": 0.1,
+   "form": -0.7,
+   "era": -0.9,
+   "light": -0.4,
+   "chroma": -0.6,
+   "energy": -0.4
+  },
+  "palette": [
+   {
+    "hex": "#c4c8d7",
+    "proportion": 0.415
+   },
+   {
+    "hex": "#19171b",
+    "proportion": 0.259
+   },
+   {
+    "hex": "#a4aab4",
+    "proportion": 0.175
+   },
+   {
+    "hex": "#78828d",
+    "proportion": 0.103
+   },
+   {
+    "hex": "#4b4c4f",
+    "proportion": 0.048
+   }
+  ],
+  "alt": "Wanderer above the Sea of Fog, Caspar David Friedrich, c. 1817"
+ },
+ {
+  "id": "q-068",
+  "src": "/quiz/q-068.jpg",
+  "small": "/quiz/q-068-s.jpg",
+  "width": 1200,
+  "height": 717,
+  "domain": "nature",
+  "title": "Among the Sierra Nevada, California",
+  "creator": "Albert Bierstadt",
+  "year": "1868",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/22007259",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Albert_Bierstadt_-_Among_the_Sierra_Nevada%2C_California_-_Google_Art_Project.jpg",
+  "axes": {
+   "warmth": 0.5,
+   "ornament": 0.4,
+   "form": -0.8,
+   "era": -0.9,
+   "light": 0.3,
+   "chroma": -0.1,
+   "energy": 0.1
+  },
+  "palette": [
+   {
+    "hex": "#241c20",
+    "proportion": 0.322
+   },
+   {
+    "hex": "#e6d3b3",
+    "proportion": 0.196
+   },
+   {
+    "hex": "#4a3831",
+    "proportion": 0.153
+   },
+   {
+    "hex": "#7b6252",
+    "proportion": 0.136
+   },
+   {
+    "hex": "#b7a599",
+    "proportion": 0.106
+   },
+   {
+    "hex": "#ae8e6d",
+    "proportion": 0.087
+   }
+  ],
+  "alt": "Among the Sierra Nevada, California, Albert Bierstadt, 1868"
+ },
+ {
+  "id": "q-069",
+  "src": "/quiz/q-069.jpg",
+  "small": "/quiz/q-069-s.jpg",
+  "width": 886,
+  "height": 1200,
+  "domain": "nature",
+  "title": "Rosa indica, from Les Roses",
+  "creator": "Henri-Joseph Redouté",
+  "year": "1817",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/76131727",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Henry_Joseph_Redout%C3%A9_-_Les_Roses-_Rosa_indica_-_1955.473_-_Cleveland_Museum_of_Art.jpg",
+  "axes": {
+   "warmth": 0.2,
+   "ornament": -0.3,
+   "form": -0.9,
+   "era": -0.9,
+   "light": -0.6,
+   "chroma": -0.2,
+   "energy": -0.6
+  },
+  "palette": [
+   {
+    "hex": "#ddd5c8",
+    "proportion": 0.834
+   },
+   {
+    "hex": "#aeb1a0",
+    "proportion": 0.074
+   },
+   {
+    "hex": "#687d68",
+    "proportion": 0.067
+   },
+   {
+    "hex": "#c8968c",
+    "proportion": 0.02
+   },
+   {
+    "hex": "#cdb26f",
+    "proportion": 0.004
+   }
+  ],
+  "alt": "Rosa indica, from Les Roses, Henri-Joseph Redouté, 1817"
+ },
+ {
+  "id": "q-070",
+  "src": "/quiz/q-070.jpg",
+  "small": "/quiz/q-070-s.jpg",
+  "width": 793,
+  "height": 1200,
+  "domain": "nature",
+  "title": "Minowa, Kanasugi and Mikawashima, from One Hundred Famous Views of Edo",
+  "creator": "Utagawa Hiroshige",
+  "year": "1857",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/58759409",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/6/6e/%E3%80%8C%E5%90%8D%E6%89%80%E6%B1%9F%E6%88%B8%E7%99%BE%E6%99%AF_%E8%93%91%E8%BC%AA_%E9%87%91%E6%9D%89_%E4%B8%89%E6%B2%B3%E3%81%97%E3%81%BE%E3%80%8D-%E2%80%9CMinowa%2C_Kanasugi_at_Mikawashima%2C%E2%80%9D_from_the_series_One_Hundred_Famous_Views_of_Edo_%28Meisho_Edo_hyakkei%2C_Minowa_Kanasugi%2C_Mikawashima%29_MET_DP121662.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.2,
+   "form": -0.6,
+   "era": -0.8,
+   "light": 0.2,
+   "chroma": 0.5,
+   "energy": 0
+  },
+  "palette": [
+   {
+    "hex": "#e2ccab",
+    "proportion": 0.371
+   },
+   {
+    "hex": "#a2a78e",
+    "proportion": 0.289
+   },
+   {
+    "hex": "#6b7266",
+    "proportion": 0.117
+   },
+   {
+    "hex": "#3e6d86",
+    "proportion": 0.089
+   },
+   {
+    "hex": "#37505f",
+    "proportion": 0.074
+   },
+   {
+    "hex": "#ac6b63",
+    "proportion": 0.059
+   }
+  ],
+  "alt": "Minowa, Kanasugi and Mikawashima, from One Hundred Famous Views of Edo, Utagawa Hiroshige, 1857"
+ },
+ {
+  "id": "q-071",
+  "src": "/quiz/q-071.jpg",
+  "small": "/quiz/q-071-s.jpg",
+  "width": 808,
+  "height": 1200,
+  "domain": "nature",
+  "title": "Sudden Shower over Shin-Ōhashi Bridge and Atake",
+  "creator": "Utagawa Hiroshige",
+  "year": "1857",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/58755097",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/3/33/%E5%90%8D%E6%89%80%E6%B1%9F%E6%88%B6%E7%99%BE%E6%99%AF_%E5%A4%A7%E3%81%AF%E3%81%97%E3%81%82%E3%81%9F%E3%81%91%E3%81%AE%E5%A4%95%E7%AB%8B-Sudden_Shower_over_Shin-%C5%8Chashi_Bridge_and_Atake_%28%C5%8Chashi_Atake_no_y%C5%ABdachi%29%2C_from_the_series_One_Hundred_Famous_Views_of_Edo_%28Meisho_Edo_hyakkei%29_MET_DP121526.jpg",
+  "axes": {
+   "warmth": -0.3,
+   "ornament": 0.3,
+   "form": 0.3,
+   "era": -0.8,
+   "light": 0.1,
+   "chroma": 0.2,
+   "energy": 0.6
+  },
+  "palette": [
+   {
+    "hex": "#92a093",
+    "proportion": 0.391
+   },
+   {
+    "hex": "#606260",
+    "proportion": 0.261
+   },
+   {
+    "hex": "#efdcc3",
+    "proportion": 0.191
+   },
+   {
+    "hex": "#bf9f7e",
+    "proportion": 0.138
+   },
+   {
+    "hex": "#b36b61",
+    "proportion": 0.011
+   },
+   {
+    "hex": "#c55952",
+    "proportion": 0.008
+   }
+  ],
+  "alt": "Sudden Shower over Shin-Ōhashi Bridge and Atake, Utagawa Hiroshige, 1857"
+ },
+ {
+  "id": "q-072",
+  "src": "/quiz/q-072.jpg",
+  "small": "/quiz/q-072-s.jpg",
+  "width": 1199,
+  "height": 1200,
+  "domain": "nature",
+  "title": "The Blue Marble, Earth from Apollo 17",
+  "creator": "NASA",
+  "year": "1972",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/43894484",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg",
+  "axes": {
+   "warmth": -0.6,
+   "ornament": 0.2,
+   "form": -0.3,
+   "era": 0.5,
+   "light": 0.7,
+   "chroma": 0.2,
+   "energy": 0
+  },
+  "palette": [
+   {
+    "hex": "#040305",
+    "proportion": 0.367
+   },
+   {
+    "hex": "#aeadc1",
+    "proportion": 0.156
+   },
+   {
+    "hex": "#86889d",
+    "proportion": 0.141
+   },
+   {
+    "hex": "#60667c",
+    "proportion": 0.137
+   },
+   {
+    "hex": "#3f465b",
+    "proportion": 0.114
+   },
+   {
+    "hex": "#d9dbe8",
+    "proportion": 0.086
+   }
+  ],
+  "alt": "The Blue Marble, Earth from Apollo 17, NASA, 1972"
+ },
+ {
+  "id": "q-073",
+  "src": "/quiz/q-073.jpg",
+  "small": "/quiz/q-073-s.jpg",
+  "width": 962,
+  "height": 1200,
+  "domain": "objects",
+  "title": "Vase in white porcelain",
+  "creator": "Meissen Manufactory",
+  "year": "c. 1713–1720",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/87477625",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/6/68/Vase%2C_Meissen_Manufactory%2C_c._1713-1720%2C_hard-paste_porcelain_-_Metropolitan_Museum_of_Art_-_New_York_City_-_DSC07015.jpg",
+  "axes": {
+   "warmth": 0,
+   "ornament": 0.4,
+   "form": 0.1,
+   "era": -0.7,
+   "light": -0.6,
+   "chroma": -0.9,
+   "energy": -0.7
+  },
+  "palette": [
+   {
+    "hex": "#beb2a2",
+    "proportion": 0.353
+   },
+   {
+    "hex": "#a49782",
+    "proportion": 0.294
+   },
+   {
+    "hex": "#7f7363",
+    "proportion": 0.136
+   },
+   {
+    "hex": "#4e463d",
+    "proportion": 0.121
+   },
+   {
+    "hex": "#141419",
+    "proportion": 0.096
+   }
+  ],
+  "alt": "Vase in white porcelain, Meissen Manufactory, c. 1713–1720"
+ },
+ {
+  "id": "q-074",
+  "src": "/quiz/q-074.jpg",
+  "small": "/quiz/q-074-s.jpg",
+  "width": 1200,
+  "height": 956,
+  "domain": "objects",
+  "title": "Garniture of vases",
+  "creator": "Fürstenberg Porcelain Factory",
+  "year": "c. 1780",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/59662905",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Vase_%28part_of_a_garniture%29_MET_DP102642.jpg",
+  "axes": {
+   "warmth": 0.5,
+   "ornament": 0.9,
+   "form": 0.1,
+   "era": -0.8,
+   "light": -0.5,
+   "chroma": 0.2,
+   "energy": 0.1
+  },
+  "palette": [
+   {
+    "hex": "#938c88",
+    "proportion": 0.302
+   },
+   {
+    "hex": "#706a66",
+    "proportion": 0.294
+   },
+   {
+    "hex": "#d1ccc9",
+    "proportion": 0.245
+   },
+   {
+    "hex": "#ac7e41",
+    "proportion": 0.059
+   },
+   {
+    "hex": "#998063",
+    "proportion": 0.056
+   },
+   {
+    "hex": "#c4a87e",
+    "proportion": 0.043
+   }
+  ],
+  "alt": "Garniture of vases, Fürstenberg Porcelain Factory, c. 1780"
+ },
+ {
+  "id": "q-075",
+  "src": "/quiz/q-075.jpg",
+  "small": "/quiz/q-075-s.jpg",
+  "width": 1200,
+  "height": 900,
+  "domain": "objects",
+  "title": "Brooch with doves",
+  "creator": "René Lalique",
+  "year": "early 20th century",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/26771832",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Brooch_by_Rene_Lalique%2C_given_by_the_people_of_Paris_to_Edith_Wilson%2C_16th_December_1918_-_National_Museum_of_American_History_-_DSC06303.jpg",
+  "axes": {
+   "warmth": 0.6,
+   "ornament": 0.8,
+   "form": -0.7,
+   "era": -0.6,
+   "light": 0.7,
+   "chroma": 0.1,
+   "energy": 0.4
+  },
+  "palette": [
+   {
+    "hex": "#090808",
+    "proportion": 0.738
+   },
+   {
+    "hex": "#3d301d",
+    "proportion": 0.081
+   },
+   {
+    "hex": "#65553c",
+    "proportion": 0.054
+   },
+   {
+    "hex": "#775a31",
+    "proportion": 0.051
+   },
+   {
+    "hex": "#9b8054",
+    "proportion": 0.04
+   },
+   {
+    "hex": "#958d7a",
+    "proportion": 0.037
+   }
+  ],
+  "alt": "Brooch with doves, René Lalique, early 20th century"
+ },
+ {
+  "id": "q-076",
+  "src": "/quiz/q-076.jpg",
+  "small": "/quiz/q-076-s.jpg",
+  "width": 910,
+  "height": 1200,
+  "domain": "objects",
+  "title": "Vase in amber cameo glass",
+  "creator": "Émile Gallé",
+  "year": "c. 1900",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/77148701",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Emile_Gall%C3%A9_-_Vase_-_1983.1109_-_Cleveland_Museum_of_Art.tif",
+  "axes": {
+   "warmth": 0.8,
+   "ornament": 0.8,
+   "form": -0.8,
+   "era": -0.6,
+   "light": 0.7,
+   "chroma": 0.6,
+   "energy": 0.4
+  },
+  "palette": [
+   {
+    "hex": "#0f0906",
+    "proportion": 0.44
+   },
+   {
+    "hex": "#593707",
+    "proportion": 0.155
+   },
+   {
+    "hex": "#92620f",
+    "proportion": 0.151
+   },
+   {
+    "hex": "#c5c0c1",
+    "proportion": 0.095
+   },
+   {
+    "hex": "#ca9212",
+    "proportion": 0.089
+   },
+   {
+    "hex": "#6b5e53",
+    "proportion": 0.07
+   }
+  ],
+  "alt": "Vase in amber cameo glass, Émile Gallé, c. 1900"
+ },
+ {
+  "id": "q-077",
+  "src": "/quiz/q-077.jpg",
+  "small": "/quiz/q-077-s.jpg",
+  "width": 1200,
+  "height": 1188,
+  "domain": "objects",
+  "title": "Vase in rose and green glass",
+  "creator": "Émile Gallé",
+  "year": "c. 1900",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/77137304",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Emile_Gall%C3%A9_-_Vase_-_1979.10_-_Cleveland_Museum_of_Art.tif",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.4,
+   "form": -0.6,
+   "era": -0.5,
+   "light": 0.2,
+   "chroma": 0.4,
+   "energy": 0.2
+  },
+  "palette": [
+   {
+    "hex": "#232320",
+    "proportion": 0.379
+   },
+   {
+    "hex": "#989f9c",
+    "proportion": 0.161
+   },
+   {
+    "hex": "#ececea",
+    "proportion": 0.143
+   },
+   {
+    "hex": "#535856",
+    "proportion": 0.137
+   },
+   {
+    "hex": "#9c7f7f",
+    "proportion": 0.092
+   },
+   {
+    "hex": "#b16f6e",
+    "proportion": 0.088
+   }
+  ],
+  "alt": "Vase in rose and green glass, Émile Gallé, c. 1900"
+ },
+ {
+  "id": "q-078",
+  "src": "/quiz/q-078.jpg",
+  "small": "/quiz/q-078-s.jpg",
+  "width": 999,
+  "height": 1200,
+  "domain": "objects",
+  "title": "Cypriote vase in iridescent glass",
+  "creator": "Tiffany Glass and Decorating Company",
+  "year": "1892–1900",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/98076300",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Tiffany_Glass_%5E_Decorating_Co._%28American%2C_1892-1900%29_-_Cypriot_Vase_-_2018.272_-_Cleveland_Museum_of_Art.jpg",
+  "axes": {
+   "warmth": 0.1,
+   "ornament": 0.6,
+   "form": -0.7,
+   "era": -0.6,
+   "light": 0.4,
+   "chroma": 0.3,
+   "energy": 0.3
+  },
+  "palette": [
+   {
+    "hex": "#0f0e0d",
+    "proportion": 0.576
+   },
+   {
+    "hex": "#424443",
+    "proportion": 0.253
+   },
+   {
+    "hex": "#372e1f",
+    "proportion": 0.073
+   },
+   {
+    "hex": "#5e5133",
+    "proportion": 0.05
+   },
+   {
+    "hex": "#704c20",
+    "proportion": 0.025
+   },
+   {
+    "hex": "#827d68",
+    "proportion": 0.023
+   }
+  ],
+  "alt": "Cypriote vase in iridescent glass, Tiffany Glass and Decorating Company, 1892–1900"
+ },
+ {
+  "id": "q-079",
+  "src": "/quiz/q-079.jpg",
+  "small": "/quiz/q-079-s.jpg",
+  "width": 1200,
+  "height": 1200,
+  "domain": "objects",
+  "title": "The Sounds of Earth, the Voyager Golden Record cover",
+  "creator": "NASA/JPL",
+  "year": "1977",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/137443",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/5/56/The_Sounds_of_Earth_Record_Cover_-_GPN-2000-001978.jpg",
+  "axes": {
+   "warmth": 0.7,
+   "ornament": 0.2,
+   "form": 0.7,
+   "era": 0.8,
+   "light": 0.6,
+   "chroma": 0.4,
+   "energy": 0.1
+  },
+  "palette": [
+   {
+    "hex": "#12070c",
+    "proportion": 0.535
+   },
+   {
+    "hex": "#412013",
+    "proportion": 0.156
+   },
+   {
+    "hex": "#947315",
+    "proportion": 0.11
+   },
+   {
+    "hex": "#704613",
+    "proportion": 0.109
+   },
+   {
+    "hex": "#b9a231",
+    "proportion": 0.073
+   },
+   {
+    "hex": "#cfbf7a",
+    "proportion": 0.018
+   }
+  ],
+  "alt": "The Sounds of Earth, the Voyager Golden Record cover, NASA/JPL, 1977"
+ },
+ {
+  "id": "q-080",
+  "src": "/quiz/q-080.jpg",
+  "small": "/quiz/q-080-s.jpg",
+  "width": 1200,
+  "height": 900,
+  "domain": "objects",
+  "title": "Black raku tea bowl",
+  "creator": "Chōjirō",
+  "year": "c. 1575",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/59233836",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/9/9f/MET_DP247421.jpg",
+  "axes": {
+   "warmth": -0.2,
+   "ornament": -0.9,
+   "form": -0.4,
+   "era": -0.7,
+   "light": -0.5,
+   "chroma": -0.9,
+   "energy": -0.9
+  },
+  "palette": [
+   {
+    "hex": "#606166",
+    "proportion": 0.29
+   },
+   {
+    "hex": "#808187",
+    "proportion": 0.277
+   },
+   {
+    "hex": "#b1b3ba",
+    "proportion": 0.227
+   },
+   {
+    "hex": "#2a2929",
+    "proportion": 0.081
+   },
+   {
+    "hex": "#424345",
+    "proportion": 0.074
+   },
+   {
+    "hex": "#1c1c1c",
+    "proportion": 0.051
+   }
+  ],
+  "alt": "Black raku tea bowl, Chōjirō, c. 1575"
+ },
+ {
+  "id": "q-081",
+  "src": "/quiz/q-081.jpg",
+  "small": "/quiz/q-081-s.jpg",
+  "width": 1200,
+  "height": 900,
+  "domain": "objects",
+  "title": "Red raku tea bowl",
+  "creator": "Hon'ami Kōetsu",
+  "year": "c. 1600",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/59226658",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/7/7f/MET_DP258078.jpg",
+  "axes": {
+   "warmth": 0.8,
+   "ornament": -0.6,
+   "form": -0.6,
+   "era": -0.7,
+   "light": -0.5,
+   "chroma": 0.5,
+   "energy": -0.6
+  },
+  "palette": [
+   {
+    "hex": "#43413d",
+    "proportion": 0.297
+   },
+   {
+    "hex": "#65635f",
+    "proportion": 0.221
+   },
+   {
+    "hex": "#d5d4d0",
+    "proportion": 0.178
+   },
+   {
+    "hex": "#c5724a",
+    "proportion": 0.145
+   },
+   {
+    "hex": "#723b29",
+    "proportion": 0.081
+   },
+   {
+    "hex": "#96918e",
+    "proportion": 0.078
+   }
+  ],
+  "alt": "Red raku tea bowl, Hon'ami Kōetsu, c. 1600"
+ },
+ {
+  "id": "q-082",
+  "src": "/quiz/q-082.jpg",
+  "small": "/quiz/q-082-s.jpg",
+  "width": 900,
+  "height": 1200,
+  "domain": "objects",
+  "title": "Longquan celadon vase with dragonfish handles",
+  "creator": "China, Southern Song dynasty",
+  "year": "12th–13th century",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/58765694",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/c/ca/%E9%BE%8D%E6%B3%89%E7%AA%AF%E9%9B%99%E8%80%B3%E7%93%B6-Vase_with_Dragonfish_Handles_MET_DP350151.jpg",
+  "axes": {
+   "warmth": -0.5,
+   "ornament": -0.6,
+   "form": -0.2,
+   "era": -0.9,
+   "light": -0.6,
+   "chroma": -0.4,
+   "energy": -0.8
+  },
+  "palette": [
+   {
+    "hex": "#b5b9b6",
+    "proportion": 0.325
+   },
+   {
+    "hex": "#343432",
+    "proportion": 0.247
+   },
+   {
+    "hex": "#7b7f7c",
+    "proportion": 0.223
+   },
+   {
+    "hex": "#565856",
+    "proportion": 0.205
+   }
+  ],
+  "alt": "Longquan celadon vase with dragonfish handles, China, Southern Song dynasty, 12th–13th century"
+ },
+ {
+  "id": "q-084",
+  "src": "/quiz/q-084.jpg",
+  "small": "/quiz/q-084-s.jpg",
+  "width": 1200,
+  "height": 786,
+  "domain": "objects",
+  "title": "Silver bowl",
+  "creator": "Austria",
+  "year": "1917",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/64606884",
+  "original": "https://upload.wikimedia.org/wikipedia/commons/9/91/Bowl_%28Austria%29%2C_1917_%28CH_18444031%29.jpg",
+  "axes": {
+   "warmth": -0.8,
+   "ornament": -0.2,
+   "form": 0.6,
+   "era": 0.1,
+   "light": 0.2,
+   "chroma": -0.8,
+   "energy": -0.3
+  },
+  "palette": [
+   {
+    "hex": "#7c7e8c",
+    "proportion": 0.304
+   },
+   {
+    "hex": "#9da2b3",
+    "proportion": 0.225
+   },
+   {
+    "hex": "#ccd0d7",
+    "proportion": 0.222
+   },
+   {
+    "hex": "#646166",
+    "proportion": 0.132
+   },
+   {
+    "hex": "#44403f",
+    "proportion": 0.083
+   },
+   {
+    "hex": "#1d1c1c",
+    "proportion": 0.034
+   }
+  ],
+  "alt": "Silver bowl, Austria, 1917"
+ }
+]

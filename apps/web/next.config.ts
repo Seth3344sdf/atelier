@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  // The e2e server builds into its own folder so it never fights the dev server over .next.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   devIndicators: false,
   transpilePackages: ["@atelier/shared", "@atelier/db"],

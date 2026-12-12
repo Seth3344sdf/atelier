@@ -140,6 +140,11 @@ export function TasteView() {
         )}
       />
       <TrackSwitcher tracks={d.tracks} currentId={track.id} editable={editor} onSelect={select} onChanged={refresh} />
+      <nav aria-label="Related" className="-mt-2 mb-6 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted-foreground" data-testid="brand-links">
+        <Link className="underline decoration-ink/20 underline-offset-4 hover:text-ink" href={`/w/${ws.slug}/dna`}>Taste DNA</Link>
+        <Link className="underline decoration-ink/20 underline-offset-4 hover:text-ink" href={`/w/${ws.slug}/library?product=1`}>Product photos</Link>
+        <Link className="underline decoration-ink/20 underline-offset-4 hover:text-ink" href={`/w/${ws.slug}/settings?tab=brand`}>Brand kit and past campaigns</Link>
+      </nav>
       {track.learning_paused && (
         <p className="mb-6 rounded-md border border-warning/30 bg-warning/5 px-4 py-3 text-sm" role="status" data-testid="paused-banner">
           Learning is paused for this profile. Ratings, saves and marked parts are not being recorded for it.

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Megaphone, Plus } from "lucide-react";
+import { Camera, Megaphone, Plus } from "lucide-react";
 import { CHANNELS, CHANNEL_IDS, type ChannelId } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
 import { Badge, EmptyState, ErrorState, Input, Label, PageHeader, Select, Skeleton, Textarea } from "@/components/ui/primitives";
@@ -11,19 +11,30 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { apiFetch, formatDate } from "@/lib/utils";
 import { canEdit, useWorkspace } from "@/components/shell/workspace-context";
+import { ProductShotsDialog } from "@/components/agency/product-shots";
+import { PastCampaigns } from "@/components/agency/past-campaigns";
+import { DocumentButtons } from "@/components/agency/campaign-extras";
+import { APPROVAL_LABEL, type ApprovalState } from "@/lib/agency/workflow";
 
-interface CampaignSummary { id: string; name: string; brief: string | null; channels: ChannelId[]; status: string; created_at: string; board_name: string | null; favorites: number; generated: number; cover_urls: string[] }
+interface CampaignSummary { id: string; name: string; brief: string | null; channels: ChannelId[]; status: string; approval_state: ApprovalState; kind: string; created_at: string; board_name: string | null; favorites: number; generated: number; cover_urls: string[] }
 
 export const STATUS_LABEL: Record<string, string> = { draft: "Brief", generating: "Generating", selecting: "Picking favourites", exporting: "Exporting", done: "Done" };
 
 export function CampaignsList() {
   const ws = useWorkspace();
   const [open, setOpen] = useState(false);
+  const [shots, setShots] = useState(false);
   const q = useQuery({ queryKey: ["campaigns", ws.id], queryFn: () => apiFetch<{ campaigns: CampaignSummary[] }>(`/api/campaigns?workspace_id=${ws.id}`) });
   return (
     <div className="p-8">
-      <PageHeader title="Campaigns" description="From a moodboard to a ZIP of every channel size: brief → 12 on-brand options → favourites → export."
-        actions={canEdit(ws) && <Button onClick={() => setOpen(true)} data-testid="new-campaign"><Plus /> New campaign</Button>} />
+      <PageHeader title="Campaigns" description="From a moodboard to a ZIP of every channel size: brief, 12 on-brand options, favourites, approval, export."
+        actions={canEdit(ws) && (
+          <>
+            <DocumentButtons />
+            <Button variant="outline" onClick={() => setShots(true)} data-testid="product-shots"><Camera /> Product shots</Button>
+            <Button onClick={() => setOpen(true)} data-testid="new-campaign"><Plus /> New campaign</Button>
+          </>
+        )} />
       {q.isLoading ? (
         <div className="grid gap-4 md:grid-cols-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-56" />)}</div>
       ) : q.error ? (
@@ -39,7 +50,8 @@ export function CampaignsList() {
                 {c.cover_urls.map((u) => <img key={u} src={u} alt="" className="size-full object-cover" />)}
               </div>
               <div className="p-4">
-                <div className="flex items-center justify-between gap-2"><h3 className="font-medium">{c.name}</h3><Badge tone={c.status === "done" ? "success" : "default"}>{STATUS_LABEL[c.status] ?? c.status}</Badge></div>
+                <div className="flex items-center justify-between gap-2"><h3 className="font-medium">{c.name}</h3>
+                  <span className="flex shrink-0 gap-1">{c.approval_state !== "draft" && <Badge tone={c.approval_state === "approved" ? "success" : c.approval_state === "changes_requested" ? "warning" : "accent"}>{APPROVAL_LABEL[c.approval_state]}</Badge>}<Badge tone={c.status === "done" ? "success" : "default"}>{STATUS_LABEL[c.status] ?? c.status}</Badge></span></div>
                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{c.brief}</p>
                 <p className="mt-2 text-xs text-muted-foreground">{c.channels.map((ch) => CHANNELS[ch]?.label ?? ch).join(", ")} · {c.generated} options · {c.favorites} favourites · {formatDate(c.created_at)}</p>
               </div>
@@ -47,7 +59,9 @@ export function CampaignsList() {
           ))}
         </div>
       )}
+      <div className="mt-14"><PastCampaigns /></div>
       <NewCampaignDialog open={open} onOpenChange={setOpen} />
+      <ProductShotsDialog open={shots} onOpenChange={setShots} />
     </div>
   );
 }
@@ -60,12 +74,17 @@ function NewCampaignDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   const [name, setName] = useState("");
   const [brief, setBrief] = useState("");
   const [channels, setChannels] = useState<ChannelId[]>(["instagram"]);
+  const [kind, setKind] = useState<"standard" | "social_set">("standard");
+  const [cw, setCw] = useState("");
+  const [ch, setCh] = useState("");
   const [busy, setBusy] = useState(false);
+  const customOk = (!cw && !ch) || (Number(cw) >= 64 && Number(cw) <= 4096 && Number(ch) >= 64 && Number(ch) <= 4096);
+  const custom = cw && ch && customOk ? [`custom:${Math.round(Number(cw))}x${Math.round(Number(ch))}`] : [];
   const list = [...(boards.data?.boards ?? [])].sort((a, b) => Number(b.is_moodboard) - Number(a.is_moodboard));
   async function create() {
     setBusy(true);
     try {
-      const c = await apiFetch<{ id: string }>("/api/campaigns", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, source_board_id: boardId || list[0]?.id, name: name || "Untitled campaign", brief, channels }) });
+      const c = await apiFetch<{ id: string }>("/api/campaigns", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, source_board_id: boardId || list[0]?.id, name: name || "Untitled campaign", brief, channels: kind === "social_set" && !channels.includes("instagram") ? ["instagram", ...channels] : channels, kind, custom_sizes: custom }) });
       router.push(`/w/${ws.slug}/campaigns/${c.id}`);
     } catch (e) {
       toast.error(e);
@@ -88,6 +107,16 @@ function NewCampaignDialog({ open, onOpenChange }: { open: boolean; onOpenChange
               </div>
               <div className="grid gap-1.5"><Label htmlFor="c-name">Name</Label><Input id="c-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Summer launch" maxLength={80} /></div>
               <div className="grid gap-1.5"><Label htmlFor="c-brief">Brief</Label><Textarea id="c-brief" value={brief} onChange={(e) => setBrief(e.target.value)} placeholder="What are we selling, to whom, and how should it feel?" maxLength={2000} /></div>
+              <fieldset className="grid gap-2 sm:grid-cols-2">
+                <legend className="mb-1.5 text-sm font-medium">What to make</legend>
+                {([["standard", "12 options", "Twelve on-brand options at the lead format; pick favourites and export every size."], ["social_set", "Social set", "Nine squares that read as one 3×3 grid, plus three stories."]] as const).map(([id, label, hint]) => (
+                  <label key={id} className={`cursor-pointer rounded-md border p-3 text-sm ${kind === id ? "border-ink bg-ink/[0.05]" : "border-border text-muted-foreground"}`}>
+                    <input type="radio" name="campaign-kind" className="sr-only" checked={kind === id} onChange={() => setKind(id)} data-testid={`kind-${id}`} />
+                    <span className="block font-medium text-foreground">{label}</span><span className="text-xs">{hint} 12 credits.</span>
+                  </label>
+                ))}
+              </fieldset>
+              <p className="text-sm font-medium">Channels <span className="font-normal text-muted-foreground">(decide the export sizes)</span></p>
               <div className="flex flex-wrap gap-3">
                 {CHANNEL_IDS.map((c) => (
                   <label key={c} className="flex items-center gap-1.5 text-sm">
@@ -95,7 +124,12 @@ function NewCampaignDialog({ open, onOpenChange }: { open: boolean; onOpenChange
                   </label>
                 ))}
               </div>
-              <div className="flex justify-end"><Button onClick={create} loading={busy} disabled={brief.trim().length < 5 || channels.length === 0}>Create</Button></div>
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="grid gap-1.5"><Label htmlFor="c-cw">Custom size <span className="font-normal text-muted-foreground">(optional, pixels)</span></Label>
+                  <div className="flex items-center gap-2"><Input id="c-cw" inputMode="numeric" value={cw} onChange={(e) => setCw(e.target.value.replace(/\D/g, ""))} placeholder="Width" className="w-24" data-testid="custom-width" /><span aria-hidden>×</span><Input aria-label="Custom height" inputMode="numeric" value={ch} onChange={(e) => setCh(e.target.value.replace(/\D/g, ""))} placeholder="Height" className="w-24" data-testid="custom-height" /></div></div>
+                {!customOk && <p role="alert" className="text-xs text-danger">Each side must be 64 to 4096 pixels.</p>}
+              </div>
+              <div className="flex justify-end"><Button onClick={create} loading={busy} disabled={brief.trim().length < 5 || channels.length === 0 || !customOk} data-testid="create-campaign">Create</Button></div>
             </div>
           )}
         </DialogContent>

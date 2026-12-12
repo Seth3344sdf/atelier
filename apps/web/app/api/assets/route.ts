@@ -27,6 +27,7 @@ export const GET = route(async (req) => {
     color: p.get("color") ?? undefined,
     boardId: p.get("board_id") ?? undefined,
     brandOwned: p.get("brand_owned") === "true",
+    product: p.get("product") === "1",
     cursor: p.get("cursor") ?? undefined,
     limit: Number(p.get("limit") ?? 40),
   });

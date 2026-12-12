@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { House, Images, LayoutGrid, Wand2, Sparkles, Megaphone, Download, Settings, Shield, Coins, ChartNoAxesColumn } from "lucide-react";
+import { House, Images, LayoutGrid, Wand2, Sparkles, Megaphone, Download, Settings, Shield, Coins, ChartNoAxesColumn, ClipboardCheck, History } from "lucide-react";
 import { cn, apiFetch } from "@/lib/utils";
 import { useWorkspace } from "./workspace-context";
 import { Wordmark } from "@/components/ui/wordmark";
+import { ClientSwitcher } from "@/components/agency/client-switcher";
 
 // Verbs and nouns a brand team already uses; routes are unchanged.
 const NAV = [
@@ -16,13 +17,16 @@ const NAV = [
   { href: "campaigns", label: "Campaigns", icon: Megaphone },
   { href: "taste", label: "Brand", icon: Sparkles },
 ];
-const MORE = [
+const MORE: { href: string; label: string; icon: typeof House; adminOnly?: boolean }[] = [
   { href: "performance", label: "Performance", icon: ChartNoAxesColumn },
+  { href: "approvals", label: "Approvals", icon: ClipboardCheck },
+  // Owners and administrators only: the page's data is refused to everyone else.
+  { href: "activity", label: "Activity", icon: History, adminOnly: true },
   { href: "exports", label: "Exports", icon: Download },
   { href: "settings", label: "Settings", icon: Settings },
 ];
 
-export function Sidebar({ workspaces, isAdmin }: { workspaces: { slug: string; name: string }[]; isAdmin: boolean }) {
+export function Sidebar({ isAdmin, isWorkspaceAdmin }: { isAdmin: boolean; isWorkspaceAdmin: boolean }) {
   const ws = useWorkspace();
   const { data } = useQuery({
     queryKey: ["credits", ws.id],
@@ -34,19 +38,13 @@ export function Sidebar({ workspaces, isAdmin }: { workspaces: { slug: string; n
     <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-background">
       <div className="px-5 pb-4 pt-6">
         <Link href="/" aria-label="Atelier home"><Wordmark /></Link>
-        <select
-          aria-label="Workspace"
-          className="mt-6 w-full rounded-md border border-border bg-white px-2.5 py-1.5 text-[13px] transition-colors hover:border-ink/30"
-          value={ws.slug}
-          onChange={(e) => (window.location.href = `/w/${e.target.value}`)}
-        >
-          {workspaces.map((w) => <option key={w.slug} value={w.slug}>{w.name}</option>)}
-        </select>
+        {/* Grouped by agency and its client workspaces; falls back to the current workspace while it loads. */}
+        <ClientSwitcher className="mt-6" testId="workspace-switcher" />
       </div>
       <nav className="flex-1 space-y-0.5 px-3 py-2">
         {NAV.map((n) => <NavItem key={n.href} {...n} />)}
         <p className="eyebrow px-3 pb-1.5 pt-7 text-muted-foreground">Workspace</p>
-        {MORE.map((n) => <NavItem key={n.href} {...n} />)}
+        {MORE.filter((n) => !n.adminOnly || isWorkspaceAdmin).map(({ adminOnly: _a, ...n }) => <NavItem key={n.href} {...n} />)}
         {isAdmin && (
           <Link href="/admin" className="flex items-center gap-3 rounded-md px-3 py-[7px] text-sm text-muted-foreground hover:bg-ink/[0.04] hover:text-ink"><Shield className="size-4" strokeWidth={1.5} /> Admin</Link>
         )}

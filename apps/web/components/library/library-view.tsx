@@ -51,9 +51,9 @@ export function LibraryView() {
   const [debounced, setDebounced] = useState("");
   const search = useSearchParams();
   // Filters can be deep-linked: /library?origin=generated&tag=summer&board_id=…
-  const [filters, setFilters] = useState<{ tag?: string; origin?: string; license?: string; color?: string; board_id?: string }>(() => {
+  const [filters, setFilters] = useState<{ tag?: string; origin?: string; license?: string; color?: string; board_id?: string; product?: string }>(() => {
     const f: Record<string, string> = {};
-    for (const k of ["tag", "origin", "license", "color", "board_id"]) {
+    for (const k of ["tag", "origin", "license", "color", "board_id", "product"]) {
       const v = search.get(k);
       if (v) f[k] = v;
     }
@@ -66,7 +66,7 @@ export function LibraryView() {
   const uploadParam = search.get("upload");
   const uploadKind: UploadKind = (["inspiration", "past_work", "product", "logo"] as const).find((k) => k === uploadParam) ?? "inspiration";
   const [uploadOpen, setUploadOpen] = useState(Boolean(uploadParam));
-  const [showFilters, setShowFilters] = useState(() => ["tag", "license", "color", "board_id"].some((k) => search.get(k)));
+  const [showFilters, setShowFilters] = useState(() => ["tag", "license", "color", "board_id", "product"].some((k) => search.get(k)));
   const [exportOpen, setExportOpen] = useState(false);
 
   // Deep link from the extension toast / other pages: /library?asset=<id>
@@ -171,7 +171,7 @@ export function LibraryView() {
   const loading = similarTo ? similar.isLoading : list.isLoading;
   const error = similarTo ? similar.error : list.error;
   const editable = canEdit(ws);
-  const extraFilters = [filters.tag, filters.license, filters.color, filters.board_id].filter(Boolean).length;
+  const extraFilters = [filters.tag, filters.license, filters.color, filters.board_id, filters.product].filter(Boolean).length;
 
   return (
     <div className="p-8">
@@ -227,6 +227,7 @@ export function LibraryView() {
               <option value="">All boards</option>
               {boards.data?.boards.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </Select>
+            <Button size="sm" variant={filters.product ? "default" : "outline"} aria-pressed={Boolean(filters.product)} onClick={() => setFilters((f) => ({ ...f, product: f.product ? undefined : "1" }))} data-testid="filter-products">Products</Button>
             <div className="flex items-center gap-1" role="group" aria-label="Colour">
               {COLOR_FAMILIES.map((c) => (
                 <button

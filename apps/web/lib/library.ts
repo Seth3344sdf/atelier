@@ -12,6 +12,8 @@ export interface LibraryQuery {
   color?: string;
   boardId?: string;
   brandOwned?: boolean;
+  /** Product photos only (is_product_photo). */
+  product?: boolean;
   cursor?: string;
   limit?: number;
 }
@@ -32,6 +34,7 @@ export async function listAssets(userId: string, q: LibraryQuery): Promise<{ ite
         ${q.license ? tx`and license = ${q.license}` : tx``}
         ${q.color ? tx`and ${q.color} = any(color_families)` : tx``}
         ${q.brandOwned ? tx`and is_brand_owned` : tx``}
+        ${q.product ? tx`and is_product_photo` : tx``}
         ${q.boardId ? tx`and id in (select asset_id from board_items where board_id = ${q.boardId})` : tx``}
         ${cAt && cId ? tx`and (created_at, id) < (${new Date(cAt)}, ${cId}::uuid)` : tx``}
       order by created_at desc, id desc
