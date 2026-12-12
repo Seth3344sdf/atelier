@@ -8,6 +8,8 @@ import { toast } from "@/components/ui/toast";
 import { apiFetch, cn } from "@/lib/utils";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { RegionMarker } from "@/components/taste/region-marker";
+import { PredictedPickMark } from "@/components/taste/predicted-pick";
+import type { DraftPrediction } from "@/lib/taste/predict";
 
 export interface GenOutput {
   id: string;
@@ -124,6 +126,16 @@ export function GenerationGrid({ generationId, columns = 4, selectable, selected
 }) {
   const qc = useQueryClient();
   const { data: g, error, refetch } = useGeneration(generationId);
+  // Atelier's guess at the pick (A22). Asked once per set of drafts, and only until someone has picked.
+  // The workspace comes from the generation because this grid is also shown outside the workspace shell (onboarding).
+  const picked = g?.outputs.some((o) => o.rating === "approved" || o.rating === "favorite") ?? false;
+  const guess = useQuery({
+    queryKey: ["taste-predicted-pick", g?.workspace_id, generationId],
+    queryFn: () => apiFetch<{ prediction: DraftPrediction | null }>("/api/taste/predict", { method: "POST", body: JSON.stringify({ workspace_id: g!.workspace_id, generation_id: generationId }) }),
+    enabled: g?.status === "done" && g.outputs.length >= 2 && !picked,
+    staleTime: Infinity,
+    retry: false,
+  }).data?.prediction;
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
   const n = g?.num_outputs ?? 4;
   const ratio = g ? g.width / g.height : 4 / 5;
@@ -141,6 +153,9 @@ export function GenerationGrid({ generationId, columns = 4, selectable, selected
                 <BrandMatchBadge score={o.brand_match} flagged={o.flagged} review={o.review} />
                 {selectable && <input type="checkbox" checked={selected?.has(o.id) ?? false} onChange={() => onToggle?.(o.id)} aria-label="Pick" className="size-4" />}
               </figcaption>
+              {guess && !picked && !guess.chosen_id && guess.predicted_id === o.id && (
+                <span className="pointer-events-none absolute bottom-2 left-2"><PredictedPickMark prediction={guess} /></span>
+              )}
               <div className="absolute inset-x-0 bottom-0 flex justify-end p-2 opacity-100 transition md:opacity-0 md:group-hover:opacity-100">
                 <RateButtons workspaceId={g.workspace_id} generationId={g.id} assetId={o.id} rating={o.rating} image={{ url: o.url, alt: o.caption ?? "Generated image" }}
                   onRated={() => void qc.invalidateQueries({ queryKey: ["generation", generationId] })} />

@@ -220,4 +220,83 @@ export function placeGenerationSlots(editor: Editor, g: { id: string; width: num
   })));
 }
 
+/** Image shapes on the page (inside frames too) by the asset they show. */
+export function shapesByAsset(editor: Editor): Map<string, TLShapeId[]> {
+  const out = new Map<string, TLShapeId[]>();
+  for (const s of editor.getCurrentPageShapesSorted()) {
+    if (s.type !== "atelier-image") continue;
+    const id = (s as ImageCardShape).props.assetId;
+    out.set(id, [...(out.get(id) ?? []), s.id]);
+  }
+  return out;
+}
+
+/**
+ * One-click organise: put each group of images in its own named frame, side by side, with the
+ * same rules the assistant uses when it regroups a board. One undo step. Returns frames made.
+ */
+export function organiseInto(editor: Editor, groups: { name: string; ids: string[] }[]): number {
+  const byAsset = shapesByAsset(editor);
+  const sets = groups.map((g) => ({ name: g.name, shapes: g.ids.flatMap((id) => byAsset.get(id) ?? []) })).filter((g) => g.shapes.length);
+  if (!sets.length) return 0;
+  editor.markHistoryStoppingPoint("organise");
+  const placer = groupPlacer(editor, sets.flatMap((g) => g.shapes));
+  let made = 0;
+  for (const g of sets) {
+    placer.place(g.shapes, "grid");
+    if (frameShapes(editor, g.shapes, g.name, { mark: false })) made++;
+  }
+  const b = boundsOf(editor, sets.flatMap((g) => g.shapes));
+  if (b) editor.zoomToBounds(b, { inset: 80, animation: { duration: 420 } });
+  return made;
+}
+
+/** Keep the first placement of each asset and delete the others. Returns how many were removed. */
+export function removeExtraPlacements(editor: Editor, assetIds: string[]): number {
+  const byAsset = shapesByAsset(editor);
+  const extra = assetIds.flatMap((id) => (byAsset.get(id) ?? []).slice(1));
+  if (!extra.length) return 0;
+  editor.markHistoryStoppingPoint("remove duplicates");
+  editor.deleteShapes(extra);
+  return extra.length;
+}
+
+/** Remove every placement of these assets except the first asset's (near duplicates: keep one picture). */
+export function keepOnlyFirst(editor: Editor, assetIds: string[]): number {
+  const byAsset = shapesByAsset(editor);
+  const gone = assetIds.slice(1).flatMap((id) => byAsset.get(id) ?? []);
+  if (!gone.length) return 0;
+  editor.markHistoryStoppingPoint("remove duplicates");
+  editor.deleteShapes(gone);
+  return gone.length;
+}
+
+/** Pile the placements of these assets on the first one, fanned by a few pixels, so the board reads as one idea. */
+export function stackAssets(editor: Editor, assetIds: string[]): number {
+  const byAsset = shapesByAsset(editor);
+  const shapes = assetIds.flatMap((id) => byAsset.get(id) ?? []);
+  if (shapes.length < 2) return 0;
+  const first = editor.getShapePageBounds(shapes[0]!);
+  if (!first) return 0;
+  const partials: TLShapePartial[] = shapes.slice(1).map((id, i) => {
+    const s = editor.getShape(id)!;
+    const at = editor.getPointInParentSpace(id, { x: first.minX + (i + 1) * 14, y: first.minY + (i + 1) * 14 });
+    return { id, type: s.type, x: at.x, y: at.y, rotation: 0 };
+  });
+  settleShapes(editor, partials, { mark: true });
+  editor.bringToFront([...shapes].reverse().slice(0, 1));
+  editor.select(...shapes);
+  return shapes.length;
+}
+
+/** Centre one asset's first placement in the view and select it. */
+export function focusAsset(editor: Editor, assetId: string): boolean {
+  const id = shapesByAsset(editor).get(assetId)?.[0];
+  const b = id ? editor.getShapePageBounds(id) : null;
+  if (!id || !b) return false;
+  editor.select(id);
+  editor.zoomToBounds(b, { inset: 160, animation: { duration: 380 } });
+  return true;
+}
+
 export { placeImages };

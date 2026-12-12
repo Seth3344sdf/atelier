@@ -138,6 +138,11 @@ export const ASSISTANT_TOOLS = [
     },
   },
   {
+    name: "check_board",
+    description: "Measure the board as last saved (a second or two behind the canvas). duplicates: images placed twice, near-identical files and clusters of images that repeat one idea, as asset ids. gaps: what a moodboard usually covers that this one does not (subjects, shot scale, light, palette range, texture, type), each with search words to use with search_library. contrast: the board's strongest colour axes and library asset ids that oppose them. Results are measured, not opinions; say so when you report them.",
+    input_schema: { type: "object", additionalProperties: false, required: ["check"], properties: { check: { type: "string", enum: ["duplicates", "gaps", "contrast"] } } },
+  },
+  {
     name: "generate_images",
     description: "Make 1-4 new images in the brand's style and put them on the board. Costs the user 1 credit per image, so only when they ask for new images. reference_asset_ids (max 8) steer the look; format is post (4:5), square, story (9:16) or landscape.",
     input_schema: {
@@ -370,6 +375,18 @@ export async function runAssistant(opts: {
 
   async function runTool(name: string, input: unknown): Promise<string | Block[]> {
     switch (name) {
+      case "check_board": {
+        const { check } = z.object({ check: z.enum(["duplicates", "gaps", "contrast"]) }).parse(input);
+        // Imported here so the assistant module does not load the insight code until it is asked for.
+        if (check === "duplicates") return JSON.stringify(await (await import("./board/ideas")).boardDuplicates(opts.userId, opts.boardId));
+        if (check === "gaps") {
+          const { coverage } = await import("./board/insight");
+          const r = coverage((await (await import("./board/data")).loadBoardData(opts.userId, opts.boardId)).images);
+          return JSON.stringify(r.enough ? { sample: r.sample, gaps: r.gaps } : { sample: r.sample, note: "Not enough images to judge coverage (4 needed)." });
+        }
+        const c = await (await import("./board/discover")).boardContrast(opts.userId, opts.boardId);
+        return JSON.stringify({ sample: c.sample, axes: c.axes.map((a) => ({ board_is: a.board_is, try: a.opposite, asset_ids: a.library.map((x) => x.id) })) });
+      }
       case "search_library": {
         const q = z.object({ query: z.string(), limit: z.number().int() }).parse(input);
         const { items } = await listAssets(opts.userId, { workspaceId: opts.workspaceId, q: q.query, limit: Math.min(Math.max(q.limit, 1), 24) });

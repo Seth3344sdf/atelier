@@ -188,7 +188,7 @@ describe("the signal ledger (A3, A5)", () => {
     const lib = await addAsset(ws, alice.id);
     await asUser(alice.id, (tx) => tx`insert into taste_feedback (workspace_id, asset_id, user_id, rating) values (${ws}, ${lib}, ${alice.id}, 'favorite')`);
     expect((await signalsFor(lib)).map((s) => [s.kind, s.track_id])).toEqual([["upload", def.id], ["favourite", def.id]]);
-    expect((await signalScores(def.id)).get(lib)?.score).toBe(1.8);
+    expect((await signalScores(def.id)).get(lib)?.score).toBe(8);
   });
 
   it("recordSignal validates, defaults to the brand track, and respects a paused track", async () => {
@@ -197,7 +197,7 @@ describe("the signal ledger (A3, A5)", () => {
     const id = await recordSignal({ workspaceId: ws, kind: "export", assetId: a, userId: alice.id, source: "export" });
     expect(id).toBeTruthy();
     expect((await signalsFor(a)).map((s) => s.kind).sort()).toEqual(["export", "upload"]);
-    expect((await signalScores(def.id)).get(a)?.score).toBe(0.9);
+    expect((await signalScores(def.id)).get(a)?.score).toBe(4);
     await expect(recordSignal({ workspaceId: ws, kind: "region_like", assetId: a, userId: alice.id })).rejects.toThrow(/needs its box/);
     await expect(recordSignal({ workspaceId: ws, kind: "export", assetId: a, region: { x: 0, y: 0, w: 0.5, h: 0.5 } })).rejects.toThrow(/Only region signals/);
     await expect(recordSignal({ workspaceId: bob.wsId, kind: "export", assetId: a })).rejects.toThrow(/not found/i); // another workspace's image
@@ -263,10 +263,10 @@ describe("rebuilds: signals, locks and excluded boards (A5, A12, A13)", () => {
     const { assets } = await loadTasteSources(wsId);
     const by = new Map(assets.map((a) => [a.id, a]));
     expect(by.get(ids[0]!)).toMatchObject({ weightClass: "brand", boost: 1 });
-    expect(by.get(liked)).toMatchObject({ weightClass: "inspiration", boost: 1.375 });
+    expect(by.get(liked)).toMatchObject({ weightClass: "inspiration", boost: 1.313 });
     expect(by.get(rejected)).toMatchObject({ weightClass: "rejected" });
     expect(by.has(draft)).toBe(false); // an unrated draft teaches nothing
-    expect(by.get(exported)).toMatchObject({ weightClass: "approved", boost: 0.6 });
+    expect(by.get(exported)).toMatchObject({ weightClass: "approved", boost: 0.8 });
   });
 
   it("leaves out images whose only boards are excluded, but keeps the brand's own work", async () => {

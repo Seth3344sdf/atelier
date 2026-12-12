@@ -77,6 +77,9 @@ export const NO_LOCKS: TasteLocks = { dimensions: [], rules: [], colors: [] };
 export const SIGNAL_KINDS = [
   "save", "upload", "approve", "reject", "favourite", "edit_accept", "export",
   "quiz_pick", "quiz_reject", "duel_win", "duel_loss", "region_like", "region_dislike",
+  // Added with the configurable weight table: an explicit "not for me" on any image, and three
+  // things the app only notices (lingering on an image, seeing it, scrolling past it).
+  "dislike", "engage", "view", "skip",
 ] as const;
 export type SignalKind = (typeof SIGNAL_KINDS)[number];
 
@@ -111,6 +114,12 @@ export interface TasteTrack {
   locks: TasteLocks;
   learning_paused: boolean;
   created_at: string | Date;
+  /** Per-profile settings (lib/taste/settings.ts): weight overrides, experimentation, drift and conflict decisions. */
+  settings?: unknown;
+  /** The profile expressed for fashion, interiors, photography and graphic design (lib/taste/translate.ts). */
+  translations?: unknown;
+  /** Where a blended profile came from (lib/taste/blend.ts); null for every other profile. */
+  blend?: unknown;
 }
 
 /** Locks as stored may be partial or malformed (hand-edited, older rows): always read them through this. */

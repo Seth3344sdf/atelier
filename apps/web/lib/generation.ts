@@ -18,6 +18,7 @@ import { imageProvider, type RefImage } from "./providers/image";
 import { activeTaste, tasteById } from "./taste/repo";
 import { resolveTrack } from "./taste/tracks";
 import { recordPrediction } from "./taste/accuracy";
+import { predictDraftPick } from "./taste/predict";
 import { assemblePrompt, brandMatch, pickReferences, type AssembledPrompt } from "./taste/prompt";
 import { fitToSize } from "./fit";
 import { embedAssetNow, analyzeAssetNow } from "./processing";
@@ -77,7 +78,9 @@ export async function planGeneration(req: GenerateRequest, userId?: string | nul
     if (ok.length !== new Set(req.reference_asset_ids).size) throw badRequest("Some reference images are not in this workspace");
   }
   if (req.board_id) {
-    const [b] = await sql`select id from boards where id = ${req.board_id} and workspace_id = ${req.workspace_id}`;
+    // Not a board in the bin, and not someone else's private board.
+    const [b] = await sql`select id from boards where id = ${req.board_id} and workspace_id = ${req.workspace_id} and deleted_at is null
+      and (visibility = 'workspace' or created_by = ${userId ?? null})`;
     if (!b) throw notFound("Board not found");
   }
   if (req.campaign_id) {
@@ -347,6 +350,8 @@ export async function runGeneration(generationId: string): Promise<void> {
         workspaceId: g.workspace_id, trackId: taste.track_id, userId: g.user_id, context: "draft_rank", subjectId: g.id,
         candidates: assetIds, predictedId: predicted.asset_id, meta: { scores: scores.map((s) => ({ asset_id: s.asset_id, score: s.score })) },
       }).catch((e: unknown) => console.warn("[taste] could not record the prediction:", e instanceof Error ? e.message : e));
+      // The preference model's own guess (local, no Claude), stored now so it exists before anyone sees the drafts.
+      await predictDraftPick({ workspaceId: g.workspace_id, generationId: g.id, userId: g.user_id }).catch(() => null);
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

@@ -67,9 +67,9 @@ test("brand page: six dimensions with examples, how learning is weighted, honest
   await expect(page.getByTestId("accuracy-figure")).toHaveCount(0);
   const explainer = page.getByTestId("learning-explainer");
   await expect(explainer).toContainText("Favourite");
-  await expect(explainer).toContainText("+1.5");
-  await expect(explainer).toContainText("−1.0");
-  await expect(explainer).toContainText("+0.3");
+  await expect(explainer).toContainText("+5.0");
+  await expect(explainer).toContainText("−4.0");
+  await expect(explainer).toContainText("+3.0");
   await expect(explainer).toContainText("cannot outweigh");
   await expect(page.getByTestId("track-tab")).toHaveCount(1);
   await shot(page, "01-brand-page");
@@ -172,9 +172,11 @@ test("profiles: a personal profile, generating with it, ratings and a marked par
   // Rate in the browser: favourite the first draft, reject the second.
   const outputs = grid.getByTestId("gen-output");
   await expect(outputs).toHaveCount(4);
+  await expect(grid.getByTestId("predicted-pick")).toHaveCount(1); // Atelier's guess is marked on one draft until someone picks
   await outputs.nth(0).hover();
   await outputs.nth(0).getByTestId("rate-favorite").click();
   await expect(outputs.nth(0).getByTestId("rate-favorite")).toHaveAttribute("aria-pressed", "true");
+  await expect(grid.getByTestId("predicted-pick")).toHaveCount(0);
   await outputs.nth(1).hover();
   await outputs.nth(1).getByTestId("rate-rejected").click();
   await expect(outputs.nth(1).getByTestId("rate-rejected")).toHaveAttribute("aria-pressed", "true");

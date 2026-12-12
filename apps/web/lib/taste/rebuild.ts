@@ -3,7 +3,7 @@ import "server-only";
  * Building and changing taste profile versions. Every change is a new version of a track; history
  * is append-only.
  *
- *   rebuildTaste(workspaceId, { force?, reason?, trackId? })   learn a new version from the images and
+ *   rebuildTaste(workspaceId, { force?, reason?, trackId?, emphasise? })   learn a new version from the images and
  *        the signal ledger. Returns the new version id, or null when it is not due / paused / empty.
  *        Locked rules, dimensions and colours of the track survive word for word.
  *   editTaste(workspaceId, userId, edit, trackId?)             brief, avoid list, palette, mood
@@ -69,8 +69,8 @@ export async function loadTasteSources(workspaceId: string, track?: TasteTrack):
   if (only && only.length === 0) return { assets: [], kit, excluded: 0 };
   const rows = await sql<SourceRow[]>`
     select a.id, a.origin, a.is_brand_owned, a.is_past_work, a.is_product_photo, a.palette, a.embedding::text as embedding, a.analysis,
-      exists (select 1 from board_items i where i.asset_id = a.id) as on_board,
-      exists (select 1 from board_items i join boards b on b.id = i.board_id where i.asset_id = a.id and not b.exclude_from_taste) as on_included_board
+      exists (select 1 from board_items i join boards b on b.id = i.board_id where i.asset_id = a.id and b.deleted_at is null) as on_board,
+      exists (select 1 from board_items i join boards b on b.id = i.board_id where i.asset_id = a.id and not b.exclude_from_taste and b.deleted_at is null) as on_included_board
     from assets a
     where a.workspace_id = ${workspaceId} and a.status = 'active' and not a.is_logo and a.analysis is not null
       ${only ? sql`and a.id = any(${only}::uuid[])` : sql``}`;
@@ -111,12 +111,19 @@ async function nextVersion(tx: TxSql, trackId: string): Promise<number> {
  * rebuildTaste: aggregate → Claude's grammar (or the local brief) → the six dimensions → locks → new active version.
  * Returns the new profile id, or null when the thresholds say "not yet", learning is paused, or there is nothing to learn from.
  */
-export async function rebuildTaste(workspaceId: string, opts: { force?: boolean; reason?: string; trackId?: string | null } = {}): Promise<string | null> {
+/** How much more a recently liked image counts when a rebuild follows a "your taste is moving" notice. */
+export const DRIFT_EMPHASIS = 3;
+
+export async function rebuildTaste(workspaceId: string, opts: { force?: boolean; reason?: string; trackId?: string | null; emphasise?: string[] } = {}): Promise<string | null> {
   const sql = serviceDb();
   const track = opts.trackId ? await getTrack(opts.trackId) : await defaultTrack(workspaceId);
   if (!track || track.workspace_id !== workspaceId) return null;
   if (track.learning_paused && !opts.force) return null;
   const { assets, kit } = await loadTasteSources(workspaceId, track);
+  if (opts.emphasise?.length) {
+    const recent = new Set(opts.emphasise);
+    for (const a of assets) if (recent.has(a.id) && a.weightClass !== "rejected") a.boost = (a.boost ?? 1) * DRIFT_EMPHASIS;
+  }
   const [last] = await sql<{ source_asset_count: number; created_at: Date }[]>`
     select source_asset_count, created_at from taste_profiles where track_id = ${track.id} and source = 'auto' order by version desc limit 1`;
   const [fb] = await sql<{ n: number }[]>`

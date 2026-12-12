@@ -31,20 +31,21 @@ export function AccuracyCard({ accuracy, trackName }: { accuracy: AccuracySummar
   );
 }
 
-const INTENTIONAL: SignalKind[] = ["favourite", "approve", "region_like", "quiz_pick", "reject", "region_dislike"];
-const PASSIVE: SignalKind[] = ["export", "edit_accept", "save"];
+const INTENTIONAL: SignalKind[] = ["favourite", "approve", "region_like", "quiz_pick", "reject", "dislike", "region_dislike"];
+const PASSIVE: SignalKind[] = ["export", "save", "edit_accept", "engage", "view", "skip"];
 const LABEL: Partial<Record<SignalKind, string>> = {
   region_like: "Like a part of an image",
   region_dislike: "Dislike a part of an image",
-  quiz_pick: "Quiz or this-or-that pick",
+  quiz_pick: "Quiz or comparison pick",
 };
 const sign = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1).replace("-", "−"));
 
-export function LearningExplainer({ counts }: { counts: Partial<Record<SignalKind, number>> }) {
+export function LearningExplainer({ counts, weights, settingsHref }: { counts: Partial<Record<SignalKind, number>>; weights?: Partial<Record<SignalKind, number>>; settingsHref?: string }) {
+  const w = (k: SignalKind) => weights?.[k] ?? SIGNAL_WEIGHTS[k].weight;
   const row = (k: SignalKind) => (
     <tr key={k}>
       <td className="py-0.5 pr-2">{LABEL[k] ?? SIGNAL_WEIGHTS[k].label}</td>
-      <td className="py-0.5 pr-2 text-right font-mono tabular-nums">{sign(SIGNAL_WEIGHTS[k].weight)}</td>
+      <td className="py-0.5 pr-2 text-right font-mono tabular-nums">{sign(w(k))}</td>
       <td className="py-0.5 text-right font-mono tabular-nums text-muted-foreground" title="How many this profile has recorded">
         {k === "quiz_pick" ? (counts.quiz_pick ?? 0) + (counts.duel_win ?? 0) : k === "save" ? (counts.save ?? 0) + (counts.upload ?? 0) : counts[k] ?? 0}
       </td>
@@ -71,7 +72,9 @@ export function LearningExplainer({ counts }: { counts: Partial<Record<SignalKin
         <li>If anyone rejected an image, saving or exporting it cannot outweigh that.</li>
         <li>Changing a rating replaces the old one.</li>
         <li>Disliking a part of an image is about that part, not the whole image.</li>
+        <li>Scrolling past an image is never read as disliking it.</li>
       </ul>
+      {settingsHref && <p className="mt-3 text-xs"><a className="underline underline-offset-4" href={settingsHref} data-testid="weights-link">Change the weights, or keep single interactions out</a></p>}
     </Card>
   );
 }

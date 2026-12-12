@@ -7,13 +7,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { type Editor, type TLShapeId } from "tldraw";
-import { ArrowUp, Frame, Grid3x3, ImagePlus, Images, Palette, Rainbow, Sparkles, Undo2, X } from "lucide-react";
+import { ArrowUp, Frame, Grid3x3, ImagePlus, Images, Palette, Rainbow, Shapes, Sparkles, Undo2, X } from "lucide-react";
 import { apiFetch, cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
 import { useWorkspace } from "@/components/shell/workspace-context";
 import { useBoardAssets, type BoardAsset } from "./asset-store";
 import {
-  addNote, addSwatches, arrangeShapes, coversOthers, frameShapes, groupPlacer, imageShapes, placeGenerationSlots, placeImages, pullSwatches, sortByColour,
+  addNote, addSwatches, arrangeShapes, coversOthers, frameShapes, groupPlacer, imageShapes, organiseInto, placeGenerationSlots, placeImages, pullSwatches, sortByColour,
 } from "./board-actions";
 import type { ImageCardShape } from "./shapes";
 
@@ -266,7 +266,24 @@ export function AssistantPanel({ editor, boardId, onClose }: { editor: Editor; b
       toast.error(e);
     }
   }
+  // One click: group by visual similarity and name the groups (Claude when available, clustering otherwise).
+  const [organising, setOrganising] = useState(false);
+  async function organise() {
+    if (organising) return;
+    setOrganising(true);
+    try {
+      const r = await apiFetch<{ groups: { name: string; ids: string[] }[]; source: "claude" | "local"; enough: boolean; sample: number }>(`/api/boards/${boardId}/ideas`, { method: "POST", body: JSON.stringify({ kind: "organise" }) });
+      if (!r.enough) return void toast.info(`Organise needs at least 4 analysed images (this board has ${r.sample})`);
+      const made = organiseInto(editor, r.groups);
+      toast.success(`${made} group${made === 1 ? "" : "s"}: ${r.groups.map((g) => g.name).join(", ")}. ${r.source === "claude" ? "Named by Claude." : "Basic grouping, made without AI."} Undo with Ctrl/⌘ + Z.`);
+    } catch (e) {
+      toast.error(e);
+    } finally {
+      setOrganising(false);
+    }
+  }
   const quick = [
+    { label: organising ? "Organising…" : "Organise", icon: Shapes, run: () => void organise() },
     { label: "Tidy", icon: Grid3x3, run: () => { if (!arrangeShapes(editor, "grid")) toast.info("Nothing to tidy yet"); } },
     { label: "Sort by colour", icon: Rainbow, run: () => { if (!sortByColour(editor)) toast.info("Add a few images first"); } },
     { label: "Frame", icon: Frame, run: () => { const f = frameShapes(editor, editor.getSelectedShapeIds()); if (f) editor.select(f); else toast.info("Select what to frame"); } },
@@ -361,7 +378,7 @@ export function AssistantPanel({ editor, boardId, onClose }: { editor: Editor; b
       <div className="border-t px-3 pb-3 pt-2">
         <div className="mb-2 flex flex-wrap gap-1" role="group" aria-label="Quick actions">
           {quick.map((q) => (
-            <button key={q.label} type="button" onClick={q.run} className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[12px] text-muted-foreground transition-colors hover:border-ink/30 hover:text-ink">
+            <button key={q.label} type="button" onClick={q.run} data-testid={`quick-${q.label.toLowerCase().replace(/[^a-z]+/g, "-")}`} className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[12px] text-muted-foreground transition-colors hover:border-ink/30 hover:text-ink">
               <q.icon className="size-3.5" /> {q.label}
             </button>
           ))}

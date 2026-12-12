@@ -29,7 +29,7 @@ export const MAX_TRACKS = 12;
 interface Row extends Omit<TasteTrack, "locks"> {
   locks: unknown;
 }
-const COLS = "id, workspace_id, kind, name, owner_user_id, is_default, locks, learning_paused, created_at";
+const COLS = "id, workspace_id, kind, name, owner_user_id, is_default, locks, learning_paused, created_at, settings, translations, blend";
 const map = (r: Row): TasteTrack => ({ ...r, locks: parseLocks(r.locks) });
 
 export async function defaultTrack(workspaceId: string): Promise<TasteTrack> {
@@ -113,7 +113,7 @@ export async function setTrackLocks(input: { workspaceId: string; trackId: strin
   const track = await resolveTrack(input.workspaceId, input.trackId, input.userId);
   const rows = await asUser(input.userId, (tx) => tx<Row[]>`
     update taste_tracks set locks = ${tx.json(input.locks as never)} where id = ${track.id}
-    returning id, workspace_id, kind, name, owner_user_id, is_default, locks, learning_paused, created_at`);
+    returning id, workspace_id, kind, name, owner_user_id, is_default, locks, learning_paused, created_at, settings, translations, blend`);
   if (!rows[0]) throw notFound("Taste profile not found");
   return map(rows[0]);
 }

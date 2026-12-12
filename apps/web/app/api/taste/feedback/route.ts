@@ -7,6 +7,7 @@ import { asUser, serviceDb } from "@/lib/db";
 import { maybeQueueTasteRebuild } from "@/lib/processing";
 import { resolvePrediction } from "@/lib/taste/accuracy";
 import { rebuildTaste } from "@/lib/taste/rebuild";
+import { DRAFT_PICK, predictDraftPick } from "@/lib/taste/predict";
 
 export const runtime = "nodejs";
 
@@ -21,6 +22,14 @@ export const POST = route(async (req) => {
   const user = await apiUser();
   const body = await parseBody(req, feedbackSchema);
   await assertWorkspace(user, body.workspace_id, "editor");
+  // The preference model's guess for this set of drafts must exist before the pick is written.
+  // Usually it does already (the drafts were shown with it); when not, it is made now, from a
+  // model that has by construction not seen this rating. Never blocks the rating.
+  if (body.rating !== "rejected") {
+    const [a] = await serviceDb()<{ generation_id: string | null }[]>`select generation_id from assets where id = ${body.asset_id} and workspace_id = ${body.workspace_id}`;
+    const gen = body.generation_id ?? a?.generation_id;
+    if (gen) await predictDraftPick({ workspaceId: body.workspace_id, generationId: gen, userId: user.id }).catch((e: unknown) => console.warn("[taste] draft pick prediction skipped:", e instanceof Error ? e.message : e));
+  }
   const generationId = await asUser(user.id, async (tx) => {
     const [a] = await tx<{ id: string; generation_id: string | null }[]>`select id, generation_id from assets where id = ${body.asset_id} and workspace_id = ${body.workspace_id}`;
     if (!a) throw badRequest("Image not found in this workspace");
@@ -32,7 +41,10 @@ export const POST = route(async (req) => {
 
   let prediction: { correct: boolean } | null = null;
   if (generationId && body.rating !== "rejected") {
-    prediction = await resolvePrediction({ workspaceId: body.workspace_id, context: "draft_rank", subjectId: generationId, chosenId: body.asset_id, userId: user.id });
+    // Brand match alone (`draft_rank`) and the preference model (`draft_pick`) each guessed; both are settled by this pick.
+    const baseline = await resolvePrediction({ workspaceId: body.workspace_id, context: "draft_rank", subjectId: generationId, chosenId: body.asset_id, userId: user.id });
+    const model = await resolvePrediction({ workspaceId: body.workspace_id, context: DRAFT_PICK, subjectId: generationId, chosenId: body.asset_id, userId: user.id });
+    prediction = model ?? baseline;
   }
 
   // The default brand profile rebuilds through the job queue; any other profile rebuilds itself

@@ -23,11 +23,15 @@ import type { AccuracySummary } from "@/lib/taste/weights";
 import { DimensionCards, LockButton, type DimensionExample } from "./dimension-cards";
 import { TrackSwitcher, type TrackTab } from "./track-switcher";
 import { AccuracyCard, LearningExplainer } from "./learning-panel";
+import { TasteNav } from "./taste-nav";
+import { DriftBanner } from "./drift-banner";
 
 interface Weighted { term: string; weight: number }
+interface BlendInfo { sources: { name: string; weight: number }[]; rules: { dimension: DimensionKey; text: string; from: string[] }[]; conflicts: { dimension: DimensionKey; kept: { text: string; from: string }; dropped: { text: string; from: string } }[] }
 interface Overview {
   tracks: TrackTab[];
-  track: { id: string; kind: TrackKind; name: string; is_default: boolean; locks: TasteLocks; learning_paused: boolean };
+  track: { id: string; kind: TrackKind; name: string; is_default: boolean; locks: TasteLocks; learning_paused: boolean; blend: BlendInfo | null };
+  weights?: Partial<Record<SignalKind, number>>;
   active: {
     id: string; version: number; source: "auto" | "edit" | "seed" | "blend"; palette: TastePaletteEntry[]; mood: Weighted[]; subjects: Weighted[];
     composition: { rules?: string[]; observed?: Weighted[] }; lighting: { rules?: string[]; observed?: Weighted[] };
@@ -66,7 +70,15 @@ export function TasteView() {
     // A profile that is gone or not yours (404) is final; anything else gets two more tries.
     retry: (count, err) => count < 2 && !(err instanceof ApiError && err.status < 500),
   });
+  const conflicts = useQuery({
+    queryKey: ["taste-conflicts", ws.id, trackParam],
+    queryFn: () => apiFetch<{ conflicts: { id: string }[] }>(`/api/taste/conflicts?workspace_id=${ws.id}${trackParam ? `&track_id=${trackParam}` : ""}`),
+    staleTime: 60_000,
+    retry: false,
+  });
   const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["taste-conflicts", ws.id] });
+    void qc.invalidateQueries({ queryKey: ["taste-drift", ws.id] });
     void qc.invalidateQueries({ queryKey: ["taste", ws.id] });
     void qc.invalidateQueries({ queryKey: ["taste-tracks", ws.id] });
   };
@@ -123,6 +135,7 @@ export function TasteView() {
   const busy = d.rebuilding || building;
   const locks = lockedItems(track.locks);
   const regionCount = (d.signals.region_like ?? 0) + (d.signals.region_dislike ?? 0);
+  const learningHref = `/w/${ws.slug}/taste/learning${track.is_default ? "" : `?track=${track.id}`}`;
   const about = track.is_default
     ? "What Atelier has learned about your look."
     : track.kind === "personal" ? "Your own taste, separate from the brand. Only you can see it." : `A separate ${track.kind} profile with its own history.`;
@@ -140,11 +153,32 @@ export function TasteView() {
         )}
       />
       <TrackSwitcher tracks={d.tracks} currentId={track.id} editable={editor} onSelect={select} onChanged={refresh} />
-      <nav aria-label="Related" className="-mt-2 mb-6 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted-foreground" data-testid="brand-links">
+      <TasteNav current="profile" count={{ learning: conflicts.data?.conflicts.length }} />
+      <nav aria-label="Related" className="-mt-4 mb-6 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted-foreground" data-testid="brand-links">
         <Link className="underline decoration-ink/20 underline-offset-4 hover:text-ink" href={`/w/${ws.slug}/dna`}>Taste DNA</Link>
         <Link className="underline decoration-ink/20 underline-offset-4 hover:text-ink" href={`/w/${ws.slug}/library?product=1`}>Product photos</Link>
         <Link className="underline decoration-ink/20 underline-offset-4 hover:text-ink" href={`/w/${ws.slug}/settings?tab=brand`}>Brand kit and past campaigns</Link>
       </nav>
+      {t && <DriftBanner trackId={track.id} onChanged={refresh} />}
+      {(conflicts.data?.conflicts.length ?? 0) > 0 && (
+        <p className="mb-6 text-sm" role="status" data-testid="conflicts-notice">
+          {conflicts.data!.conflicts.length === 1 ? "One preference contradicts another." : `${conflicts.data!.conflicts.length} preferences contradict each other.`}{" "}
+          <Link className="underline underline-offset-4" href={`${learningHref}`}>See and settle {conflicts.data!.conflicts.length === 1 ? "it" : "them"}</Link>
+        </p>
+      )}
+      {track.blend && (
+        <details className="mb-6 text-sm" data-testid="blend-card">
+          <summary className="cursor-pointer">
+            Blended from {track.blend.sources.map((x) => `${x.name} (${Math.round(x.weight * 100)}%)`).join(" and ")}
+            <span className="text-muted-foreground"> · {track.blend.rules.length} rules merged, {track.blend.conflicts.length} conflict{track.blend.conflicts.length === 1 ? "" : "s"} settled by weight</span>
+          </summary>
+          <ul className="mt-3 grid gap-1.5" data-testid="blend-provenance">
+            {track.blend.rules.map((r) => <li key={`${r.dimension}:${r.text}`}>{r.text} <span className="text-xs text-muted-foreground">from {r.from.join(" and ")}</span></li>)}
+            {track.blend.conflicts.map((c) => <li key={`x${c.dropped.text}`} className="text-muted-foreground"><span className="line-through decoration-danger/60">{c.dropped.text}</span> <span className="text-xs">from {c.dropped.from}, dropped in favour of “{c.kept.text}” from {c.kept.from}</span></li>)}
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">This is where the profile started. Rules you have edited since are shown in the cards below.</p>
+        </details>
+      )}
       {track.learning_paused && (
         <p className="mb-6 rounded-md border border-warning/30 bg-warning/5 px-4 py-3 text-sm" role="status" data-testid="paused-banner">
           Learning is paused for this profile. Ratings, saves and marked parts are not being recorded for it.
@@ -152,7 +186,7 @@ export function TasteView() {
       )}
       {!t ? (
         track.is_default ? (
-          <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
             <EmptyState
               icon={<Sparkles className="size-8" />}
               title={d.rebuilding ? "Building your taste profile…" : "No taste profile yet"}
@@ -161,11 +195,11 @@ export function TasteView() {
             />
             <aside className="grid content-start gap-4">
               <Card className="p-4"><SeedMeter meter={d.seed} /></Card>
-              <LearningExplainer counts={d.signals} />
+              <LearningExplainer counts={d.signals} weights={d.weights} settingsHref={learningHref} />
             </aside>
           </div>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[1fr_320px]" data-testid="track-empty">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]" data-testid="track-empty">
             <EmptyState
               icon={<Sparkles className="size-8" />}
               title="This profile has not learned anything yet"
@@ -174,13 +208,13 @@ export function TasteView() {
             />
             <aside className="grid content-start gap-4">
               <AccuracyCard accuracy={d.accuracy} trackName={track.name} />
-              <LearningExplainer counts={d.signals} />
+              <LearningExplainer counts={d.signals} weights={d.weights} settingsHref={learningHref} />
             </aside>
           </div>
         )
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="grid gap-6">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="grid min-w-0 gap-6">
             <section aria-label="Palette">
               <div className="flex h-24 overflow-hidden rounded-lg border" data-testid="taste-palette">
                 {t.palette.map((p) => {
@@ -242,7 +276,7 @@ export function TasteView() {
                 {track.is_default ? ` The profile rebuilds on its own every ${TASTE_RULES.rebuildEveryNewAssets} new images or after new ratings.` : " The profile rebuilds on its own after new ratings."}
               </p>
             </Card>
-            <LearningExplainer counts={d.signals} />
+            <LearningExplainer counts={d.signals} weights={d.weights} settingsHref={learningHref} />
             <Card className="p-4" data-testid="locked-list">
               <h2 className="mb-2 flex items-center gap-2 text-sm font-medium"><Lock className="size-4" /> Locked</h2>
               {locks.length === 0 ? (

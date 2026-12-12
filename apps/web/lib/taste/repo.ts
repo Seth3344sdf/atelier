@@ -41,13 +41,22 @@ export interface TasteProfile {
   dimensions: TasteDimensions | null;
   change_note: string | null;
   created_at: Date;
+  /** The version this one was made from (null for the first). */
+  parent_id: string | null;
+  /** What triggered it: rebuild | edit | restore | seed | blend | drift_update | conflict_resolution. */
+  change_reason: string | null;
+  /** How this version ranks held-out picks (lib/taste/timeline.ts evaluateVersion); null until evaluated. */
+  evaluation: { pairs: number; correct: number; evaluated_at: string } | null;
+  /** The track's translations into four fields (lib/taste/translate.ts); the prompt assembler reads them. */
+  translations: unknown;
 }
 
 type Row = Omit<TasteProfile, "centroid" | "dimensions"> & { centroid_embedding: string | null; dimensions: unknown };
 
 const COLS = `id, workspace_id, track_id, version, is_active, track_active, source, palette, composition, typography, mood, subjects, lighting,
   style_brief, negative_brief, centroid_embedding::text as centroid_embedding, reference_asset_ids, source_asset_count, grammar, dimensions,
-  change_note, created_at`;
+  change_note, created_at, parent_id, change_reason, evaluation,
+  (select k.translations from taste_tracks k where k.id = taste_profiles.track_id) as translations`;
 
 function map(r: Row): TasteProfile {
   const { centroid_embedding, dimensions, ...rest } = r;

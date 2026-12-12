@@ -16,6 +16,8 @@ import { dimensionsOf, pickDimensionExamples, type ExampleCandidate } from "./di
 import { ASPECT_DIMENSION, DIMENSIONS, type DimensionKey, type RegionAspect } from "./model";
 import { predictionAccuracy } from "./accuracy";
 import { signalCounts } from "./signals";
+import { parseSettings } from "./settings";
+import { resolveWeights } from "./weights";
 
 export type PublicTaste = Omit<TasteProfile, "centroid">;
 
@@ -72,7 +74,8 @@ export async function tasteOverview(userId: string, workspaceId: string, trackId
 
     return {
       tracks: tracks.map((t) => ({ id: t.id, kind: t.kind, name: t.name, is_default: t.is_default, is_mine: t.owner_user_id === userId, learning_paused: t.learning_paused })),
-      track: { id: track.id, kind: track.kind, name: track.name, is_default: track.is_default, locks: track.locks, learning_paused: track.learning_paused },
+      track: { id: track.id, kind: track.kind, name: track.name, is_default: track.is_default, locks: track.locks, learning_paused: track.learning_paused, blend: track.blend ?? null },
+      weights: resolveWeights(parseSettings(track.settings).weights),
       active: active ? { ...strip(active), dimensions, dimensions_source: active.dimensions?.source ?? (active.grammar ? ("grammar" as const) : ("local" as const)) } : null,
       examples,
       history: history.map((h) => ({ id: h.id, version: h.version, source: h.source, is_active: h.track_active, created_at: h.created_at, source_asset_count: h.source_asset_count, change_note: h.change_note })),

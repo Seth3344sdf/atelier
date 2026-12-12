@@ -5,6 +5,7 @@ import { apiUser } from "@/lib/api-auth";
 import { assertWorkspace } from "@/lib/workspace";
 import { rateLimit } from "@/lib/rate-limit";
 import { ingestImage, IngestError } from "@/lib/assets";
+import { ingestMedia, isAnimatedGif, isMediaUpload, MAX_MEDIA_BYTES } from "@/lib/board/media";
 import { audit } from "@/lib/audit";
 
 export const runtime = "nodejs";
@@ -31,6 +32,25 @@ export const POST = route(async (req) => {
   if (allowTraining && !owned) throw badRequest("AI training can only be allowed on brand-owned images");
   const results: { name: string; id?: string; duplicate?: boolean; error?: string }[] = [];
   for (const f of files) {
+    // Motion and sound: MP4, WebM, animated GIF, MP3, WAV (poster image + playable file; not used for taste yet).
+    if (isMediaUpload(f.name, f.type) || f.type === "image/gif") {
+      try {
+        if (f.size > MAX_MEDIA_BYTES) throw new IngestError("File exceeds 60MB");
+        const buffer = Buffer.from(await f.arrayBuffer());
+        if (f.type !== "image/gif" || isAnimatedGif(buffer)) {
+          const r = await ingestMedia({
+            workspaceId, userId: user.id, buffer, origin: "upload", license: owned ? "owned" : "third_party_saved", sourceTitle: f.name,
+            isBrandOwned: owned, isPastWork: kind === "past_work", boardId, context: { filename: f.name },
+          }, f.name);
+          results.push({ name: f.name, ...r });
+          continue;
+        }
+      } catch (err) {
+        if (!(err instanceof IngestError)) throw err;
+        results.push({ name: f.name, error: err.message });
+        continue;
+      }
+    }
     if (f.size > MAX_IMAGE_BYTES) {
       results.push({ name: f.name, error: "File exceeds 20MB" });
       continue;

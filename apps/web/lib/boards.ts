@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { uuid } from "@atelier/shared";
 import { asUser } from "./db";
-import { notFound } from "./http";
+import { HttpError, notFound } from "./http";
 import { ASSET_COLUMNS, withUrls, type AssetRow } from "./assets";
 
 export interface BoardSummary {
@@ -16,15 +16,30 @@ export interface BoardSummary {
   updated_at: Date;
   item_count: number;
   covers: string[];
+  description_source: "claude" | "local" | "manual" | null;
+  visibility: "workspace" | "private";
+  folder_id: string | null;
+  archived_at: Date | null;
+  deleted_at: Date | null;
+  created_by: string | null;
+  favourite: boolean;
+  comment_count: number;
 }
 
-export async function listBoards(userId: string, workspaceId: string): Promise<(Omit<BoardSummary, "covers"> & { cover_urls: string[] })[]> {
+export type BoardScope = "active" | "archived" | "bin";
+
+export async function listBoards(userId: string, workspaceId: string, scope: BoardScope = "active"): Promise<(Omit<BoardSummary, "covers"> & { cover_urls: string[] })[]> {
   const rows = await asUser(userId, (tx) => tx<(Omit<BoardSummary, "covers"> & { cover_ids: string[] })[]>`
-    select b.id, b.name, b.description, b.is_moodboard, b.is_template, b.exclude_from_taste, b.updated_at,
+    select b.id, b.name, b.description, b.description_source, b.is_moodboard, b.is_template, b.exclude_from_taste, b.updated_at,
+      b.visibility, b.folder_id, b.archived_at, b.deleted_at, b.created_by,
+      exists (select 1 from board_favourites f where f.board_id = b.id and f.user_id = ${userId}) as favourite,
+      (select count(*)::int from board_comments c where c.board_id = b.id and c.resolved_at is null and c.parent_id is null) as comment_count,
       (select count(*)::int from board_items i where i.board_id = b.id and i.kind = 'image') as item_count,
+      -- The chosen cover first, then the first images in layer order.
       coalesce((select array_agg(x.asset_id) from (select i.asset_id from board_items i join assets a on a.id = i.asset_id and a.status = 'active'
-        where i.board_id = b.id and i.asset_id is not null order by i.z limit 4) x), '{}') as cover_ids
+        where i.board_id = b.id and i.asset_id is not null group by i.asset_id order by (i.asset_id = b.cover_asset_id) desc, min(i.z) limit 4) x), '{}') as cover_ids
     from boards b where b.workspace_id = ${workspaceId} and not b.is_template
+      and ${scope === "bin" ? tx`b.deleted_at is not null` : scope === "archived" ? tx`b.deleted_at is null and b.archived_at is not null` : tx`b.deleted_at is null and b.archived_at is null`}
     order by b.updated_at desc`);
   const allIds = [...new Set(rows.flatMap((r) => r.cover_ids))];
   const assets = allIds.length
@@ -62,20 +77,32 @@ export const boardSaveSchema = z.object({
   items: z.array(boardItemSchema).max(5000),
   /** Pending library placements (null shape_id) that the client has now materialised. */
   materialized: z.array(uuid).max(5000).default([]),
+  /** The revision this browser last loaded or saved. When the server has moved on, the save is refused (409) unless `force`. */
+  base_revision: z.number().int().min(0).optional(),
+  force: z.boolean().default(false),
 });
 
+/** A save that would overwrite someone else's newer version of the board. */
+export class BoardConflictError extends HttpError {
+  constructor(public revision: number) {
+    super(409, "board_conflict", "This board was changed somewhere else since you opened it.");
+  }
+}
+
 /** Persist the tldraw snapshot and mirror shapes into board_items (queryable: library "board" filter, covers, campaigns). */
-export async function saveBoard(userId: string, boardId: string, input: z.infer<typeof boardSaveSchema>) {
-  await asUser(userId, async (tx) => {
-    const [b] = await tx<{ id: string; workspace_id: string }[]>`select id, workspace_id from boards where id = ${boardId} for update`;
-    if (!b) throw notFound("Board not found");
+export async function saveBoard(userId: string, boardId: string, input: z.infer<typeof boardSaveSchema>): Promise<{ revision: number }> {
+  return asUser(userId, async (tx) => {
+    const [b] = await tx<{ id: string; workspace_id: string; revision: number; deleted_at: Date | null }[]>`select id, workspace_id, revision, deleted_at from boards where id = ${boardId} for update`;
+    if (!b || b.deleted_at) throw notFound("Board not found");
+    // No silent overwrite: a browser that loaded an older revision must choose what to keep.
+    if (input.base_revision !== undefined && !input.force && b.revision !== input.base_revision) throw new BoardConflictError(b.revision);
     // Only keep asset references that belong to this workspace.
     const assetIds = [...new Set(input.items.map((i) => i.asset_id).filter((a): a is string => Boolean(a)))];
     const valid = assetIds.length
       ? new Set((await tx<{ id: string }[]>`select id from assets where id = any(${assetIds}::uuid[]) and workspace_id = ${b.workspace_id}`).map((r) => r.id))
       : new Set<string>();
     const items = input.items.map((i) => ({ ...i, asset_id: i.asset_id && valid.has(i.asset_id) ? i.asset_id : null }));
-    await tx`update boards set tldraw_snapshot = ${tx.json(input.snapshot as never)}, updated_at = now() where id = ${boardId}`;
+    await tx`update boards set tldraw_snapshot = ${tx.json(input.snapshot as never)}, updated_at = now(), revision = revision + 1, revision_by = ${userId} where id = ${boardId}`;
     const shapeIds = items.map((i) => i.shape_id);
     await tx`delete from board_items where board_id = ${boardId} and shape_id is not null and not (shape_id = any(${shapeIds}::text[]))`;
     if (input.materialized.length) await tx`delete from board_items where board_id = ${boardId} and shape_id is null and id = any(${input.materialized}::uuid[])`;
@@ -85,13 +112,20 @@ export async function saveBoard(userId: string, boardId: string, input: z.infer<
         on conflict (board_id, shape_id) do update set kind = excluded.kind, asset_id = excluded.asset_id, x = excluded.x, y = excluded.y,
           w = excluded.w, h = excluded.h, rotation = excluded.rotation, z = excluded.z, group_id = excluded.group_id, note = excluded.note`;
     }
+    return { revision: b.revision + 1 };
   });
 }
 
 export async function getBoard(userId: string, boardId: string) {
   return asUser(userId, async (tx) => {
-    const [board] = await tx<{ id: string; workspace_id: string; name: string; description: string | null; is_moodboard: boolean; is_template: boolean; tldraw_snapshot: Record<string, unknown> | null; updated_at: Date }[]>`
-      select id, workspace_id, name, description, is_moodboard, is_template, tldraw_snapshot, updated_at from boards where id = ${boardId}`;
+    const [board] = await tx<{
+      id: string; workspace_id: string; name: string; description: string | null; description_source: string | null; is_moodboard: boolean; is_template: boolean;
+      tldraw_snapshot: Record<string, unknown> | null; updated_at: Date; visibility: "workspace" | "private"; view_mode: "canvas" | "grid"; folder_id: string | null;
+      archived_at: Date | null; deleted_at: Date | null; revision: number; created_by: string | null; cover_asset_id: string | null;
+      brief: Record<string, unknown> | null; identity: Record<string, unknown> | null;
+    }[]>`
+      select id, workspace_id, name, description, description_source, is_moodboard, is_template, tldraw_snapshot, updated_at, visibility, view_mode, folder_id,
+        archived_at, deleted_at, revision, created_by, cover_asset_id, brief, identity from boards where id = ${boardId}`;
     if (!board) throw notFound("Board not found");
     const pending = await tx<{ id: string; asset_id: string }[]>`
       select id, asset_id from board_items where board_id = ${boardId} and shape_id is null and asset_id is not null order by z, id`;

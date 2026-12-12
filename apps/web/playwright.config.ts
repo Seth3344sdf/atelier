@@ -13,7 +13,9 @@ import { defineConfig, devices } from "@playwright/test";
 /** E2E_PORT lets two runs (for example two agents) each use their own server. */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const BASE = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
-const LOCAL_ONLY = `APP_URL=${BASE} IMAGE_PROVIDER=local LLM_PROVIDER=local EMBEDDING_PROVIDER=local NEXT_TELEMETRY_DISABLED=1 NEXT_DIST_DIR=.next-e2e`;
+/** One build folder per port: two servers writing to the same folder overwrite each other's files. */
+const DIST = PORT === 3100 ? ".next-e2e" : `.next-e2e-${PORT}`;
+const LOCAL_ONLY = `APP_URL=${BASE} IMAGE_PROVIDER=local LLM_PROVIDER=local EMBEDDING_PROVIDER=local NEXT_TELEMETRY_DISABLED=1 NEXT_DIST_DIR=${DIST}`;
 
 export default defineConfig({
   testDir: "tests/e2e",

@@ -171,20 +171,27 @@ export interface AssetRow {
   generation_id: string | null;
   processing: Record<string, unknown>;
   created_at: Date;
+  /** "video" (MP4, WebM, animated GIF) and "audio" (MP3, WAV) keep a poster as their image and a playable file beside it. */
+  media_kind: "image" | "video" | "audio";
+  media_path: string | null;
+  media_mime: string | null;
+  duration_ms: number | null;
 }
 
 export const ASSET_COLUMNS = `id, workspace_id, origin, storage_path, thumb_path, hotlink_url, source_url, source_page_url, source_title,
   width, height, mime, license, attribution_text, allow_ai_training, is_brand_owned, is_past_work, is_product_photo, is_logo,
-  status, palette, tags, caption, analysis, brand_match, generation_id, processing, created_at`;
+  status, palette, tags, caption, analysis, brand_match, generation_id, processing, created_at, media_kind, media_path, media_mime, duration_ms`;
 
 /** Attach short-lived signed URLs (thumb + full) for display. */
-export async function withUrls<T extends Pick<AssetRow, "storage_path" | "thumb_path" | "hotlink_url">>(rows: T[]): Promise<(T & { url: string; thumb_url: string })[]> {
+export async function withUrls<T extends Pick<AssetRow, "storage_path" | "thumb_path" | "hotlink_url">>(rows: T[]): Promise<(T & { url: string; thumb_url: string; media_url: string | null })[]> {
   const paths = rows.flatMap((r) => [r.storage_path, r.thumb_path].filter((p): p is string => Boolean(p)));
   const signed = await storage().signedUrls("assets", paths, 3600);
   return rows.map((r) => {
     const url = r.storage_path ? signed.get(r.storage_path) ?? "" : r.hotlink_url ?? "";
     const thumb = r.thumb_path ? signed.get(r.thumb_path) ?? url : url;
-    return { ...r, url, thumb_url: thumb };
+    // The playable file of a clip is served to workspace members by /api/assets/:id/media.
+    const m = r as { id?: string; media_path?: string | null };
+    return { ...r, url, thumb_url: thumb, media_url: m.media_path && m.id ? `/api/assets/${m.id}/media` : null };
   });
 }
 

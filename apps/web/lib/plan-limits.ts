@@ -27,7 +27,7 @@ export async function usage(workspaceId: string): Promise<{ assets: number; boar
   const [r] = await serviceDb()<{ assets: number; boards: number; seats: number }[]>`
     select
       (select count(*)::int from assets where workspace_id = ${workspaceId} and status = 'active' and origin <> 'generated') as assets,
-      (select count(*)::int from boards where workspace_id = ${workspaceId} and not is_template) as boards,
+      (select count(*)::int from boards where workspace_id = ${workspaceId} and not is_template and deleted_at is null) as boards,
       (select count(*)::int from workspace_members where workspace_id = ${workspaceId})
         + (select count(*)::int from workspace_invites where workspace_id = ${workspaceId} and accepted_at is null and expires_at > now()) as seats`;
   return r ?? { assets: 0, boards: 0, seats: 0 };

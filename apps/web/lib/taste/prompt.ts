@@ -3,6 +3,7 @@
  */
 import { paletteSimilarity, TASTE_RULES, type GenerationMode } from "@atelier/shared";
 import { cosineSim } from "./aggregate";
+import { translationForPrompt } from "./translate";
 
 export interface TasteForPrompt {
   style_brief: string;
@@ -13,6 +14,8 @@ export interface TasteForPrompt {
   reference_asset_ids: string[];
   /** The six dimensions (lib/taste/dimensions.ts). Their colour, texture, emotion and typography rules join the prompt. */
   dimensions?: { color: { rules: string[] }; typography: { rules: string[] }; texture: { rules: string[] }; emotion: { rules: string[] } } | null;
+  /** The profile translated for fashion, interiors, photography and graphic design (lib/taste/translate.ts). Used only when the prompt is clearly in one of them. */
+  translations?: unknown;
 }
 
 export interface KitForPrompt {
@@ -93,6 +96,8 @@ export function assemblePrompt(opts: {
       if (d.texture.rules.length) sections.push({ label: "Materials and finish", text: take(d.texture.rules) + "." });
       if (d.emotion.rules.length) sections.push({ label: "Feeling", text: take(d.emotion.rules) + "." });
     }
+    const field = translationForPrompt(user, t.translations);
+    if (field) sections.push({ label: field.label, text: field.text });
   }
   if (opts.kit.do_list.length) sections.push({ label: "Always", text: opts.kit.do_list.join("; ") + "." });
   const typeRules = t?.dimensions?.typography.rules.slice(0, 3) ?? [];

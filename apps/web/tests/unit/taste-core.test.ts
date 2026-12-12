@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { TastePaletteEntry } from "@atelier/shared";
 import { SIGNAL_KINDS, parseLocks, regionBoxSchema, type TasteDimensions, type TasteLocks } from "@/lib/taste/model";
-import { PASSIVE_CAP, SIGNAL_WEIGHTS, accuracySummary, scoreSignals, signalBoost, wilsonInterval, MIN_RESOLVED_PREDICTIONS } from "@/lib/taste/weights";
+import { PASSIVE_CAP, PASSIVE_FLOOR, SIGNAL_WEIGHTS, WEIGHT_BOUNDS, resolveWeights, accuracySummary, scoreSignals, signalBoost, wilsonInterval, MIN_RESOLVED_PREDICTIONS } from "@/lib/taste/weights";
 import { applyLocks, isRuleLocked, lockedItems, lockedRuleTexts, pruneLocks, setLock } from "@/lib/taste/locks";
 import { classifyFont, deriveDimensions, dimensionsOf, editRule, pickDimensionExamples, RuleEditError, rulesForPrompt, withRegionCounts } from "@/lib/taste/dimensions";
 import { aggregatePalette, assetWeight, type TasteSourceAsset } from "@/lib/taste/aggregate";
@@ -13,23 +13,22 @@ import { isExcludedByBoards } from "@/lib/taste/rebuild";
 const at = (minute: number) => new Date(Date.UTC(2026, 11, 1, 12, minute)).toISOString();
 
 describe("signal weights (A7)", () => {
-  it("has a weight for every kind in the ledger, with the documented values", () => {
+  it("has a weight for every kind in the ledger, matching the founder's table", () => {
     for (const k of SIGNAL_KINDS) expect(SIGNAL_WEIGHTS[k]).toBeTruthy();
-    expect(SIGNAL_WEIGHTS.favourite).toMatchObject({ weight: 1.5, intent: "intentional" });
-    expect(SIGNAL_WEIGHTS.approve).toMatchObject({ weight: 1, intent: "intentional" });
-    expect(SIGNAL_WEIGHTS.reject).toMatchObject({ weight: -1, intent: "intentional" });
-    expect(SIGNAL_WEIGHTS.region_like.weight).toBe(1);
-    expect(SIGNAL_WEIGHTS.quiz_pick.weight).toBe(0.8);
-    expect(SIGNAL_WEIGHTS.duel_win.weight).toBe(0.8);
-    expect(SIGNAL_WEIGHTS.export).toMatchObject({ weight: 0.6, intent: "passive" });
-    expect(SIGNAL_WEIGHTS.edit_accept).toMatchObject({ weight: 0.5, intent: "passive" });
-    expect(SIGNAL_WEIGHTS.save).toMatchObject({ weight: 0.3, intent: "passive" });
+    const points = Object.fromEntries(SIGNAL_KINDS.map((k) => [k, SIGNAL_WEIGHTS[k].weight]));
+    expect(points).toMatchObject({
+      favourite: 5, approve: 5, export: 4, save: 3, duel_win: 3, quiz_pick: 3, edit_accept: 3, region_like: 3,
+      engage: 0.5, view: 0, skip: -0.1, reject: -4, dislike: -5,
+    });
+    expect(SIGNAL_WEIGHTS.favourite.intent).toBe("intentional");
+    expect(SIGNAL_WEIGHTS.export.intent).toBe("passive");
+    expect(SIGNAL_WEIGHTS.skip.intent).toBe("passive");
   });
 
   it("intentional feedback outweighs passive behaviour", () => {
     const passive = Object.values(SIGNAL_WEIGHTS).filter((w) => w.intent === "passive");
     expect(Math.max(...passive.map((w) => w.weight))).toBeLessThan(SIGNAL_WEIGHTS.approve.weight);
-    expect(PASSIVE_CAP).toBeLessThan(Math.abs(SIGNAL_WEIGHTS.reject.weight));
+    expect(PASSIVE_CAP).toBeLessThanOrEqual(Math.abs(SIGNAL_WEIGHTS.reject.weight));
   });
 
   it("caps passive signals per image", () => {
@@ -42,10 +41,41 @@ describe("signal weights (A7)", () => {
     const many = Array.from({ length: 50 }, () => ({ kind: "export" as const }));
     const s = scoreSignals([{ kind: "reject", user_id: "a", created_at: at(0) }, { kind: "save" }, ...many]);
     expect(s.rejected).toBe(true);
-    expect(s.score).toBe(-1);
-    // Even when someone else approved it (net intentional 0), behaviour does not tip it positive.
+    expect(s.score).toBe(-4);
+    // Even when someone else approved it, behaviour adds nothing while a rejection stands.
     const tied = scoreSignals([{ kind: "reject", user_id: "a" }, { kind: "approve", user_id: "b" }, ...many]);
-    expect(tied.score).toBe(0);
+    expect(tied.score).toBe(1);
+  });
+
+  it("a passive skip never becomes a dislike, however often it happens or however it is configured", () => {
+    const skips = Array.from({ length: 500 }, () => ({ kind: "skip" as const }));
+    const alone = scoreSignals(skips);
+    expect(alone.score).toBe(0);
+    expect(alone.rejected).toBe(false);
+    expect(alone.passive).toBe(PASSIVE_FLOOR);
+    expect(PASSIVE_FLOOR).toBeGreaterThan(SIGNAL_WEIGHTS.reject.weight);
+    // Skips take a little off a saved image but cannot turn it into a counter-example.
+    expect(scoreSignals([{ kind: "save" }, ...skips]).score).toBe(2);
+    expect(scoreSignals([{ kind: "save" }, { kind: "skip" }]).score).toBe(2.9);
+    // A workspace cannot configure a skip into a strong negative, nor a rejection into a positive.
+    const w = resolveWeights({ skip: -50, reject: 3, view: 9, favourite: 7 });
+    expect(w.skip).toBe(WEIGHT_BOUNDS.skip[0]);
+    expect(w.skip).toBeGreaterThanOrEqual(-0.5);
+    expect(w.reject).toBeLessThan(0);
+    expect(w.view).toBe(0.5);
+    expect(w.favourite).toBe(7);
+    expect(scoreSignals(skips, { skip: -50 }).score).toBe(0);
+    expect(scoreSignals([{ kind: "view" }, { kind: "view" }]).score).toBe(0);
+  });
+
+  it("uses a workspace's own weights when given, and ignores excluded signals", () => {
+    expect(scoreSignals([{ kind: "favourite", user_id: "a" }], { favourite: 8 }).score).toBe(8);
+    expect(scoreSignals([{ kind: "dislike", user_id: "a" }]).score).toBe(-5);
+    expect(scoreSignals([{ kind: "dislike", user_id: "a" }]).rejected).toBe(true);
+    const s = scoreSignals([{ kind: "reject", user_id: "a", excluded: true }, { kind: "save" }]);
+    expect(s.rejected).toBe(false);
+    expect(s.score).toBe(3);
+    expect(s.count).toBe(1);
   });
 
   it("only a person's latest rating counts, so a rating can be changed", () => {
@@ -54,37 +84,37 @@ describe("signal weights (A7)", () => {
       { kind: "favourite", user_id: "a", created_at: at(5) },
     ]);
     expect(changedMind.rejected).toBe(false);
-    expect(changedMind.score).toBe(1.5);
+    expect(changedMind.score).toBe(5);
     // Order of the list does not matter, the timestamps do.
     const reversed = scoreSignals([
       { kind: "favourite", user_id: "a", created_at: at(5) },
       { kind: "reject", user_id: "a", created_at: at(0) },
     ]);
-    expect(reversed.score).toBe(1.5);
+    expect(reversed.score).toBe(5);
     // Two people: both count.
-    expect(scoreSignals([{ kind: "approve", user_id: "a" }, { kind: "favourite", user_id: "b" }]).score).toBe(2.5);
+    expect(scoreSignals([{ kind: "approve", user_id: "a" }, { kind: "favourite", user_id: "b" }]).score).toBe(10);
   });
 
   it("adds intentional and capped passive together when nobody rejected", () => {
     const s = scoreSignals([{ kind: "approve", user_id: "a" }, { kind: "save" }, { kind: "export" }]);
-    expect(s.intentional).toBe(1);
-    expect(s.passive).toBe(0.9);
-    expect(s.score).toBe(1.9);
+    expect(s.intentional).toBe(5);
+    expect(s.passive).toBe(4);
+    expect(s.score).toBe(9);
   });
 
   it("disliking a part does not reject the whole image; liking a part counts for it", () => {
     expect(scoreSignals([{ kind: "region_dislike", user_id: "a" }]).score).toBe(0);
-    expect(scoreSignals([{ kind: "region_like", user_id: "a" }]).score).toBe(1);
+    expect(scoreSignals([{ kind: "region_like", user_id: "a" }]).score).toBe(3);
   });
 
   it("turns scores into rebuild weights", () => {
     expect(signalBoost(0, true)).toBe(0); // an unrated draft teaches nothing
-    expect(signalBoost(1, true)).toBe(1); // approved
-    expect(signalBoost(1.5, true)).toBe(1.5); // favourite
-    expect(signalBoost(0.6, true)).toBe(0.6); // exported only
+    expect(signalBoost(5, true)).toBe(1); // approved
+    expect(signalBoost(10, true)).toBe(2); // approved by two people
+    expect(signalBoost(4, true)).toBe(0.8); // exported only
     expect(signalBoost(0, false)).toBe(1); // a library image with no signals
-    expect(signalBoost(0.3, false)).toBe(1); // the save itself adds nothing
-    expect(signalBoost(1.8, false)).toBeCloseTo(1.375); // saved and favourited
+    expect(signalBoost(3, false)).toBe(1); // the save itself adds nothing
+    expect(signalBoost(8, false)).toBeCloseTo(1.3125); // saved and favourited
     expect(signalBoost(99, false)).toBe(1.5);
     const fav: TasteSourceAsset = { id: "a", weightClass: "inspiration", boost: 1.375, palette: null, embedding: null, analysis: null };
     expect(assetWeight(fav)).toBeCloseTo(1.375);

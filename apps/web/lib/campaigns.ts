@@ -38,7 +38,7 @@ export interface CampaignRow {
 
 export async function createCampaign(userId: string, input: { workspace_id: string; source_board_id: string; name: string; brief: string; channels: ChannelId[]; kind?: "standard" | "social_set"; custom_sizes?: string[] }): Promise<string> {
   return asUser(userId, async (tx) => {
-    const [b] = await tx<{ id: string }[]>`select id from boards where id = ${input.source_board_id} and workspace_id = ${input.workspace_id}`;
+    const [b] = await tx<{ id: string }[]>`select id from boards where id = ${input.source_board_id} and workspace_id = ${input.workspace_id} and deleted_at is null`;
     if (!b) throw notFound("Board not found");
     const [c] = await tx<{ id: string }[]>`
       insert into campaigns (workspace_id, name, source_board_id, brief, channels, created_by, kind, meta)

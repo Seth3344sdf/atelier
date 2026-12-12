@@ -9,6 +9,7 @@ import "server-only";
  *   listRegions(userId, workspaceId, assetId)   the boxes people drew on one image
  *   removeRegion(userId, workspaceId, signalId)
  *   signalCounts(tx, trackId)              how many of each kind, for the Brand page
+ *   (listing and excluding single interactions: lib/taste/insights.ts)
  *
  * How signals arrive:
  *  - ratings (approve / reject / favourite): written to `taste_feedback` by the rating buttons;
@@ -29,6 +30,7 @@ import { badRequest, notFound } from "../http";
 import { SIGNAL_KINDS, regionBoxSchema, type RegionAspect, type RegionBox, type SignalKind } from "./model";
 import { scoreSignals, type SignalScore } from "./weights";
 import { defaultTrack, resolveTrack } from "./tracks";
+import { parseSettings } from "./settings";
 
 export { SIGNAL_WEIGHTS, PASSIVE_CAP, scoreSignals } from "./weights";
 export type { SignalKind } from "./model";
@@ -78,15 +80,19 @@ export async function recordSignal(input: RecordSignalInput): Promise<string | n
 
 /** Net score per image for one track. Images with no signals are absent. */
 export async function signalScores(trackId: string): Promise<Map<string, SignalScore>> {
-  const rows = await serviceDb()<{ asset_id: string; kind: SignalKind; user_id: string | null; created_at: Date }[]>`
-    select asset_id, kind, user_id, created_at from taste_signals where track_id = ${trackId} and asset_id is not null order by created_at`;
+  const sql = serviceDb();
+  // Interactions someone excluded from learning are left out; the track's own weight table applies.
+  const rows = await sql<{ asset_id: string; kind: SignalKind; user_id: string | null; created_at: Date }[]>`
+    select asset_id, kind, user_id, created_at from taste_signals where track_id = ${trackId} and asset_id is not null and not excluded order by created_at`;
+  const [t] = await sql<{ settings: unknown }[]>`select settings from taste_tracks where id = ${trackId}`;
+  const overrides = parseSettings(t?.settings).weights;
   const byAsset = new Map<string, typeof rows[number][]>();
   for (const r of rows) {
     const list = byAsset.get(r.asset_id) ?? [];
     list.push(r);
     byAsset.set(r.asset_id, list);
   }
-  return new Map([...byAsset].map(([id, list]) => [id, scoreSignals(list)]));
+  return new Map([...byAsset].map(([id, list]) => [id, scoreSignals(list, overrides)]));
 }
 
 export interface RegionSignal {

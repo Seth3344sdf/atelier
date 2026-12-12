@@ -36,7 +36,7 @@ export async function uploadFiles(opts: { workspaceId: string; files: File[]; ki
   return results;
 }
 
-export function Dropzone({ onFiles, accept = "image/jpeg,image/png,image/webp,image/gif,image/avif", label = "Drop images here or click to choose", testId }: { onFiles: (f: File[]) => void; accept?: string; label?: string; testId?: string }) {
+export function Dropzone({ onFiles, accept = "image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,audio/mpeg,audio/wav,.mp4,.webm,.mp3,.wav", label = "Drop images here or click to choose", testId }: { onFiles: (f: File[]) => void; accept?: string; label?: string; testId?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   return (
@@ -111,6 +111,7 @@ export function UploadDialog({ open, onOpenChange, boardId, initialKind = "inspi
           ) : (
             <Dropzone onFiles={onFiles} testId="upload-input" />
           )}
+          <p className="text-xs text-muted-foreground">Images up to 20MB. Clips and sound too (MP4, WebM, GIF, MP3, WAV, up to 60MB and 10 minutes): they play in the library and on boards, and are not used for taste yet.</p>
           <div className="flex justify-end"><Button variant="ghost" onClick={() => onOpenChange(false)}>Close</Button></div>
         </div>
       </DialogContent>

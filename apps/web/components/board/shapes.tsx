@@ -11,7 +11,7 @@ import {
   type RecordProps,
   type TLBaseShape,
 } from "tldraw";
-import { useBoardAssets } from "./asset-store";
+import { useBoardAssets, type BoardAsset } from "./asset-store";
 
 // ---------------------------------------------------------------------------
 // Image card: references a library asset by id; URL resolved at render time.
@@ -71,7 +71,8 @@ function ImageCard({ shape }: { shape: ImageCardShape }) {
           <>
             <img src={asset.thumb_url} alt={asset.caption ?? ""} draggable={false} decoding="async" onLoad={() => setThumbReady(true)}
               style={{ ...fill, opacity: thumbReady ? 1 : 0, transition: "opacity 260ms ease" }} data-testid="board-image" />
-            {wantOriginal && (
+            {asset.media_kind && asset.media_kind !== "image" && <MediaOverlay asset={asset} />}
+            {wantOriginal && (!asset.media_kind || asset.media_kind === "image") && (
               <img src={asset.url} alt="" aria-hidden draggable={false} decoding="async" onLoad={() => setOriginalReady(true)}
                 style={{ ...fill, opacity: originalReady ? 1 : 0, transition: "opacity 200ms ease" }} data-testid="board-image-original" />
             )}
@@ -81,6 +82,32 @@ function ImageCard({ shape }: { shape: ImageCardShape }) {
         )}
       </div>
     </HTMLContainer>
+  );
+}
+
+/** A clip on the board: its poster with the duration, and a player in place once asked for. */
+function MediaOverlay({ asset }: { asset: BoardAsset }) {
+  const [playing, setPlaying] = useState(false);
+  const s = Math.round((asset.duration_ms ?? 0) / 1000);
+  const duration = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  if (playing && asset.media_url) {
+    return (
+      <div style={{ position: "absolute", inset: 0, zIndex: 2, background: "#000", pointerEvents: "all", display: "grid", placeItems: "center" }} onPointerDown={stopEventPropagation} data-testid="board-media-player">
+        {asset.media_kind === "audio"
+          ? <audio src={asset.media_url} controls autoPlay style={{ width: "92%" }} onEnded={() => setPlaying(false)} />
+          : <video src={asset.media_url} poster={asset.thumb_url} controls autoPlay loop playsInline style={{ width: "100%", height: "100%", objectFit: "contain" }} />}
+        <button type="button" aria-label="Close the player" onClick={() => setPlaying(false)}
+          style={{ position: "absolute", top: 6, right: 6, width: 24, height: 24, borderRadius: 12, border: 0, background: "rgba(0,0,0,.7)", color: "#f2efe8", cursor: "pointer", font: "14px system-ui" }}>×</button>
+      </div>
+    );
+  }
+  return (
+    <button type="button" aria-label={`Play ${asset.media_kind === "audio" ? "sound" : "clip"} (${duration})`} data-testid="board-media-play"
+      onPointerDown={stopEventPropagation} onClick={() => setPlaying(true)}
+      style={{ position: "absolute", left: 8, bottom: 8, zIndex: 2, pointerEvents: "all", display: "flex", alignItems: "center", gap: 6, padding: "4px 9px 4px 7px", borderRadius: 999, border: 0, background: "rgba(0,0,0,.66)", color: "#f2efe8", font: "12px ui-monospace, monospace", cursor: "pointer" }}>
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M1 0 L10 5 L1 10 Z" fill="currentColor" /></svg>
+      {asset.media_kind === "audio" ? "sound " : ""}{duration}
+    </button>
   );
 }
 

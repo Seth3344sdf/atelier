@@ -109,7 +109,7 @@ describe("assistant tools", () => {
     if (schema.type === "array") check(schema.items as Record<string, unknown>, `${path}[]`);
   };
   it("are valid for strict tool use", () => {
-    expect(ASSISTANT_TOOLS.map((t) => t.name)).toEqual(["search_library", "find_similar", "look_at", "edit_board", "generate_images"]);
+    expect(ASSISTANT_TOOLS.map((t) => t.name)).toEqual(["search_library", "find_similar", "look_at", "edit_board", "check_board", "generate_images"]);
     for (const t of ASSISTANT_TOOLS) check(t.input_schema as unknown as Record<string, unknown>, t.name);
   });
 });

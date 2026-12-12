@@ -7,7 +7,7 @@ const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta
 const config = [
   {
     ignores: [
-      ".next/**", ".next-e2e/**", "node_modules/**", "test-results/**", "playwright-report/**", "next-env.d.ts",
+      ".next/**", ".next-e2e/**", ".next-e2e-*/**", "node_modules/**", "test-results/**", "playwright-report/**", "next-env.d.ts",
       ".local-storage/**", ".local-storage-test/**", "tests/e2e/.fixtures/**", "public/tldraw-assets/**",
     ],
   },

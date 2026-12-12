@@ -6,13 +6,13 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { createShapeId, Tldraw, useEditor, useValue, type Editor, type TLShapeId } from "tldraw";
 import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
 import { getAssetUrls } from "@tldraw/assets/selfHosted";
-import { ArrowLeft, Frame, Grid3x3, LayoutDashboard, Megaphone, PanelLeft, Palette, Search, Sparkles, StickyNote, Tag, Wand2 } from "lucide-react";
+import { ArrowLeft, Frame, Grid3x3, LayoutDashboard, Lightbulb, Lock, Megaphone, MessageSquare, PanelLeft, Palette, Search, Sparkles, StickyNote, Tag, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Input, Spinner, Textarea } from "@/components/ui/primitives";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
-import { apiFetch, cn } from "@/lib/utils";
+import { ApiError, apiFetch, cn } from "@/lib/utils";
 import { canEdit, useWorkspace } from "@/components/shell/workspace-context";
 import { findFreeSpot, fitBox, gridLayout } from "@/lib/board-layout";
 import { SIZE_PRESETS, CHANNELS, CHANNEL_IDS, type ChannelId } from "@atelier/shared";
@@ -21,9 +21,24 @@ import { NOTE_COLORS, shapeUtils, type ImageCardShape, type NoteShape, type Slot
 import { occupied, placeImages } from "./placement";
 import { addNote as addNoteAt, arrangeShapes, frameShapes, imageShapes, noteSize, pullSwatches } from "./board-actions";
 import { AssistantPanel } from "./assistant-panel";
+import { BoardGrid } from "./board-grid";
+import { BoardMenu } from "./board-menu";
+import { openThreads, useBoardSocial } from "./board-social";
+import { CommentsPanel } from "./comments-panel";
+import { ForThisBoard } from "./for-this-board";
+import { IdeasPanel } from "./ideas-panel";
+import { SelectionBar } from "./selection-bar";
+import { focusAsset } from "./board-actions";
+
+type View = "canvas" | "grid";
+type Side = "ideas" | "comments" | null;
+type SaveState = "saved" | "dirty" | "saving" | "error" | "conflict";
 
 interface BoardResponse {
-  board: { id: string; workspace_id: string; name: string; is_moodboard: boolean; is_template: boolean; tldraw_snapshot: Record<string, unknown> | null; updated_at: string };
+  board: {
+    id: string; workspace_id: string; name: string; is_moodboard: boolean; is_template: boolean; tldraw_snapshot: Record<string, unknown> | null; updated_at: string;
+    visibility: "workspace" | "private"; view_mode: View; archived_at: string | null; revision: number; created_by: string | null; cover_asset_id: string | null;
+  };
   pending: { id: string; asset_id: string }[];
   pending_notes?: { id: string; note: string }[];
   assets: BoardAsset[];
@@ -79,7 +94,22 @@ export function BoardEditor({ boardId }: { boardId: string }) {
   const ws = useWorkspace();
   const add = useBoardAssets((s) => s.add);
   const [editor, setEditor] = useState<Editor | null>(null);
-  const [saveState, setSaveState] = useState<"saved" | "dirty" | "saving" | "error">("saved");
+  const [saveState, setSaveStateRaw] = useState<SaveState>("saved");
+  const saveStateRef = useRef<SaveState>("saved");
+  const setSaveState = useCallback((next: SaveState | ((s: SaveState) => SaveState)) => {
+    setSaveStateRaw((s) => {
+      const v = typeof next === "function" ? next(s) : next;
+      saveStateRef.current = v;
+      return v;
+    });
+  }, []);
+  const [view, setViewState] = useState<View>("canvas");
+  const [side, setSide] = useState<Side>(null);
+  const [commentFocus, setCommentFocus] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  // Board facts that change from the menu, kept here so the canvas never reloads for them.
+  const [meta, setMeta] = useState<{ visibility: "workspace" | "private"; archived_at: string | null; cover_asset_id: string | null } | null>(null);
+  const social = useBoardSocial(boardId);
   const [panelOpen, setPanelOpen] = useState(true);
   // The assistant stays as the user left it, across boards.
   const [assistantOpen, setAssistantOpenState] = useState(true);
@@ -117,24 +147,96 @@ export function BoardEditor({ boardId }: { boardId: string }) {
   }, [q.data, add]);
 
   const readonly = q.data?.role === "viewer" || !canEdit(ws);
+  const loadedBoard = q.data?.board;
+  useEffect(() => {
+    if (!loadedBoard) return;
+    setMeta((m) => m ?? { visibility: loadedBoard.visibility, archived_at: loadedBoard.archived_at, cover_asset_id: loadedBoard.cover_asset_id });
+    // The view is remembered on the board; someone who cannot edit it keeps their own choice in this browser.
+    let v: View = loadedBoard.view_mode;
+    try {
+      const own = localStorage.getItem(`atelier:board-view:${loadedBoard.id}`);
+      if (own === "canvas" || own === "grid") v = own;
+    } catch {
+      // storage unavailable
+    }
+    setViewState(v);
+  }, [loadedBoard?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setView = useCallback((v: View) => {
+    setViewState(v);
+    try {
+      localStorage.setItem(`atelier:board-view:${boardId}`, v);
+    } catch {
+      // ignore
+    }
+    if (!readonly) void apiFetch(`/api/boards/${boardId}`, { method: "PATCH", body: JSON.stringify({ view_mode: v }) }).catch(() => undefined);
+  }, [boardId, readonly]);
+  const openComments = useCallback((focus: string | null) => {
+    setCommentFocus(focus);
+    setSide("comments");
+  }, []);
 
   // ---- autosave -----------------------------------------------------------
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const save = useCallback(async () => {
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const attempts = useRef(0);
+  /** The server revision this browser last loaded or saved: a save against an older one is refused, never overwritten. */
+  const revision = useRef<number | null>(null);
+  // One save at a time: two overlapping saves from this tab would name the same revision and the
+  // second would look like a conflict with ourselves. A save asked for meanwhile runs right after.
+  const inFlight = useRef(false);
+  const again = useRef(false);
+  const save = useCallback(async (opts: { force?: boolean } = {}) => {
     if (!editor || readonly) return;
+    if (inFlight.current) {
+      again.current = true;
+      return;
+    }
+    inFlight.current = true;
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+    retryTimer.current = null;
     setSaveState("saving");
     try {
-      await apiFetch(`/api/boards/${boardId}`, {
+      const r = await apiFetch<{ revision: number }>(`/api/boards/${boardId}`, {
         method: "PUT",
-        body: JSON.stringify({ snapshot: editor.getSnapshot().document, items: deriveItems(editor), materialized: materialized.current }),
+        body: JSON.stringify({ snapshot: editor.getSnapshot().document, items: deriveItems(editor), materialized: materialized.current, ...(revision.current === null ? {} : { base_revision: revision.current }), force: Boolean(opts.force) }),
       });
+      revision.current = r.revision;
+      attempts.current = 0;
       materialized.current = [];
       setSaveState((s) => (s === "saving" ? "saved" : s));
     } catch (e) {
+      if (e instanceof ApiError && e.code === "board_conflict") {
+        again.current = false;
+        setSaveState("conflict");
+        return;
+      }
+      // The unsaved board stays in this tab. Network trouble and server errors are retried with a growing pause.
       setSaveState("error");
-      toast.error(e);
+      const transient = !(e instanceof ApiError) || e.status >= 500 || e.status === 429;
+      if (attempts.current === 0) toast.error(transient ? "Could not save. Your changes are kept in this tab and we will keep trying." : e);
+      attempts.current += 1;
+      if (transient) retryTimer.current = setTimeout(() => void save(), Math.min(30_000, 2000 * 2 ** (attempts.current - 1)));
+    } finally {
+      inFlight.current = false;
+      if (again.current) {
+        again.current = false;
+        void save();
+      }
     }
-  }, [editor, boardId, readonly]);
+  }, [editor, boardId, readonly, setSaveState]);
+  useEffect(() => () => {
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+  }, []);
+
+  /** After a conflict: take the newer board from the server, dropping this tab's unsaved changes. */
+  const loadLatest = useCallback(async () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    setEditor(null);
+    await q.refetch();
+    setReload((n) => n + 1);
+    setSaveState("saved");
+  }, [q, setSaveState]);
 
   useEffect(() => {
     if (!editor || readonly) return;
@@ -153,7 +255,7 @@ export function BoardEditor({ boardId }: { boardId: string }) {
       if (timer.current) {
         void save();
         e.preventDefault();
-      }
+      } else if (saveStateRef.current === "error" || saveStateRef.current === "conflict") e.preventDefault();
     };
     window.addEventListener("beforeunload", beforeUnload);
     return () => {
@@ -164,7 +266,7 @@ export function BoardEditor({ boardId }: { boardId: string }) {
         void save();
       }
     };
-  }, [editor, save, readonly]);
+  }, [editor, save, readonly, setSaveState]);
 
   // Placed queued items on mount: persist them now (the store listener wasn't attached yet).
   useEffect(() => {
@@ -175,11 +277,12 @@ export function BoardEditor({ boardId }: { boardId: string }) {
       timer.current = null;
       void save();
     }, 300);
-  }, [editor, save, readonly]);
+  }, [editor, save, readonly, setSaveState]);
 
   const onMount = useCallback(
     (ed: Editor) => {
       const data = q.data!;
+      revision.current = data.board.revision;
       // The canvas matches the room; alignment guides on while dragging (Ctrl/⌘ while dragging turns them off).
       ed.user.updateUserPreferences({ colorScheme: "dark", isSnapMode: true });
       if (data.board.tldraw_snapshot) {
@@ -259,50 +362,114 @@ export function BoardEditor({ boardId }: { boardId: string }) {
   if (q.isLoading) return <div className="grid h-full place-items-center"><Spinner /></div>;
   if (q.error || !q.data) return <div className="p-8"><ErrorState error={q.error} onRetry={() => void q.refetch()} /></div>;
 
+  const board = { ...q.data.board, ...(meta ?? {}) };
+  const threadCount = Object.values(openThreads(social.social)).reduce((a, b) => a + b, 0);
+  const setCover = (assetId: string) => {
+    const next = meta?.cover_asset_id === assetId ? null : assetId;
+    setMeta((m) => (m ? { ...m, cover_asset_id: next } : m));
+    void apiFetch(`/api/boards/${boardId}`, { method: "PATCH", body: JSON.stringify({ cover_asset_id: next }) })
+      .then(() => toast.success(next ? "This image is now the board's cover" : "Cover cleared: the first images are used"))
+      .catch((e) => toast.error(e));
+  };
+
   return (
     <div className="flex h-full flex-col">
       <BoardToolbar
-        board={q.data.board}
+        board={board}
         editor={editor}
         readonly={readonly}
         saveState={saveState}
+        onRetrySave={() => void save()}
         panelOpen={panelOpen}
         onTogglePanel={() => setPanelOpen((v) => !v)}
-        assistantOpen={assistantOpen}
-        onToggleAssistant={toggleAssistant}
+        assistantOpen={assistantOpen && side === null}
+        onToggleAssistant={() => { if (side !== null) { setSide(null); setAssistantOpen(true); } else toggleAssistant(); }}
+        view={view}
+        onView={setView}
+        side={side}
+        onSide={(next) => { if (next === "comments") setCommentFocus(null); setSide((cur) => (cur === next ? null : next)); }}
+        threadCount={threadCount}
+        onMeta={(patch) => setMeta((m) => (m ? { ...m, ...patch } : m))}
       />
-      <div className="flex min-h-0 flex-1">
-        {panelOpen && !readonly && <LibraryPanel editor={editor} />}
-        <div
-          className="relative min-w-0 flex-1"
-          data-testid="board-canvas"
-          onDragOverCapture={(e) => {
-            if (e.dataTransfer.types.includes(ASSET_MIME)) {
+      <div className="relative flex min-h-0 flex-1">
+        {panelOpen && !readonly && view === "canvas" && <LibraryPanel editor={editor} />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div
+            className="relative min-h-0 min-w-0 flex-1"
+            data-testid="board-canvas"
+            onDragOverCapture={(e) => {
+              if (e.dataTransfer.types.includes(ASSET_MIME)) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "copy";
+              }
+            }}
+            onDropCapture={(e) => {
+              const raw = e.dataTransfer.getData(ASSET_MIME);
+              if (!raw || !editor || readonly) return;
               e.preventDefault();
-              e.dataTransfer.dropEffect = "copy";
-            }
-          }}
-          onDropCapture={(e) => {
-            const raw = e.dataTransfer.getData(ASSET_MIME);
-            if (!raw || !editor || readonly) return;
-            e.preventDefault();
-            e.stopPropagation();
-            const a = JSON.parse(raw) as BoardAsset;
-            useBoardAssets.getState().add([a]);
-            const p = editor.screenToPage({ x: e.clientX, y: e.clientY });
-            placeImages(editor, [{ assetId: a.id, width: a.width, height: a.height }], { at: p, exact: true, select: true });
-          }}
-        >
-          <Tldraw
-            shapeUtils={shapeUtils}
-            onMount={onMount}
-            licenseKey={process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY}
-            assetUrls={TLDRAW_ASSETS}
-            components={{ PageMenu: null, InFrontOfTheCanvas: () => <><EmptyHint readonly={readonly} /><Presence boardId={boardId} /></> }}
-          />
+              e.stopPropagation();
+              const a = JSON.parse(raw) as BoardAsset;
+              useBoardAssets.getState().add([a]);
+              const p = editor.screenToPage({ x: e.clientX, y: e.clientY });
+              placeImages(editor, [{ assetId: a.id, width: a.width, height: a.height }], { at: p, exact: true, select: true });
+            }}
+          >
+            <Tldraw
+              key={reload}
+              shapeUtils={shapeUtils}
+              onMount={onMount}
+              licenseKey={process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY}
+              assetUrls={TLDRAW_ASSETS}
+              components={{ PageMenu: null, InFrontOfTheCanvas: () => <><EmptyHint readonly={readonly} /><Presence boardId={boardId} /></> }}
+            />
+            {view === "grid" && editor && (
+              <div className="absolute inset-0 z-[350] bg-background">
+                <BoardGrid
+                  editor={editor}
+                  social={social.social}
+                  readonly={readonly}
+                  onOpen={(id) => {
+                    setView("canvas");
+                    const b = editor.getShapePageBounds(id);
+                    editor.select(id);
+                    if (b) editor.zoomToBounds(b, { inset: 160, animation: { duration: 380 } });
+                  }}
+                  onVote={(a) => void social.vote(a)}
+                  onComment={(a) => openComments(a)}
+                />
+              </div>
+            )}
+            {editor && <SelectionBar editor={editor} readonly={readonly} social={social.social} coverId={board.cover_asset_id} onVote={(a) => void social.vote(a)} onComment={(a) => openComments(a)} onSetCover={setCover} />}
+          </div>
+          {editor && <ForThisBoard editor={editor} boardId={boardId} readonly={readonly} />}
         </div>
-        {assistantOpen && !readonly && editor && <AssistantPanel editor={editor} boardId={boardId} onClose={() => setAssistantOpen(false)} />}
+        {assistantOpen && side === null && !readonly && editor && <AssistantPanel editor={editor} boardId={boardId} onClose={() => setAssistantOpen(false)} />}
+        {side === "ideas" && editor && <IdeasPanel editor={editor} boardId={boardId} boardName={board.name} readonly={readonly} onClose={() => setSide(null)} />}
+        {side === "comments" && (
+          <CommentsPanel
+            boardId={boardId}
+            social={social.social}
+            loading={social.isLoading}
+            error={social.error}
+            focus={commentFocus}
+            onFocus={setCommentFocus}
+            onChanged={() => void social.refresh()}
+            onClose={() => setSide(null)}
+            onShowImage={(a) => { if (editor) { setView("canvas"); focusAsset(editor, a); } }}
+          />
+        )}
       </div>
+      <Dialog open={saveState === "conflict"} onOpenChange={() => undefined}>
+        <DialogContent title="This board changed somewhere else" description="Someone else, or you in another tab, saved a newer version while you were working. Nothing has been overwritten.">
+          <div className="grid gap-3 text-sm" data-testid="conflict-dialog">
+            <p className="text-muted-foreground">Choose which version to keep. The other one is replaced.</p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={() => void loadLatest()} data-testid="conflict-load">Load the newer version</Button>
+              <Button onClick={() => void save({ force: true })} data-testid="conflict-keep">Keep my version</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -310,9 +477,11 @@ export function BoardEditor({ boardId }: { boardId: string }) {
 // ---------------------------------------------------------------------------
 // Toolbar
 // ---------------------------------------------------------------------------
-function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onTogglePanel, assistantOpen, onToggleAssistant }: {
-  board: BoardResponse["board"]; editor: Editor | null; readonly: boolean; saveState: string;
+function BoardToolbar({ board, editor, readonly, saveState, onRetrySave, panelOpen, onTogglePanel, assistantOpen, onToggleAssistant, view, onView, side, onSide, threadCount, onMeta }: {
+  board: BoardResponse["board"]; editor: Editor | null; readonly: boolean; saveState: SaveState; onRetrySave: () => void;
   panelOpen: boolean; onTogglePanel: () => void; assistantOpen: boolean; onToggleAssistant: () => void;
+  view: View; onView: (v: View) => void; side: Side; onSide: (s: Exclude<Side, null>) => void; threadCount: number;
+  onMeta: (patch: { visibility?: "workspace" | "private"; archived_at?: string | null }) => void;
 }) {
   const ws = useWorkspace();
   const qc = useQueryClient();
@@ -386,8 +555,18 @@ function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onToggleP
       <Link href={`/w/${ws.slug}/boards`} className="rounded p-1.5 hover:bg-muted" aria-label="Back to boards"><ArrowLeft className="size-4" /></Link>
       <input aria-label="Board name" className="w-80 max-w-full truncate rounded px-2 py-1 font-serif text-[22px] leading-tight hover:bg-muted/60 focus:bg-muted/60" value={name} disabled={readonly} onChange={(e) => setName(e.target.value)} onBlur={rename} />
       <span className="mr-2 text-xs text-muted-foreground" data-testid="save-state">
-        {readonly ? "View only" : saveState === "saving" ? "Saving…" : saveState === "dirty" ? "Unsaved changes" : saveState === "error" ? "Save failed — retrying on next change" : "Saved"}
+        {readonly ? "View only" : saveState === "saving" ? "Saving…" : saveState === "dirty" ? "Unsaved changes" : saveState === "conflict" ? "Not saved: newer version exists" : saveState === "error" ? "Not saved. Your changes are kept here." : "Saved"}
       </span>
+      {saveState === "error" && !readonly && <button type="button" onClick={onRetrySave} className="mr-2 rounded border border-danger/50 px-2 py-0.5 text-xs text-danger hover:bg-danger/10" data-testid="save-retry">Retry now</button>}
+      {board.visibility === "private" && <span className="mr-2 flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground" data-testid="board-private-badge" title="Only you can see this board"><Lock className="size-3" /> Only me</span>}
+      <div className="mr-2 flex rounded-md border border-border p-0.5 text-xs" role="group" aria-label="View">
+        {(["canvas", "grid"] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => onView(v)} data-testid={`view-${v}`}
+            className={cn("rounded px-2.5 py-1 transition-colors", view === v ? "bg-ink/[0.1] text-ink" : "text-muted-foreground hover:text-ink")}>
+            {v === "canvas" ? "Canvas" : "Grid"}
+          </button>
+        ))}
+      </div>
       {!readonly && (
         <>
           <Tool icon={PanelLeft} label="Library panel" onClick={onTogglePanel} active={panelOpen} />
@@ -431,10 +610,26 @@ function BoardToolbar({ board, editor, readonly, saveState, panelOpen, onToggleP
                 Template
               </label>
             )}
-            {board.is_moodboard && <Button size="sm" onClick={() => setCampaignOpen(true)} data-testid="make-campaign"><Megaphone /> Make campaign</Button>}
+            {board.is_moodboard && <Button size="sm" variant="outline" onClick={() => setCampaignOpen(true)} data-testid="make-campaign"><Megaphone /> Make campaign</Button>}
           </div>
         </>
       )}
+      <div className={cn("flex items-center gap-2", readonly ? "ml-auto" : "ml-2")}>
+        <button type="button" onClick={() => onSide("ideas")} aria-pressed={side === "ideas"} data-testid="toggle-ideas"
+          className={cn("flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors", side === "ideas" ? "border-ink/30 bg-ink/[0.07] text-ink" : "border-border text-muted-foreground hover:text-ink")}>
+          <Lightbulb className="size-3.5" /> Ideas
+        </button>
+        <button type="button" onClick={() => onSide("comments")} aria-pressed={side === "comments"} data-testid="toggle-comments" aria-label={`Comments, ${threadCount} open`}
+          className={cn("flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors", side === "comments" ? "border-ink/30 bg-ink/[0.07] text-ink" : "border-border text-muted-foreground hover:text-ink")}>
+          <MessageSquare className="size-3.5" /> {threadCount > 0 ? threadCount : "Comments"}
+        </button>
+        {!readonly && (
+          <Button size="sm" variant="accent" asChild data-testid="create-from-board">
+            <Link href={`/w/${ws.slug}/studio?board=${board.id}`} title="Open Create with this board's images as references"><Wand2 /> Create from board</Link>
+          </Button>
+        )}
+        <BoardMenu board={board} readonly={readonly} onChanged={onMeta} />
+      </div>
       <GenerateOnBoard open={genOpen} onOpenChange={setGenOpen} editor={editor} boardId={board.id} />
       <MakeCampaign open={campaignOpen} onOpenChange={setCampaignOpen} boardId={board.id} boardName={board.name} />
     </div>

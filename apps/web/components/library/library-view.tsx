@@ -15,6 +15,7 @@ import { UploadDialog, type UploadKind } from "./upload-dialog";
 import { Segmented } from "@/components/ui/choice";
 import { ImportMenu } from "./import-menu";
 import { ExportDialog } from "@/components/export/export-dialog";
+import { WhyThisFits } from "@/components/taste/why-fits";
 import { RegionMarker } from "@/components/taste/region-marker";
 
 export interface LibraryAsset {
@@ -37,6 +38,23 @@ export interface LibraryAsset {
   brand_match: number | null;
   processing: { embed?: string; analyze?: string };
   similarity?: number;
+  /** Smart search: why this result matched. */
+  why?: string[];
+  /** Clips and sound keep a poster as their image and a playable file beside it. */
+  media_kind?: "image" | "video" | "audio";
+  media_url?: string | null;
+  duration_ms?: number | null;
+}
+const clock = (ms: number | null | undefined) => { const t = Math.round((ms ?? 0) / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+
+interface SmartResult {
+  mode: "text" | "image";
+  label: string;
+  preview?: string;
+  items: LibraryAsset[];
+  source?: "claude" | "local";
+  semantic?: boolean;
+  searched?: number;
 }
 
 const COLOR_SWATCH: Record<string, string> = {
@@ -47,9 +65,10 @@ const COLOR_SWATCH: Record<string, string> = {
 export function LibraryView() {
   const ws = useWorkspace();
   const qc = useQueryClient();
-  const [q, setQ] = useState("");
-  const [debounced, setDebounced] = useState("");
   const search = useSearchParams();
+  // ?q= deep link (for example from a board's "what's missing" search).
+  const [q, setQ] = useState(() => search.get("q") ?? "");
+  const [debounced, setDebounced] = useState(() => search.get("q") ?? "");
   // Filters can be deep-linked: /library?origin=generated&tag=summer&board_id=…
   const [filters, setFilters] = useState<{ tag?: string; origin?: string; license?: string; color?: string; board_id?: string; product?: string }>(() => {
     const f: Record<string, string> = {};
@@ -113,7 +132,54 @@ export function LibraryView() {
   const tags = useQuery({ queryKey: ["tags", ws.id], queryFn: () => apiFetch<{ tags: { name: string; n: number }[] }>(`/api/tags?workspace_id=${ws.id}`) });
   const boards = useQuery({ queryKey: ["boards", ws.id], queryFn: () => apiFetch<{ boards: { id: string; name: string }[] }>(`/api/boards?workspace_id=${ws.id}`) });
 
-  const items = similarTo ? similar.data?.items ?? [] : list.data?.pages.flatMap((p) => p.items) ?? [];
+  // Smart search: by description (why each result matched is shown) or by a picture that is never saved.
+  const [smart, setSmart] = useState<SmartResult | null>(null);
+  const [smartBusy, setSmartBusy] = useState(false);
+  const [smartError, setSmartError] = useState<string | null>(null);
+  const [dropOver, setDropOver] = useState(false);
+  const imageInput = useRef<HTMLInputElement>(null);
+  async function smartText() {
+    const text = q.trim();
+    if (text.length < 2 || smartBusy) return;
+    setSmartBusy(true);
+    setSmartError(null);
+    setSimilarTo(null);
+    try {
+      const r = await apiFetch<{ items: LibraryAsset[]; source: "claude" | "local"; semantic: boolean; searched: number }>("/api/assets/search", { method: "POST", body: JSON.stringify({ workspace_id: ws.id, q: text }) });
+      setSmart({ mode: "text", label: text, items: r.items, source: r.source, semantic: r.semantic, searched: r.searched });
+    } catch (e) {
+      setSmartError(e instanceof Error ? e.message : "The search did not work. Try again.");
+    } finally {
+      setSmartBusy(false);
+    }
+  }
+  async function smartImage(file: File | undefined) {
+    if (!file || smartBusy) return;
+    if (!file.type.startsWith("image/")) return void setSmartError("Use an image file to search with.");
+    setSmartBusy(true);
+    setSmartError(null);
+    setSimilarTo(null);
+    const preview = URL.createObjectURL(file);
+    try {
+      const fd = new FormData();
+      fd.set("workspace_id", ws.id);
+      fd.set("image", file);
+      const r = await apiFetch<{ items: LibraryAsset[] }>("/api/assets/search", { method: "POST", body: fd });
+      setSmart({ mode: "image", label: file.name || "pasted image", preview, items: r.items });
+    } catch (e) {
+      URL.revokeObjectURL(preview);
+      setSmartError(e instanceof Error ? e.message : "The search did not work. Try again.");
+    } finally {
+      setSmartBusy(false);
+    }
+  }
+  const clearSmart = () => {
+    if (smart?.preview) URL.revokeObjectURL(smart.preview);
+    setSmart(null);
+    setSmartError(null);
+  };
+
+  const items = smart ? smart.items : similarTo ? similar.data?.items ?? [] : list.data?.pages.flatMap((p) => p.items) ?? [];
   const sentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = sentinel.current;
@@ -168,8 +234,8 @@ export function LibraryView() {
     }
   }
 
-  const loading = similarTo ? similar.isLoading : list.isLoading;
-  const error = similarTo ? similar.error : list.error;
+  const loading = smartBusy || (smart ? false : similarTo ? similar.isLoading : list.isLoading);
+  const error = smart ? null : similarTo ? similar.error : list.error;
   const editable = canEdit(ws);
   const extraFilters = [filters.tag, filters.license, filters.color, filters.board_id, filters.product].filter(Boolean).length;
 
@@ -198,9 +264,33 @@ export function LibraryView() {
             { value: "stock_openverse", label: "Stock" },
           ]}
         />
-        <div className="relative ml-auto w-72">
+        <div
+          className={cn("relative ml-auto flex w-full max-w-[28rem] items-center rounded-md transition-shadow sm:w-[28rem]", dropOver && "ring-2 ring-ink")}
+          data-testid="smart-search"
+          onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropOver(true); } }}
+          onDragLeave={() => setDropOver(false)}
+          onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setDropOver(false); void smartImage(e.dataTransfer.files[0]); } }}
+        >
           <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
-          <Input aria-label="Search library" className="pl-9" placeholder="Search captions and tags…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input
+            aria-label="Search library" className="pl-9 pr-[9.5rem]" placeholder={dropOver ? "Drop to find similar images" : "Search, or describe what you want…"} value={q}
+            onChange={(e) => { setQ(e.target.value); if (smart) clearSmart(); }}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void smartText(); } }}
+            onPaste={(e) => { const f = [...e.clipboardData.files].find((x) => x.type.startsWith("image/")); if (f) { e.preventDefault(); void smartImage(f); } }}
+          />
+          <div className="absolute right-1 top-1 flex items-center gap-0.5">
+            <button type="button" onClick={() => void smartText()} disabled={q.trim().length < 2 || smartBusy} data-testid="smart-search-go"
+              title="Search by description: tags, captions, lighting, colour. Enter does the same."
+              className="flex h-7 items-center gap-1 rounded px-2 text-[12px] text-muted-foreground transition-colors hover:bg-ink/[0.08] hover:text-ink disabled:opacity-40">
+              <Sparkles className="size-3.5" /> {smartBusy ? "Searching…" : "Describe"}
+            </button>
+            <button type="button" onClick={() => imageInput.current?.click()} disabled={smartBusy} data-testid="smart-search-image" aria-label="Search with an image"
+              title="Search with an image: pick, paste or drop one here. It is compared and not saved."
+              className="grid size-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-ink/[0.08] hover:text-ink disabled:opacity-40">
+              <ImagePlus className="size-4" />
+            </button>
+            <input ref={imageInput} type="file" accept="image/*" hidden data-testid="smart-search-file" onChange={(e) => { void smartImage(e.target.files?.[0]); e.target.value = ""; }} />
+          </div>
         </div>
         <Button variant={showFilters || extraFilters > 0 ? "default" : "outline"} onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} data-testid="toggle-filters">
           <SlidersHorizontal /> Filters{extraFilters > 0 && <span className="tabular-nums"> · {extraFilters}</span>}
@@ -244,7 +334,22 @@ export function LibraryView() {
         </div>
       )}
 
-      {similarTo && (
+      {smartError && <p className="mb-4 rounded-lg border border-danger/40 p-3 text-sm text-danger" role="alert" data-testid="smart-error">{smartError}</p>}
+      {smart && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border bg-white p-3 text-sm" data-testid="smart-banner">
+          {smart.preview && <img src={smart.preview} alt="The image you searched with" className="size-10 rounded object-cover" />}
+          <span>
+            {smart.mode === "image" ? `${smart.items.length} images that look like yours. Your image was compared and not saved.` : `${smart.items.length} result${smart.items.length === 1 ? "" : "s"} for “${smart.label}”`}
+            {smart.mode === "text" && (
+              <span className="ml-2 text-muted-foreground" data-testid="smart-source" data-source={smart.source}>
+                {smart.source === "claude" ? "Query read by Claude" : "Basic keyword reading, no AI"} · {smart.semantic ? "matched on tags, captions, colour and visual meaning" : "matched on tags, captions and colour"} · {smart.searched} images searched
+              </span>
+            )}
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => { clearSmart(); setQ(""); }} data-testid="smart-clear"><X /> Back to library</Button>
+        </div>
+      )}
+      {similarTo && !smart && (
         <div className="mb-4 flex items-center gap-3 rounded-lg border bg-white p-3 text-sm">
           <img src={similarTo.thumb_url} alt="" className="size-10 rounded object-cover" />
           <span>Showing images similar to this one</span>
@@ -276,8 +381,8 @@ export function LibraryView() {
       ) : items.length === 0 ? (
         <EmptyState
           icon={<LayoutGrid className="size-8" />}
-          title={Object.values(filters).some(Boolean) || q ? "No matches" : "Your library is empty"}
-          description={Object.values(filters).some(Boolean) || q ? "Try a different search or filter." : "Install the browser extension to save images as you browse, upload your past work, or import your own exports and CC0 stock."}
+          title={Object.values(filters).some(Boolean) || q || smart ? "No matches" : "Your library is empty"}
+          description={smart ? (smart.mode === "image" ? "Nothing in your library looks like that image yet." : "Nothing matched that description. Try fewer or plainer words.") : Object.values(filters).some(Boolean) || q ? "Try a different search or filter." : "Install the browser extension to save images as you browse, upload your past work, or import your own exports and CC0 stock."}
           action={editable && !q && <Button onClick={() => setUploadOpen(true)}><ImagePlus /> Upload images</Button>}
         />
       ) : (
@@ -316,10 +421,12 @@ export function LibraryView() {
                 )}
                 <div className="flex flex-wrap gap-1">
                   {a.processing?.analyze === "queued" && <Badge className="bg-white/90"><Spinner className="mr-1 size-3" /> analysing</Badge>}
+                  {a.media_kind && a.media_kind !== "image" && <Badge className="bg-white/90" data-testid="media-badge">{a.media_kind === "audio" ? "sound" : "clip"} {clock(a.duration_ms)}</Badge>}
                   {a.is_brand_owned && <Badge tone="success" className="bg-white/90">owned</Badge>}
                   {a.brand_match !== null && <Badge tone={a.brand_match >= 0.6 ? "success" : "warning"} className="bg-white/90">{Math.round(a.brand_match * 100)}% brand</Badge>}
                   {typeof a.similarity === "number" && <Badge tone="accent" className="bg-white/90">{Math.round(a.similarity * 100)}% similar</Badge>}
                 </div>
+                {a.why && a.why.length > 0 && <p className="mt-1 rounded-sm bg-black/70 px-1.5 py-1 text-[11px] leading-snug text-paper" data-testid="search-why">{a.why.join(" · ")}</p>}
               </figcaption>
             </figure>
           ))}
@@ -343,7 +450,16 @@ function AssetDetail({ asset, onClose, onSimilar }: { asset: LibraryAsset | null
         <DialogContent title={asset.caption ?? asset.source_title ?? "Image"} wide>
           <div className="grid gap-6 md:grid-cols-[1fr_280px]">
             {/* The image with the parts people marked as liked or disliked (taste signals). */}
-            <RegionMarker workspaceId={ws.id} assetId={asset.id} src={asset.url} alt={asset.caption ?? ""} editable={canEdit(ws)} />
+            {asset.media_kind && asset.media_kind !== "image" && asset.media_url ? (
+              <div className="grid content-start gap-2" data-testid="media-detail">
+                {asset.media_kind === "audio"
+                  ? <><img src={asset.url} alt="Waveform of this sound" className="w-full rounded" /><audio src={asset.media_url} controls className="w-full" /></>
+                  : <video src={asset.media_url} poster={asset.url} controls loop playsInline className="max-h-[70vh] w-full rounded bg-black" />}
+                <p className="text-xs text-muted-foreground">{asset.media_kind === "audio" ? "Sound" : "Clip"}, {clock(asset.duration_ms)}. Motion and sound are kept for reference and are not used for taste yet.</p>
+              </div>
+            ) : (
+              <RegionMarker workspaceId={ws.id} assetId={asset.id} src={asset.url} alt={asset.caption ?? ""} editable={canEdit(ws)} />
+            )}
             <div className="space-y-3 text-sm">
               <div><span className="text-muted-foreground">Origin:</span> {asset.origin.replace("_", " ")}</div>
               <div><span className="text-muted-foreground">Licence:</span> {asset.license.replace(/_/g, " ")}</div>
@@ -365,6 +481,7 @@ function AssetDetail({ asset, onClose, onSimilar }: { asset: LibraryAsset | null
                 <Button variant="outline" size="sm" onClick={() => onSimilar(asset)}><Sparkles /> Find similar</Button>
                 <Button variant="outline" size="sm" asChild><Link href={`/w/${ws.slug}/studio?mode=variation&source=${asset.id}`} data-testid="open-in-studio"><Wand2 /> Open in Studio</Link></Button>
               </div>
+              {(!asset.media_kind || asset.media_kind === "image") && <WhyThisFits assetId={asset.id} thumbUrl={asset.thumb_url} label="Why this fits your brand" />}
             </div>
           </div>
         </DialogContent>

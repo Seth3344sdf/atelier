@@ -18,7 +18,7 @@ export const GET = route(async (req) => {
   const ids = workspaces.map((w) => w.id);
   const [boards, recent] = await asUser(user.id, async (tx) => [
     await tx<{ id: string; name: string; workspace_id: string }[]>`
-      select id, name, workspace_id from boards where workspace_id = any(${ids}::uuid[]) and not is_template order by updated_at desc limit 200`,
+      select id, name, workspace_id from boards where workspace_id = any(${ids}::uuid[]) and not is_template and deleted_at is null and archived_at is null order by updated_at desc limit 200`,
     await tx<{ id: string; workspace_id: string; storage_path: string | null; thumb_path: string | null; hotlink_url: string | null; source_page_url: string | null; source_title: string | null; created_at: Date }[]>`
       select id, workspace_id, storage_path, thumb_path, hotlink_url, source_page_url, source_title, created_at from assets
       where workspace_id = any(${ids}::uuid[]) and origin = 'extension' and created_by = ${user.id} and status = 'active'
