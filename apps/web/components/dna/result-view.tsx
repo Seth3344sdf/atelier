@@ -105,8 +105,8 @@ export function ResultView({ view, autoClaim, fromOnboarding, appUrl }: { view: 
       <section className="mx-auto max-w-6xl px-5 pt-20 md:px-8 md:pt-28" aria-labelledby="dna-type" data-testid="dna-type">
         <h2 id="dna-type" className="eyebrow text-muted-foreground">Set in type</h2>
         <div className="mt-6 grid gap-10 md:grid-cols-[1.6fr_1fr] md:gap-16">
-          <div>
-            <p className="text-[56px] leading-[1.0] md:text-[92px]" style={{ fontFamily: `"DNA ${pairing.headline.family}", serif`, fontWeight: pairing.headline.weight }}>{result.name}</p>
+          <div className="min-w-0">
+            <p className="text-[clamp(36px,12vw,56px)] leading-[1.0] [overflow-wrap:anywhere] md:text-[92px]" style={{ fontFamily: `"DNA ${pairing.headline.family}", serif`, fontWeight: pairing.headline.weight }}>{result.name}</p>
             <p className="mt-6 max-w-xl text-[17px] leading-[1.65] text-ink/90" style={{ fontFamily: `"DNA ${pairing.body.family}", sans-serif`, fontWeight: pairing.body.weight }}>{result.description}</p>
           </div>
           <dl className="self-end text-[15px] leading-relaxed">

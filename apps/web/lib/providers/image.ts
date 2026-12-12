@@ -5,6 +5,7 @@ import { randomInt } from "node:crypto";
 import { hexToRgb, type SupportedAspectRatio } from "@atelier/shared";
 import { env } from "../env";
 import { aiCall, AiPermanentError, PRICES } from "./call";
+import type { ModelSpec } from "../editor/router";
 
 export interface RefImage {
   buffer: Buffer;
@@ -22,10 +23,18 @@ export interface GenerateInput {
   quality: "draft" | "final";
   palette: string[];
   seed?: number;
+  /** A model chosen by hand (Advanced). Ignored unless the adapter declares it for generating. */
+  model?: string;
 }
 
+/**
+ * One interface for every image provider. An adapter declares what each of its models can do, what
+ * it costs, how long it takes and what it cannot do (`models()`); the editor's router
+ * (lib/editor/router.ts) chooses among those declarations and nothing else.
+ */
 export interface ImageProvider {
   readonly name: string;
+  models(): ModelSpec[];
   modelFor(op: ImageOp, quality?: "draft" | "final", hasRefs?: boolean): string;
   generate(input: GenerateInput, workspaceId?: string | null): Promise<Buffer[]>;
   edit(input: { prompt: string; source: RefImage; references: RefImage[]; numImages: number; aspectRatio: SupportedAspectRatio; palette: string[] }, workspaceId?: string | null): Promise<Buffer[]>;
@@ -64,6 +73,23 @@ class FalImage implements ImageProvider {
     }
   }
 
+  models(): ModelSpec[] {
+    const e = env();
+    const cost = (id: string) => PRICES.falPerImage[id] ?? 0.04;
+    const specs: ModelSpec[] = [
+      { id: e.FAL_MODEL_DRAFT, label: "Draft model", ops: ["generate"], tier: "draft", maxReferences: 0, goodAt: ["photo"], costUsd: cost(e.FAL_MODEL_DRAFT), latency: "seconds", restrictions: ["No reference images", "Unreliable lettering"] },
+      { id: e.FAL_MODEL_FINAL_T2I, label: "Final model", ops: ["generate"], tier: "final", maxReferences: 0, goodAt: ["photo", "illustration"], costUsd: cost(e.FAL_MODEL_FINAL_T2I), latency: "tens of seconds", restrictions: ["No reference images"] },
+      { id: e.FAL_MODEL_FINAL, label: "Final model with references", ops: ["generate", "edit"], tier: "final", maxReferences: 14, goodAt: ["photo", "illustration"], costUsd: cost(e.FAL_MODEL_FINAL), latency: "tens of seconds", restrictions: ["Needs at least one attached image", "Fixed aspect ratios; results are cropped or extended to the exact size"] },
+      { id: e.FAL_MODEL_INPAINT, label: "Fill model", ops: ["inpaint"], tier: "final", maxReferences: 0, goodAt: ["photo"], costUsd: cost(e.FAL_MODEL_INPAINT), latency: "tens of seconds", restrictions: ["Repaints only the masked area"] },
+      { id: e.FAL_MODEL_EXPAND, label: "Expand model", ops: ["expand"], tier: "final", maxReferences: 0, goodAt: ["photo"], costUsd: cost(e.FAL_MODEL_EXPAND), latency: "tens of seconds", restrictions: [] },
+      { id: e.FAL_MODEL_REMOVE_BG, label: "Cut-out model", ops: ["remove_bg"], tier: "final", maxReferences: 0, goodAt: ["photo"], costUsd: cost(e.FAL_MODEL_REMOVE_BG), latency: "seconds", restrictions: [] },
+      { id: e.FAL_MODEL_UPSCALE, label: "Upscale model", ops: ["upscale"], tier: "final", maxReferences: 0, goodAt: ["photo"], costUsd: cost(e.FAL_MODEL_UPSCALE), latency: "minutes", restrictions: ["2× or 4× only"] },
+    ];
+    if (e.FAL_MODEL_LETTERING) specs.push({ id: e.FAL_MODEL_LETTERING, label: "Lettering model", ops: ["generate"], tier: "final", maxReferences: 0, goodAt: ["lettering", "illustration"], costUsd: cost(e.FAL_MODEL_LETTERING), latency: "tens of seconds", restrictions: ["No reference images"] });
+    if (e.FAL_MODEL_ILLUSTRATION) specs.push({ id: e.FAL_MODEL_ILLUSTRATION, label: "Illustration model", ops: ["generate"], tier: "final", maxReferences: 0, goodAt: ["illustration"], costUsd: cost(e.FAL_MODEL_ILLUSTRATION), latency: "tens of seconds", restrictions: ["No reference images"] });
+    return specs;
+  }
+
   private async upload(img: RefImage): Promise<string> {
     return fal.storage.upload(new Blob([new Uint8Array(img.buffer)], { type: img.mime }));
   }
@@ -86,8 +112,17 @@ class FalImage implements ImageProvider {
   }
 
   async generate(input: GenerateInput, workspaceId?: string | null) {
-    const model = this.modelFor("generate", input.quality, input.references.length > 0);
     const prompt = input.negativePrompt ? `${input.prompt}\n\nAvoid: ${input.negativePrompt}` : input.prompt;
+    // A model picked by hand is honoured only when it is declared for generating in this price tier.
+    const picked = input.model ? this.models().find((m) => m.id === input.model && m.ops.includes("generate") && m.tier === input.quality) : undefined;
+    if (picked && picked.id !== env().FAL_MODEL_DRAFT) {
+      if (picked.maxReferences > 0 && input.references.length > 0) {
+        const image_urls = await Promise.all(input.references.slice(0, picked.maxReferences).map((r) => this.upload(r)));
+        return this.run(picked.id, "generate_final", { prompt, image_urls, num_images: input.numImages, aspect_ratio: input.aspectRatio, output_format: "png" }, workspaceId, input.numImages);
+      }
+      if (picked.maxReferences === 0) return this.run(picked.id, "generate_final", { prompt, num_images: input.numImages, aspect_ratio: input.aspectRatio, output_format: "png" }, workspaceId, input.numImages);
+    }
+    const model = this.modelFor("generate", input.quality, input.references.length > 0);
     if (input.quality === "draft") {
       return this.run(model, "generate_draft", { prompt, image_size: { width: input.width, height: input.height }, num_images: input.numImages, num_inference_steps: 4, seed: input.seed }, workspaceId, input.numImages);
     }
@@ -197,6 +232,12 @@ class LocalImage implements ImageProvider {
   name = "local";
   modelFor(op: ImageOp) {
     return `local-${op}`;
+  }
+  models(): ModelSpec[] {
+    const ops: ImageOp[] = ["generate", "edit", "inpaint", "expand", "remove_bg", "upscale"];
+    const restrictions = ["Not an image model: it re-frames your own references so the flow can be tried without a key"];
+    const spec = (op: ImageOp, tier: "draft" | "final"): ModelSpec => ({ id: `local-${op}`, label: "Local preview", ops: [op], tier, maxReferences: 14, goodAt: [], costUsd: 0, latency: "seconds", restrictions });
+    return [...ops.map((op) => spec(op, "final")), spec("generate", "draft")];
   }
   private call<T>(op: string, workspaceId: string | null | undefined, fn: () => Promise<T>) {
     return aiCall({ provider: this.name, model: this.modelFor(op as ImageOp), operation: op, workspaceId, retries: 0 }, async () => ({ result: await fn(), costUsd: 0 }));

@@ -18,7 +18,9 @@ export const POST = route(async (req) => {
   if (!EDIT_MODES.includes(body.mode)) throw badRequest(`mode must be one of ${EDIT_MODES.join(", ")}`);
   await assertWorkspace(user, body.workspace_id, "editor");
   await rateLimit("generate", user.id);
-  const r = await startGeneration(user.id, body);
+  // An Idempotency-Key header (or `idempotency_key`) makes a retried request return the first generation: nothing is charged twice.
+  const key = req.headers.get("idempotency-key");
+  const r = await startGeneration(user.id, { ...body, idempotency_key: body.idempotency_key ?? (key && /^[\w.:-]{8,120}$/.test(key) ? key : undefined) });
   await audit({ workspaceId: body.workspace_id, actorId: user.id, action: "generation.edit", targetId: r.generationId, meta: { mode: body.mode, source: body.source_asset_id } });
-  return NextResponse.json({ id: r.generationId, width: r.width, height: r.height, credits: r.credits }, { status: 202 });
+  return NextResponse.json({ id: r.generationId, width: r.width, height: r.height, credits: r.credits, repeated: r.repeated }, { status: 202 });
 });

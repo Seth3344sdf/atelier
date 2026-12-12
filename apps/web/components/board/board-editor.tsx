@@ -29,6 +29,7 @@ import { ForThisBoard } from "./for-this-board";
 import { IdeasPanel } from "./ideas-panel";
 import { SelectionBar } from "./selection-bar";
 import { focusAsset } from "./board-actions";
+import { DirectorButton } from "@/components/director/director-panel";
 
 type View = "canvas" | "grid";
 type Side = "ideas" | "comments" | null;
@@ -623,6 +624,7 @@ function BoardToolbar({ board, editor, readonly, saveState, onRetrySave, panelOp
           className={cn("flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors", side === "comments" ? "border-ink/30 bg-ink/[0.07] text-ink" : "border-border text-muted-foreground hover:text-ink")}>
           <MessageSquare className="size-3.5" /> {threadCount > 0 ? threadCount : "Comments"}
         </button>
+        {!readonly && <DirectorButton boardId={board.id} label="Director" />}
         {!readonly && (
           <Button size="sm" variant="accent" asChild data-testid="create-from-board">
             <Link href={`/w/${ws.slug}/studio?board=${board.id}`} title="Open Create with this board's images as references"><Wand2 /> Create from board</Link>

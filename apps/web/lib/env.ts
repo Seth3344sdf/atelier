@@ -49,6 +49,11 @@ const schema = z.object({
   FAL_MODEL_EXPAND: z.string().default("fal-ai/bria/expand"),
   FAL_MODEL_REMOVE_BG: z.string().default("fal-ai/birefnet"),
   FAL_MODEL_UPSCALE: z.string().default("fal-ai/clarity-upscaler"),
+  /** Optional extra generation models the editor's router may pick: one that sets lettering well, one for illustration. Empty = not offered. */
+  FAL_MODEL_LETTERING: z.string().default(""),
+  FAL_MODEL_ILLUSTRATION: z.string().default(""),
+  /** "Make it more me" renders this many candidates and keeps the valid ones, ranked. The person pays 1 credit either way. */
+  MORE_ME_CANDIDATES: z.coerce.number().int().min(1).max(4).default(2),
 
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),

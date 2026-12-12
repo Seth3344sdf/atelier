@@ -1,118 +1,127 @@
 "use client";
+/**
+ * Create (Studio). Two states of one dark workspace:
+ *  - composing: say what to make on the right, drafts appear in the centre, ranked by taste;
+ *  - editing: one image is open with its history (components/studio/editor.tsx).
+ * Deep links: ?image=<asset> opens the editor (?source= is the older name), ?do=more-me starts
+ * "Make it more me" on it, ?board=<id> preloads that board's images as references, ?prompt= fills the prompt.
+ */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Code2, Download, Expand, ImagePlus, Images, Layers, Paintbrush, Scissors, Sparkles, Wand2, X, ZoomIn } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronDown, Code2, Images, Wand2, X } from "lucide-react";
 import { creditsFor, type GenerationMode } from "@atelier/shared";
 import { Button } from "@/components/ui/button";
 import { Badge, EmptyState, ErrorState, Label, Skeleton, Textarea } from "@/components/ui/primitives";
 import { FormatPicker, Segmented, Toggle } from "@/components/ui/choice";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { apiFetch, cn, formatDate } from "@/lib/utils";
 import { useWorkspace, canEdit } from "@/components/shell/workspace-context";
-import { AssetPicker, type PickedAsset } from "./asset-picker";
-import { MaskPainter } from "./mask-painter";
-import { ExportDialog } from "@/components/export/export-dialog";
 import { TastePicker } from "@/components/taste/taste-picker";
-import { BrandMatchBadge, GenerationGrid, RateButtons, type GenOutput, type Generation } from "./generation-grid";
-
-interface ModeDef {
-  id: GenerationMode;
-  label: string;
-  blurb: string;
-  icon: typeof Wand2;
-  source: boolean;
-  prompt: "required" | "optional" | "none";
-  refs: boolean;
-  outputs: boolean;
-  size: boolean;
-}
-
-const MODES: ModeDef[] = [
-  { id: "generate", label: "Generate", blurb: "From a prompt, guided by your taste profile and its reference images.", icon: Wand2, source: false, prompt: "required", refs: true, outputs: true, size: true },
-  { id: "references", label: "From references", blurb: "Use specific images you choose as visual references.", icon: Images, source: false, prompt: "required", refs: true, outputs: true, size: true },
-  { id: "variation", label: "Variations", blurb: "New takes on one image, keeping its idea and your style.", icon: Layers, source: true, prompt: "optional", refs: false, outputs: true, size: true },
-  { id: "edit", label: "Edit", blurb: "Describe a change — “make it golden hour”, “swap the table for marble”.", icon: Sparkles, source: true, prompt: "required", refs: false, outputs: true, size: false },
-  { id: "inpaint", label: "Inpaint", blurb: "Paint over an area and describe what should be there.", icon: Paintbrush, source: true, prompt: "required", refs: false, outputs: false, size: false },
-  { id: "expand", label: "Expand", blurb: "Extend the canvas to a new format without cropping the subject.", icon: Expand, source: true, prompt: "optional", refs: false, outputs: false, size: true },
-  { id: "remove_bg", label: "Remove background", blurb: "Cut out the subject onto transparency.", icon: Scissors, source: true, prompt: "none", refs: false, outputs: false, size: false },
-  { id: "upscale", label: "Upscale", blurb: "2× or 4× sharper, for print and large placements.", icon: ZoomIn, source: true, prompt: "none", refs: false, outputs: false, size: false },
-];
-
-const STARTERS = [
-  "Our product on a sunlit beach, golden hour",
-  "Studio hero shot on a seamless backdrop",
-  "Flat lay with natural props, top-down",
-  "Lifestyle: product in hand, soft window light",
-  "Minimal composition with space for a headline",
-  "Seasonal: cosy autumn table setting",
-];
+import { REFERENCE_ROLES, creativityPlan, strengthWords, type ReferenceRole, type RouteChoice } from "@/lib/editor/router";
+import type { Idea } from "@/lib/editor/ideas";
+import { AssetPicker, type PickedAsset } from "./asset-picker";
+import { DefectBadges, GenerationGrid, RankMark, byRank, type GenOutput, type Generation } from "./generation-grid";
+import { Editor } from "./editor";
+import { StudioFrame } from "./frame";
 
 const OUTPUT_COUNTS = [1, 2, 4, 8];
+type Ref = PickedAsset & { role: ReferenceRole | null; strength: number };
 
 export function Studio() {
+  const ws = useWorkspace();
+  const params = useSearchParams();
+  const [image, setImage] = useState<string | null>(() => params.get("image") ?? params.get("source"));
+  const [auto, setAuto] = useState<"more-me" | null>(() => (params.get("do") === "more-me" ? "more-me" : null));
+  const [tasteTrack, setTasteTrack] = useState<string | null>(null);
+  // What was typed and the drafts on screen survive opening an image and coming back.
+  const [prompt, setPrompt] = useState(params.get("prompt") ?? "");
+  const [current, setCurrent] = useState<string | null>(null);
+
+  // Keep the address in step with what is open, without a navigation; a reload must never repeat a paid action.
+  const open = useCallback((id: string | null) => {
+    setImage(id);
+    setAuto(null);
+    const url = new URL(window.location.href);
+    for (const k of ["image", "source", "mode", "do"]) url.searchParams.delete(k);
+    if (id) url.searchParams.set("image", id);
+    window.history.replaceState(null, "", url);
+  }, []);
+  useEffect(() => {
+    if (params.get("do")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("do");
+      window.history.replaceState(null, "", url);
+    }
+  }, [params]);
+
+  if (image) return <Editor key={ws.id} assetId={image} onOpen={open} onClose={() => open(null)} tasteTrack={tasteTrack} autoRun={auto} onDrafts={(id) => { setCurrent(id); open(null); }} />;
+  return <Composer onOpen={(o) => open(o.id)} tasteTrack={tasteTrack} setTasteTrack={setTasteTrack} prompt={prompt} setPrompt={setPrompt} current={current} setCurrent={setCurrent} />;
+}
+
+function Composer({ onOpen, tasteTrack, setTasteTrack, prompt, setPrompt, current, setCurrent }: {
+  onOpen: (o: GenOutput) => void; tasteTrack: string | null; setTasteTrack: (id: string | null) => void;
+  prompt: string; setPrompt: (p: string) => void; current: string | null; setCurrent: (id: string | null) => void;
+}) {
   const ws = useWorkspace();
   const qc = useQueryClient();
   const params = useSearchParams();
   const editor = canEdit(ws);
-  const [mode, setMode] = useState<GenerationMode>((MODES.find((m) => m.id === params.get("mode"))?.id) ?? "generate");
-  const [prompt, setPrompt] = useState(params.get("prompt") ?? "");
   const [preset, setPreset] = useState("ig_post");
   const [n, setN] = useState(4);
   const [quality, setQuality] = useState<"draft" | "final">("final");
   const [useTaste, setUseTaste] = useState(true);
-  const [tasteTrack, setTasteTrack] = useState<string | null>(null);
-  const [refs, setRefs] = useState<PickedAsset[]>([]);
-  const [source, setSource] = useState<PickedAsset | null>(null);
-  const [mask, setMask] = useState<string | null>(null);
-  const [factor, setFactor] = useState<2 | 4>(2);
-  const [picker, setPicker] = useState<"refs" | "source" | null>(null);
+  const [creativity, setCreativity] = useState(50);
+  const [refs, setRefs] = useState<Ref[]>([]);
+  const [picker, setPicker] = useState(false);
   const [advanced, setAdvanced] = useState(false);
-  const [current, setCurrent] = useState<string | null>(null);
+  const [modelOverride, setModelOverride] = useState("");
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState<{ g: Generation; o: GenOutput } | null>(null);
-  const [exportFor, setExportFor] = useState<string | null>(null);
-  const def = MODES.find((m) => m.id === mode)!;
+  const boardId = params.get("board");
+  const [board, setBoard] = useState<{ id: string; name: string } | null>(null);
   const taste = useQuery({ queryKey: ["taste", ws.id], queryFn: () => apiFetch<{ active: { palette: { hex: string }[] } | null }>(`/api/taste?workspace_id=${ws.id}`) });
+  const ideas = useQuery({
+    queryKey: ["editor-ideas", ws.id, tasteTrack], staleTime: 60_000,
+    queryFn: () => apiFetch<{ ideas: Idea[]; from_taste: boolean }>(`/api/editor/ideas?workspace_id=${ws.id}${tasteTrack ? `&track=${tasteTrack}` : ""}`),
+  });
 
-  // Deep link: /studio?mode=edit&source=<asset id>
+  // Create from board: the board's images become the references.
   useEffect(() => {
-    const id = params.get("source");
-    if (!id) return;
-    apiFetch<PickedAsset>(`/api/assets/${id}`).then(setSource).catch(() => toast.error("That image isn't available"));
-  }, [params]);
+    if (!boardId || !/^[0-9a-f-]{36}$/i.test(boardId)) return;
+    apiFetch<{ board: { id: string; name: string }; assets: PickedAsset[] }>(`/api/boards/${boardId}`)
+      .then((b) => {
+        setBoard({ id: b.board.id, name: b.board.name });
+        setRefs(b.assets.slice(0, 10).map((a) => ({ id: a.id, thumb_url: a.thumb_url, url: a.url, width: a.width, height: a.height, caption: a.caption, role: null, strength: 60 })));
+      })
+      .catch(() => toast.error("That board could not be opened, so no references were added."));
+  }, [boardId]);
 
+  const mode: GenerationMode = refs.length > 0 ? "references" : "generate";
   const body = useMemo(() => ({
     workspace_id: ws.id,
+    board_id: board?.id,
     mode,
-    prompt: def.prompt === "none" ? "" : prompt,
+    prompt,
     size_preset: preset,
-    num_outputs: def.outputs ? n : 1,
+    num_outputs: n,
     quality,
     use_taste: useTaste,
     taste_track_id: useTaste ? tasteTrack ?? undefined : undefined,
-    reference_asset_ids: def.refs ? refs.map((r) => r.id) : [],
-    source_asset_id: def.source ? source?.id ?? null : null,
-    mask_data_url: mode === "inpaint" ? mask ?? undefined : undefined,
-    upscale_factor: factor,
-  }), [ws.id, mode, def, prompt, preset, n, quality, useTaste, tasteTrack, refs, source, mask, factor]);
+    reference_asset_ids: refs.map((r) => r.id),
+    reference_roles: refs.filter((r) => r.role).map((r) => ({ asset_id: r.id, role: r.role!, strength: r.strength })),
+    creativity: useTaste ? creativity : undefined,
+    model_override: modelOverride || undefined,
+  }), [ws.id, board, mode, prompt, preset, n, quality, useTaste, tasteTrack, refs, creativity, modelOverride]);
 
-  const kind = mode === "references" ? "generate" : mode;
-  const cost = creditsFor(kind, def.outputs ? n : 1, quality);
-  const problems = [
-    def.source && !source && "Choose a source image",
-    def.prompt === "required" && prompt.trim().length < 3 && "Write a prompt",
-    mode === "references" && refs.length === 0 && "Pick at least one reference",
-    mode === "inpaint" && !mask && "Paint the area to change",
-  ].filter((x): x is string => Boolean(x));
+  const cost = creditsFor("generate", n, quality);
+  // An empty prompt is fine when references say what to make.
+  const problem = prompt.trim().length < 3 && refs.length === 0 ? "Describe the image, tap an idea, or add references" : null;
 
   async function run() {
-    if (problems.length) return toast.error(problems[0]!);
+    if (problem) return toast.error(problem);
     setBusy(true);
     try {
-      const r = await apiFetch<{ id: string; credits: number }>(def.source ? "/api/edit" : "/api/generate", { method: "POST", body: JSON.stringify(body) });
+      const r = await apiFetch<{ id: string; credits: number }>("/api/generate", { method: "POST", headers: { "Idempotency-Key": crypto.randomUUID() }, body: JSON.stringify(body) });
       setCurrent(r.id);
       void qc.invalidateQueries({ queryKey: ["credits", ws.id] });
       void qc.invalidateQueries({ queryKey: ["generations", ws.id] });
@@ -123,254 +132,193 @@ export function Studio() {
     }
   }
 
-  function pickAsSource(o: GenOutput, m: GenerationMode) {
-    setSource({ id: o.id, thumb_url: o.thumb_url, url: o.url, width: o.width, height: o.height, caption: o.caption });
-    setMode(m);
-    setOpen(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  const isEdit = def.source;
   const palette = taste.data?.active?.palette ?? [];
-  function switchKind(k: "new" | "edit") {
-    setMode(k === "new" ? "generate" : "variation");
-  }
+  const creative = creativityPlan(creativity);
+  const patchRef = (id: string, p: Partial<Ref>) => setRefs((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
 
-  return (
-    <div className="grid min-h-screen lg:grid-cols-[380px_1fr]">
-      <aside className="flex flex-col border-r bg-white lg:sticky lg:top-0 lg:h-screen">
-        <div className="flex-1 overflow-y-auto px-6 pb-6 pt-7">
-          <h1 className="font-serif text-[36px] leading-none">Create</h1>
-          <Segmented label="What are you doing?" value={isEdit ? "edit" : "new"} onChange={switchKind} testId="kind"
-            className="mt-4 flex w-full [&>button]:flex-1 [&>button]:py-1.5 [&>button]:text-sm"
-            options={[{ value: "new", label: "New image" }, { value: "edit", label: "Edit an image" }]} />
-
-          {isEdit && (
-            <section className="mt-5 grid gap-3">
-              {source ? (
-                <div className="grid gap-2">
-                  {mode === "inpaint" && source.width && source.height ? (
-                    <MaskPainter src={source.url} width={source.width} height={source.height} onMask={setMask} />
-                  ) : (
-                    <div className="relative w-fit">
-                      <img src={source.thumb_url} alt="Source" className="max-h-44 rounded-lg" data-testid="source-thumb" />
-                      <button type="button" aria-label="Remove source" onClick={() => setSource(null)} className="absolute right-1.5 top-1.5 rounded-full bg-ink/70 p-1 text-white"><X className="size-3" /></button>
-                    </div>
-                  )}
-                  <button type="button" onClick={() => setPicker("source")} className="w-fit text-xs text-muted-foreground underline underline-offset-2 hover:text-ink" data-testid="pick-source">Change image</button>
-                </div>
-              ) : (
-                <button type="button" onClick={() => setPicker("source")} data-testid="pick-source"
-                  className="flex h-32 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-ink/20 text-sm text-muted-foreground transition-colors hover:border-ink/40 hover:text-ink">
-                  <ImagePlus className="size-5" /> Choose an image from your library
-                </button>
-              )}
-              <div role="tablist" aria-label="Tool" className="grid grid-cols-3 gap-1.5">
-                {MODES.filter((m) => m.source).map((m) => (
-                  <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} data-testid={`mode-${m.id}`}
-                    className={cn("flex flex-col items-center gap-1 rounded-lg border px-1 py-2.5 text-[11px] leading-tight transition-colors",
-                      mode === m.id ? "border-ink bg-ink text-primary-foreground" : "border-border hover:border-ink/30")}>
-                    <m.icon className="size-4" strokeWidth={1.75} />{m.label}
-                  </button>
-                ))}
+  const left = (
+    <div className="grid gap-4 p-5 text-sm" data-testid="references-rail">
+      <p className="eyebrow text-muted-foreground">References</p>
+      {board && (
+        <p className="flex items-center gap-2 text-[13px]" data-testid="from-board">
+          <span className="min-w-0 flex-1 truncate">From board “{board.name}”</span>
+          <button type="button" aria-label="Remove the board's references" onClick={() => { setBoard(null); setRefs([]); }} className="text-muted-foreground hover:text-ink"><X className="size-3.5" /></button>
+        </p>
+      )}
+      {refs.length === 0 ? (
+        <p className="text-[13px] leading-relaxed text-muted-foreground">None chosen: your taste profile’s own images guide the result. Add references to steer one thing, such as the light from one image and the composition from another.</p>
+      ) : (
+        <ul className="grid gap-4" data-testid="ref-chips">
+          {refs.map((r, i) => (
+            <li key={r.id} className="flex items-start gap-2.5" data-testid="ref-item">
+              <span className="relative shrink-0">
+                <img src={r.thumb_url} alt={r.caption ?? `Reference ${i + 1}`} className="size-14 rounded-sm object-cover" />
+                <button type="button" aria-label={`Remove reference ${i + 1}`} onClick={() => setRefs(refs.filter((x) => x.id !== r.id))} className="absolute -right-1.5 -top-1.5 rounded-full bg-background p-0.5 text-muted-foreground ring-1 ring-border hover:text-ink"><X className="size-3" /></button>
+              </span>
+              <div className="grid min-w-0 flex-1 gap-1.5">
+                <select value={r.role ?? ""} onChange={(e) => patchRef(r.id, { role: (e.target.value || null) as ReferenceRole | null })} aria-label={`What reference ${i + 1} supplies`} data-testid="ref-role"
+                  className="h-8 w-full min-w-0 rounded-md border border-border bg-transparent px-2 text-[13px]">
+                  <option value="">Everything</option>
+                  {(Object.keys(REFERENCE_ROLES) as ReferenceRole[]).map((k) => <option key={k} value={k}>{REFERENCE_ROLES[k].label} only</option>)}
+                </select>
+                {r.role && (
+                  <label className="grid gap-0.5 text-xs text-muted-foreground">
+                    <input type="range" min={0} max={100} step={5} value={r.strength} onChange={(e) => patchRef(r.id, { strength: Number(e.target.value) })} className="w-full min-w-0" aria-label={`Strength of reference ${i + 1}`} data-testid="ref-strength" />
+                    <span>Follow it {strengthWords(r.strength)}</span>
+                  </label>
+                )}
               </div>
-              <p className="text-sm text-muted-foreground">{def.blurb}</p>
-            </section>
-          )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button variant="outline" size="sm" className="w-fit" onClick={() => setPicker(true)} data-testid="pick-refs"><Images /> {refs.length ? "Change references" : "Add references"}</Button>
+    </div>
+  );
 
-          {def.prompt !== "none" && (
-            <section className="mt-5 grid gap-2">
-              <Label htmlFor="prompt">
-                {isEdit ? (mode === "inpaint" ? "What goes in the painted area?" : "Describe the change") : "Describe the image"}
-                {def.prompt === "optional" && <span className="font-normal text-muted-foreground"> (optional)</span>}
-              </Label>
-              <Textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} className="min-h-28 text-[15px] leading-relaxed" data-testid="prompt"
-                onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void run(); }}
-                placeholder={mode === "edit" ? "“Make it golden hour”, “swap the table for marble”" : isEdit ? "Optional direction" : "What’s in the picture? Your brand style is added for you."} />
-              {!isEdit && !prompt && (
-                <ul className="grid gap-1 text-[13px] text-muted-foreground">
-                  {STARTERS.slice(0, 3).map((x) => (
-                    <li key={x}><button type="button" onClick={() => setPrompt(x)} className="text-left underline decoration-ink/20 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink/60">{x}</button></li>
+  const center = (
+    <div className="px-6 py-7 lg:px-10">
+      {current ? (
+        <section className="mb-14">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-serif text-[30px] leading-tight">Drafts</h2>
+            <Button variant="ghost" size="sm" onClick={() => setCurrent(null)}>Clear</Button>
+          </div>
+          <GenerationGrid generationId={current} columns={n > 4 ? 4 : 2} onOpen={onOpen} />
+          <p className="mt-4 text-xs text-muted-foreground">Ranked by how close each is to your taste. Open one to edit it, compare versions or export.</p>
+        </section>
+      ) : null}
+      <History onOpen={onOpen} highlight={current} />
+    </div>
+  );
+
+  const right = (
+    <>
+      <div className="flex-1 overflow-y-auto px-6 pb-6 pt-7">
+        <h1 className="font-serif text-[40px] leading-none">Create</h1>
+        <section className="mt-6 grid gap-2">
+          <Label htmlFor="prompt">Describe the image{refs.length > 0 && <span className="font-normal text-muted-foreground"> (optional with references)</span>}</Label>
+          <Textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} className="min-h-24 text-[15px] leading-relaxed" data-testid="prompt"
+            onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void run(); }}
+            placeholder="A few words are enough. Your taste writes the rest." />
+          {!prompt && (
+            <div data-testid="ideas">
+              <p className="mb-2 text-xs text-muted-foreground">{ideas.data?.ideas.some((i) => i.basis !== "starter") ? "Ideas from your taste and recent work" : "Starting points"}</p>
+              {ideas.isLoading ? <Skeleton className="h-16" /> : (
+                <ul className="flex flex-wrap gap-1.5">
+                  {(ideas.data?.ideas ?? []).map((x) => (
+                    <li key={x.text}>
+                      <button type="button" onClick={() => setPrompt(x.text)} data-testid="idea" data-basis={x.basis}
+                        className="rounded-full border border-border px-3 py-1.5 text-left text-[13px] leading-snug text-muted-foreground transition-colors hover:border-ink/40 hover:text-ink">{x.text}</button>
+                    </li>
                   ))}
                 </ul>
               )}
-            </section>
-          )}
-
-          {def.size && (
-            <section className="mt-5 grid gap-2">
-              <p className="text-sm font-medium">{mode === "expand" ? "Expand to" : "Format"}</p>
-              <FormatPicker value={preset} onChange={setPreset} label={mode === "expand" ? "Expand to" : "Format"} compact />
-            </section>
-          )}
-
-          {mode === "upscale" && (
-            <section className="mt-5 grid gap-2">
-              <p className="text-sm font-medium">Sharper by</p>
-              <Segmented label="Upscale factor" value={factor} onChange={setFactor} options={[{ value: 2 as const, label: "2×" }, { value: 4 as const, label: "4×" }]} className="w-fit" />
-            </section>
-          )}
-
-          {(def.outputs || mode === "generate" || mode === "references" || mode === "variation") && (
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-4">
-              {def.outputs && (
-                <section className="grid gap-2">
-                  <p className="text-sm font-medium">Images</p>
-                  <Segmented label="Images" value={n} onChange={setN} testId="count" options={OUTPUT_COUNTS.map((c) => ({ value: c, label: c }))} />
-                </section>
-              )}
-              {(mode === "generate" || mode === "references" || mode === "variation") && (
-                <section className="grid gap-2">
-                  <p className="text-sm font-medium">Quality</p>
-                  <Segmented label="Quality" value={quality} onChange={setQuality} options={[{ value: "final", label: "Final" }, { value: "draft", label: "Draft · ½ credits" }]} />
-                </section>
-              )}
             </div>
           )}
+        </section>
 
-          <div className="mt-5">
-            <Toggle checked={useTaste} onChange={setUseTaste} testId="use-taste">
-              Use my brand style
-              {palette.length > 0 && <span className="flex -space-x-1" aria-hidden>{palette.slice(0, 5).map((p) => <span key={p.hex} className="size-3 rounded-full ring-1 ring-white" style={{ background: p.hex }} />)}</span>}
-            </Toggle>
-            {useTaste && <TastePicker value={tasteTrack} onChange={setTasteTrack} className="mt-3" />}
-          </div>
+        <section className="mt-6 grid gap-2">
+          <p className="text-sm font-medium">Format</p>
+          <FormatPicker value={preset} onChange={setPreset} label="Format" compact />
+        </section>
 
-          <section className="mt-6 border-t pt-4">
-            <button type="button" onClick={() => setAdvanced((a) => !a)} className="flex w-full items-center justify-between text-sm text-muted-foreground hover:text-ink" data-testid="advanced-toggle" aria-expanded={advanced}>
-              More options
-              <ChevronDown className={cn("size-4 transition", advanced && "rotate-180")} />
-            </button>
-            {advanced && (
-              <div className="mt-4 grid gap-4">
-                {def.refs && (
-                  <div className="grid gap-2">
-                    <p className="text-sm font-medium">Use specific references <span className="font-normal text-muted-foreground">(otherwise your brand’s own are used)</span></p>
-                    {refs.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5" data-testid="ref-chips">
-                        {refs.map((r) => (
-                          <span key={r.id} className="relative">
-                            <img src={r.thumb_url} alt="" className="size-12 rounded-md object-cover" />
-                            <button type="button" aria-label="Remove reference" onClick={() => setRefs(refs.filter((x) => x.id !== r.id))} className="absolute -right-1 -top-1 rounded-full bg-ink/70 p-0.5 text-white"><X className="size-2.5" /></button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <Button variant="outline" size="sm" className="w-fit" onClick={() => setPicker("refs")} data-testid="pick-refs"><Images /> {refs.length ? "Change references" : "Pick references"}</Button>
-                  </div>
-                )}
-                <div className="rounded-lg border">
-                  <p className="flex items-center gap-2 px-3 py-2 text-xs font-medium"><Code2 className="size-3.5" /> Exact prompt sent to the model</p>
-                  <PromptPreview body={body} />
-                </div>
-              </div>
-            )}
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-4">
+          <section className="grid gap-2">
+            <p className="text-sm font-medium">Drafts</p>
+            <Segmented label="Images" value={n} onChange={setN} testId="count" options={OUTPUT_COUNTS.map((c) => ({ value: c, label: c }))} />
+          </section>
+          <section className="grid gap-2">
+            <p className="text-sm font-medium">Quality</p>
+            <Segmented label="Quality" value={quality} onChange={(v) => { setQuality(v); setModelOverride(""); }} testId="quality" options={[{ value: "final", label: "Final" }, { value: "draft", label: "Draft · ½" }]} />
           </section>
         </div>
 
-        <div className="border-t bg-white px-6 py-4">
-          <Button variant="accent" size="lg" className="w-full" onClick={run} loading={busy} disabled={!editor} data-testid="generate" title={problems[0] ?? "⌘ / Ctrl + Enter"}>
-            <Wand2 /> {isEdit ? def.label : "Generate"} · {cost} credit{cost === 1 ? "" : "s"}
-          </Button>
-          {!editor && <p className="mt-2 text-xs text-muted-foreground">Viewers can’t generate. Ask the workspace owner for editor access.</p>}
-          {editor && problems[0] && <p className="mt-2 text-center text-xs text-muted-foreground">{problems[0]}</p>}
+        <div className="mt-6 grid gap-4">
+          <Toggle checked={useTaste} onChange={setUseTaste} testId="use-taste">
+            Use my taste
+            {palette.length > 0 && <span className="flex -space-x-1" aria-hidden>{palette.slice(0, 5).map((p) => <span key={p.hex} className="size-3 rounded-full ring-1 ring-background" style={{ background: p.hex }} />)}</span>}
+          </Toggle>
+          {useTaste && <TastePicker value={tasteTrack} onChange={setTasteTrack} />}
+          {useTaste && (
+            <label className="grid gap-2 text-[13px]" data-testid="creativity">
+              <span className="flex justify-between text-muted-foreground"><span>Closer to my taste</span><span>More surprising</span></span>
+              <input type="range" min={0} max={100} step={5} value={creativity} onChange={(e) => setCreativity(Number(e.target.value))} aria-label="Closer to my taste, or more surprising" aria-valuetext={creative.label} data-testid="creativity-slider" />
+              <span className="text-xs text-muted-foreground" data-testid="creativity-note">
+                {creative.level === "closer" ? "Rules are followed strictly and all of your reference images are used." : creative.level === "surprising" ? `Rules become a starting point: ${creative.tasteReferences === 1 ? "one of your reference images" : "three of your reference images"}, and off-taste drafts are not redone.` : "Balanced: your rules guide the result."}
+              </span>
+            </label>
+          )}
         </div>
-      </aside>
 
-      <main className="px-8 py-7">
-        {current ? (
-          <section className="mb-12">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-serif text-[26px] leading-tight">Just now</h2>
-              <Button variant="ghost" size="sm" onClick={() => setCurrent(null)}>Clear</Button>
-            </div>
-            <CurrentGeneration id={current} onOpen={setOpen} />
-            <p className="mt-3 text-xs text-muted-foreground">Click an image to rate it, vary it, edit it or export every size.</p>
-          </section>
-        ) : null}
-        <History onOpen={setOpen} highlight={current} />
-      </main>
+        <section className="mt-7 border-t border-border pt-4">
+          <button type="button" onClick={() => setAdvanced((a) => !a)} className="flex w-full items-center justify-between text-sm text-muted-foreground hover:text-ink" data-testid="advanced-toggle" aria-expanded={advanced}>
+            Advanced
+            <ChevronDown className={cn("size-4 transition", advanced && "rotate-180")} />
+          </button>
+          {advanced && <PromptPreview body={body} model={modelOverride} setModel={setModelOverride} />}
+        </section>
+      </div>
 
-      <AssetPicker open={picker === "source"} onOpenChange={(o) => !o && setPicker(null)} title="Choose a source image" onPick={(a) => { setSource(a[0] ?? null); setMask(null); }} />
-      <AssetPicker open={picker === "refs"} onOpenChange={(o) => !o && setPicker(null)} title="Pick references" multiple max={14} initial={refs} onPick={setRefs} />
-
-      {exportFor && <ExportDialog open onOpenChange={(o) => !o && setExportFor(null)} assetIds={[exportFor]} defaultName="studio" />}
-      <Dialog open={open !== null && !exportFor} onOpenChange={(o) => !o && setOpen(null)}>
-        {open && (
-          <DialogContent title="Generated image" description={open.g.prompt || open.g.mode} wide>
-            <div className="grid gap-4 md:grid-cols-[1fr_240px]">
-              <img src={open.o.url} alt={open.o.caption ?? "Generated image"} className="max-h-[65vh] w-full rounded-md border object-contain" data-testid="output-full" />
-              <div className="grid content-start gap-3 text-sm">
-                <div className="flex items-center gap-2"><BrandMatchBadge score={open.o.brand_match} flagged={open.o.flagged} review={open.o.review} /><span className="text-muted-foreground">{open.o.width}×{open.o.height}</span></div>
-                {open.o.review && (
-                  <p className="text-sm text-muted-foreground" data-testid="review-note">
-                    <span className="eyebrow mr-2 text-accent">Art director</span>{open.o.review.note}
-                    {open.o.review.refined && <span className="ml-1">(regenerated once to fix the first attempt)</span>}
-                  </p>
-                )}
-                <RateButtons workspaceId={ws.id} generationId={open.g.id} assetId={open.o.id} rating={open.o.rating}
-                  onRated={() => { void qc.invalidateQueries({ queryKey: ["generation", open.g.id] }); void qc.invalidateQueries({ queryKey: ["generations", ws.id] }); }} />
-                {open.o.palette && <div className="flex h-5 overflow-hidden rounded">{open.o.palette.map((p) => <div key={p.hex} style={{ background: p.hex, flexGrow: p.proportion }} />)}</div>}
-                {editor && (
-                  <div className="grid gap-1.5">
-                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "variation")}><Layers /> Variations</Button>
-                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "edit")}><Sparkles /> Edit</Button>
-                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "inpaint")}><Paintbrush /> Inpaint</Button>
-                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "expand")}><Expand /> Expand to another size</Button>
-                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "remove_bg")}><Scissors /> Remove background</Button>
-                    <Button size="sm" variant="outline" onClick={() => pickAsSource(open.o, "upscale")}><ZoomIn /> Upscale</Button>
-                  </div>
-                )}
-                <Button size="sm" onClick={() => setExportFor(open.o.id)} data-testid="export-output"><Download /> Export all sizes</Button>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="ghost" asChild><a href={open.o.url} download><Download /> Original</a></Button>
-                  <Button size="sm" variant="ghost" asChild><Link href={`/w/${ws.slug}/library?asset=${open.o.id}`}>In library</Link></Button>
-                </div>
-              </div>
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
-    </div>
+      <div className="sticky bottom-0 border-t border-border bg-background px-6 py-4">
+        <Button variant="accent" size="lg" className="h-auto min-h-11 w-full whitespace-normal py-2" onClick={run} loading={busy} disabled={!editor} data-testid="generate" title={problem ?? "⌘ / Ctrl + Enter"}>
+          <Wand2 /> Generate {n} · {cost} credit{cost === 1 ? "" : "s"}
+        </Button>
+        {!editor && <p className="mt-2 text-xs text-muted-foreground">Viewers can’t generate. Ask the workspace owner for editor access.</p>}
+        {editor && <p className="mt-2 text-center text-xs text-muted-foreground" data-testid="generate-note">{problem ?? `The most this costs is ${cost} credit${cost === 1 ? "" : "s"}. Failed or cancelled drafts are refunded.`}</p>}
+      </div>
+      <AssetPicker open={picker} onOpenChange={setPicker} title="Pick references" multiple max={14} initial={refs}
+        onPick={(a) => setRefs(a.map((x) => refs.find((r) => r.id === x.id) ?? { ...x, role: null, strength: 60 }))} />
+    </>
   );
+
+  return <StudioFrame left={left} center={center} right={right} first="right" />;
 }
 
-function PromptPreview({ body }: { body: object }) {
-  const key = JSON.stringify({ ...body, mask_data_url: undefined });
+interface Preview { final_prompt: string; negative_prompt: string; credits: number; max_credits: number; width: number; height: number; size_label: string; model: string; reference_ids: string[]; uses_taste: boolean; route: RouteChoice }
+
+function PromptPreview({ body, model, setModel }: { body: object; model: string; setModel: (m: string) => void }) {
+  const key = JSON.stringify(body);
   const [debounced, setDebounced] = useState(key);
   useEffect(() => { const t = setTimeout(() => setDebounced(key), 400); return () => clearTimeout(t); }, [key]);
-  const q = useQuery({
-    queryKey: ["gen-preview", debounced],
-    queryFn: () => apiFetch<{ final_prompt: string; negative_prompt: string; credits: number; width: number; height: number; size_label: string; model: string; reference_ids: string[]; uses_taste: boolean }>(
-      "/api/generate/preview", { method: "POST", body: debounced },
-    ),
-    retry: false,
-  });
-  if (q.isLoading) return <div className="p-3"><Skeleton className="h-24" /></div>;
-  if (q.error) return <p className="p-3 text-xs text-muted-foreground">{q.error instanceof Error ? q.error.message : "Preview unavailable"}</p>;
+  const q = useQuery({ queryKey: ["gen-preview", debounced], queryFn: () => apiFetch<Preview>("/api/generate/preview", { method: "POST", body: debounced }), retry: false, placeholderData: (prev) => prev });
+  if (q.isLoading) return <div className="mt-4"><Skeleton className="h-24" /></div>;
+  if (q.error) return <p className="mt-4 text-xs text-muted-foreground">{q.error instanceof Error ? q.error.message : "Preview unavailable"}</p>;
   const p = q.data!;
   return (
-    <div className="grid gap-2 border-t p-3 text-xs" data-testid="prompt-preview">
-      <div className="flex flex-wrap gap-1.5">
-        <Badge>{p.size_label} · {p.width}×{p.height}</Badge>
-        <Badge>{p.model}</Badge>
-        <Badge>{p.reference_ids.length} reference{p.reference_ids.length === 1 ? "" : "s"}</Badge>
-        <Badge tone={p.uses_taste ? "success" : "default"}>{p.uses_taste ? "taste on" : "taste off"}</Badge>
+    <div className="mt-4 grid min-w-0 gap-4 text-xs [&>*]:min-w-0" data-testid="prompt-preview">
+      <div className="grid gap-2" data-testid="model-route">
+        <p className="text-sm font-medium">Model</p>
+        <p className="leading-relaxed text-muted-foreground" data-testid="route-reason">{p.route.reason}</p>
+        {p.route.warnings.map((w) => <p key={w} className="leading-relaxed text-warning" data-testid="route-warning">{w}</p>)}
+        {p.route.options.length > 1 && (
+          <label className="grid gap-1.5 text-muted-foreground">
+            Use a different model
+            <select value={p.route.overridden ? p.route.model : model} onChange={(e) => setModel(e.target.value)} aria-label="Choose the model by hand" data-testid="model-override" className="h-8 w-full min-w-0 rounded-md border border-border bg-transparent px-2 text-[13px] text-foreground">
+              <option value="">Chosen automatically</option>
+              {p.route.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+          </label>
+        )}
       </div>
-      <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-muted p-2 font-mono text-[11px] leading-relaxed" data-testid="final-prompt">{p.final_prompt}</pre>
-      <p className="font-medium">Negative</p>
-      <pre className="whitespace-pre-wrap rounded bg-muted p-2 font-mono text-[11px]">{p.negative_prompt || "—"}</pre>
-      <p className="text-muted-foreground">Generated at the closest supported aspect ratio, then smart-cropped or expanded to the exact size.</p>
+      <div className="grid gap-2">
+        <p className="flex items-center gap-2 text-sm font-medium"><Code2 className="size-3.5" /> Exact prompt sent to the model</p>
+        <div className="flex flex-wrap gap-1.5">
+          <Badge>{p.size_label} · {p.width}×{p.height}</Badge>
+          <Badge>{p.reference_ids.length} reference{p.reference_ids.length === 1 ? "" : "s"}</Badge>
+          <Badge tone={p.uses_taste ? "success" : "default"}>{p.uses_taste ? "taste on" : "taste off"}</Badge>
+          <Badge>at most {p.max_credits} credit{p.max_credits === 1 ? "" : "s"}</Badge>
+        </div>
+        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-muted p-2 font-mono text-[11px] leading-relaxed" data-testid="final-prompt">{p.final_prompt}</pre>
+        <p className="font-medium">Avoid</p>
+        <pre className="whitespace-pre-wrap rounded bg-muted p-2 font-mono text-[11px]">{p.negative_prompt || "(nothing listed)"}</pre>
+        <p className="leading-relaxed text-muted-foreground">With Final quality and Claude configured, an art-director pass rewrites this prompt and reviews the drafts. Made at the closest supported aspect ratio, then cropped or extended to the exact size.</p>
+      </div>
     </div>
   );
 }
 
-function CurrentGeneration({ id, onOpen }: { id: string; onOpen: (x: { g: Generation; o: GenOutput }) => void }) {
-  const qc = useQueryClient();
-  return <GenerationGrid generationId={id} columns={4} onOpen={(o) => { const g = qc.getQueryData<Generation>(["generation", id]); if (g) onOpen({ g, o }); }} />;
-}
-
-function History({ onOpen, highlight }: { onOpen: (x: { g: Generation; o: GenOutput }) => void; highlight: string | null }) {
+function History({ onOpen, highlight }: { onOpen: (o: GenOutput) => void; highlight: string | null }) {
   const ws = useWorkspace();
   const q = useQuery({
     queryKey: ["generations", ws.id],
@@ -379,37 +327,43 @@ function History({ onOpen, highlight }: { onOpen: (x: { g: Generation; o: GenOut
   });
   if (q.isLoading) return <div className="grid gap-4">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-40" />)}</div>;
   if (q.error) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
-  const list = (q.data?.generations ?? []).filter((g) => g.id !== highlight);
+  // Edits live with their image (its version strip), so the list below is what was created.
+  const list = (q.data?.generations ?? []).filter((g) => g.id !== highlight && !g.editor);
   if (list.length === 0 && !highlight) {
-    return <EmptyState icon={<Wand2 className="size-8" />} title="Nothing generated yet" description="Describe an image on the left and press Generate. Every result follows your brand style; the exact prompt is under More options." />;
+    return <EmptyState icon={<Wand2 className="size-8" />} title="Nothing generated yet" description="Describe an image on the right, or tap an idea, and press Generate. Every draft follows your taste; the exact prompt is under Advanced." />;
   }
+  if (list.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-4 font-serif text-[26px] leading-tight">Recent</h2>
+      <h2 className="mb-5 font-serif text-[26px] leading-tight">Recent</h2>
       <div className="grid gap-10" data-testid="history">
         {list.map((g) => (
           <article key={g.id} className="grid gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <p className="line-clamp-1 max-w-2xl text-sm">{g.prompt || g.mode.replace("_", " ")}</p>
+              <p className="line-clamp-1 max-w-2xl text-sm">{g.prompt || (g.mode === "references" ? "From references" : g.mode.replace("_", " "))}</p>
               <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                {g.mode !== "generate" && <Badge>{g.mode.replace("_", " ")}</Badge>}
-                {g.width}×{g.height} · {g.credits_used} credits · {formatDate(g.created_at)}
-                {g.status === "failed" && <Badge tone="danger">failed · refunded</Badge>}
+                {g.mode !== "generate" && g.mode !== "references" && <Badge>{g.mode.replace("_", " ")}</Badge>}
+                {g.width}×{g.height} · {g.credits_used} credit{g.credits_used === 1 ? "" : "s"} · {formatDate(g.created_at)}
+                {g.status === "failed" && <Badge tone={g.error === "Cancelled" ? "default" : "danger"}>{g.error === "Cancelled" ? "cancelled · refunded" : "failed · refunded"}</Badge>}
               </span>
             </div>
             {g.status === "done" ? (
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
-                {g.outputs.map((o) => (
-                  <button key={o.id} type="button" onClick={() => onOpen({ g, o })} className="group relative overflow-hidden rounded-lg bg-muted" aria-label="Open image">
-                    <img src={o.thumb_url} alt={o.caption ?? ""} className="w-full transition duration-300 group-hover:scale-[1.03]" style={{ aspectRatio: `${o.width ?? g.width}/${o.height ?? g.height}` }} loading="lazy" />
-                    {o.brand_match != null && <span className="absolute left-1.5 top-1.5"><BrandMatchBadge score={o.brand_match} flagged={o.flagged} review={o.review} /></span>}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {byRank(g.outputs).map((o) => (
+                  <button key={o.id} type="button" onClick={() => onOpen(o)} className="group relative overflow-hidden rounded-md bg-muted" aria-label="Open image" data-testid="history-output">
+                    <img src={o.thumb_url} alt={o.caption ?? ""} className="w-full transition duration-300 group-hover:scale-[1.02]" style={{ aspectRatio: `${o.width ?? g.width}/${o.height ?? g.height}` }} loading="lazy" />
+                    {/* Quiet by default: the picture first, the one mark that helps choosing, and defects when there are any. */}
+                    <span className="absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
+                      {o.rank === 1 && g.outputs.length > 1 && <RankMark rank={o.rank} reason={o.rank_reason ? `Closest to your taste. ${o.rank_reason}` : "Closest to your taste"} short />}
+                      <DefectBadges defects={o.defects} />
+                    </span>
                   </button>
                 ))}
               </div>
             ) : g.status === "failed" ? (
-              <p className="text-sm text-danger">{g.error ?? "Failed"}</p>
+              g.error === "Cancelled" ? null : <p className="text-sm text-danger">{g.error ?? "Failed"}</p>
             ) : (
-              <GenerationGrid generationId={g.id} columns={4} />
+              <GenerationGrid generationId={g.id} columns={4} onOpen={onOpen} />
             )}
           </article>
         ))}

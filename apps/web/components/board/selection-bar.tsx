@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { useBoardAssets, type BoardAsset } from "./asset-store";
 import type { Social } from "./board-social";
 import type { ImageCardShape } from "./shapes";
+import { MoreMeButton } from "@/components/studio/more-me-button";
 
 const ORIGIN: Record<string, string> = {
   extension: "Saved from the web with the extension", upload: "Uploaded", zip_import: "Imported from a ZIP", drive: "Imported from Google Drive", dropbox: "Imported from Dropbox",
@@ -102,7 +103,13 @@ export function SelectionBar({ editor, readonly, social, coverId, onVote, onComm
               <span className="whitespace-nowrap">Source and licence</span> {open ? <ChevronDown className="size-3.5 shrink-0" /> : <ChevronUp className="size-3.5 shrink-0" />}
             </button>
           </div>
-          {open && <div className="border-t px-3 py-2.5"><AssetRights asset={one} /></div>}
+          {open && (
+            <div className="border-t px-3 py-2.5">
+              <AssetRights asset={one} />
+              {/* Not on saved web images or hotlinked stock: those stay private references. */}
+              {!readonly && (!one.media_kind || one.media_kind === "image") && one.license !== "third_party_saved" && one.license !== "unsplash" && <MoreMeButton assetId={one.id} className="mt-2.5" />}
+            </div>
+          )}
         </>
       ) : readonly ? (
         <p className="px-3 py-2 text-[12px] text-muted-foreground">{sel.length} selected</p>

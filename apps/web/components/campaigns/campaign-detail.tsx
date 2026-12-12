@@ -16,10 +16,13 @@ import { ApprovalBar, type ApprovalView } from "@/components/agency/approval-bar
 import { ConsistencyPanel } from "@/components/agency/consistency-panel";
 import { DocumentButtons, SeasonalDialog, SocialGridPreview } from "@/components/agency/campaign-extras";
 import { CreateLinkDialog } from "@/components/reviews/create-link-dialog";
+import { ConceptPanel, RiskPanel, SetReviewPanel } from "@/components/director/campaign-panels";
+import { DirectorButton } from "@/components/director/director-panel";
+import type { Concept } from "@/lib/director/documents";
 
 interface CampaignData {
   campaign: { id: string; workspace_id: string; name: string; brief: string | null; channels: ChannelId[]; status: string; source_board_id: string | null; board_name: string | null; favorite_ids: string[];
-    kind: "standard" | "social_set" | "seasonal"; meta: { season?: string | null }; parent: { id: string; name: string } | null; seasonal_versions: { id: string; name: string; season: string | null }[] };
+    kind: "standard" | "social_set" | "seasonal"; meta: { season?: string | null; director?: Partial<Concept> & { direction_name?: string; brief_id?: string; source?: "claude" | "local" } }; parent: { id: string; name: string } | null; seasonal_versions: { id: string; name: string; season: string | null }[] };
   generations: Generation[];
   approval: ApprovalView;
   exports: ExportView[];
@@ -49,6 +52,8 @@ export function CampaignDetail({ id }: { id: string }) {
   const [exportId, setExportId] = useState<string | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
   const [seasonOpen, setSeasonOpen] = useState(false);
+  /** A copy line from the director's concept, set over every exported file. */
+  const [headline, setHeadline] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ex = useExport(exportId);
 
@@ -112,7 +117,7 @@ export function CampaignDetail({ id }: { id: string }) {
         clearTimeout(saveTimer.current);
         await apiFetch(`/api/campaigns/${id}`, { method: "POST", body: JSON.stringify({ action: "favorites", asset_ids: [...picked] }) });
       }
-      const r = await apiFetch<{ export_id: string }>(`/api/campaigns/${id}`, { method: "POST", body: JSON.stringify({ action: "export", file_format: "jpg" }) });
+      const r = await apiFetch<{ export_id: string }>(`/api/campaigns/${id}`, { method: "POST", body: JSON.stringify({ action: "export", file_format: "jpg", ...(headline ? { overlay: { logo: false, logo_position: "bottom-right", text: headline.slice(0, 140), text_position: "bottom" } } : {}) }) });
       setExportId(r.export_id);
       void qc.invalidateQueries({ queryKey: ["campaign", id] });
     } catch (e) {
@@ -137,6 +142,7 @@ export function CampaignDetail({ id }: { id: string }) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <DirectorButton campaignId={id} />
           {editor && <DocumentButtons campaignId={id} favourites={picked.size} />}
           {editor && c.kind !== "seasonal" && <Button variant="outline" size="sm" onClick={() => setSeasonOpen(true)} disabled={outputs.length === 0} title={outputs.length ? undefined : "Generate options first"} data-testid="seasonal-version">Seasonal version</Button>}
           <Badge tone={c.status === "done" ? "success" : "accent"} data-testid="campaign-status">{STATUS_LABEL[c.status] ?? c.status}</Badge>
@@ -147,6 +153,8 @@ export function CampaignDetail({ id }: { id: string }) {
       )}
 
       <ApprovalBar campaignId={id} approval={approval} editor={editor} canSendToClient={picked.size > 0} onSendToClient={() => setLinkOpen(true)} onChanged={refresh} />
+
+      <ConceptPanel campaignId={id} concept={c.meta?.director ?? null} headline={headline} onHeadline={setHeadline} editor={editor} />
 
       <ol className="mb-8 grid grid-cols-4 gap-2 text-xs" aria-label="Campaign steps">
         {STEPS.map((s, i) => (
@@ -182,6 +190,9 @@ export function CampaignDetail({ id }: { id: string }) {
       {social && <SocialGridPreview images={made.filter((o) => o.square)} />}
 
       <ConsistencyPanel assetIds={[...picked]} thumbs={thumbs} campaignId={id} editor={editor} />
+
+      <SetReviewPanel campaignId={id} assetIds={picked.size ? [...picked] : outputs.map((o) => o.id)} editor={editor} />
+      <RiskPanel campaignId={id} assetIds={[...picked]} editor={editor} />
 
       <Card className="p-5" data-testid="campaign-export">
         <div className="flex flex-wrap items-center justify-between gap-3">

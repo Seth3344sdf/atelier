@@ -26,5 +26,9 @@ export const POST = route(async (req) => {
     model: p.model,
     reference_ids: p.refs,
     uses_taste: Boolean(p.tasteId),
+    route: p.route,
+    creativity: p.creativity,
+    /** The most this can cost: the review's retry and extra candidates are never charged. */
+    max_credits: p.maxCredits,
   });
 });

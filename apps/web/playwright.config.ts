@@ -8,7 +8,8 @@ import { defineConfig, devices } from "@playwright/test";
  * fallback, so a run never reuses a dev server that has real fal.ai or Claude keys and never
  * spends credit. (Real environment variables win over .env.local in Next.js.)
  * `pnpm dev` runs Turbopack: webpack dev restarted itself at its heap threshold mid-suite,
- * dropping in-flight requests.
+ * dropping in-flight requests. Turbopack dev does the same at its threshold, which a 4 GB heap
+ * reached around test 34 of 68 once the suite grew in wave 4, so the e2e server gets 8 GB.
  */
 /** E2E_PORT lets two runs (for example two agents) each use their own server. */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
@@ -37,7 +38,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `${LOCAL_ONLY} NODE_OPTIONS=--max-old-space-size=4096 pnpm exec next dev --turbopack -p ${PORT}`,
+        command: `${LOCAL_ONLY} NODE_OPTIONS=--max-old-space-size=8192 pnpm exec next dev --turbopack -p ${PORT}`,
         url: `${BASE}/login`,
         reuseExistingServer: false,
         timeout: 240_000,

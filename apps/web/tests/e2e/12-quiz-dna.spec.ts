@@ -233,7 +233,8 @@ test("compare with a friend: both get a comparison with a percentage and an expl
   await owner.getByTestId("dna-comparisons").getByRole("link", { name: "See the comparison" }).click();
   await owner.waitForURL(new RegExp(`/dna/vs/${f!.compare_token}`));
   await expect(owner.getByTestId("dna-compare-percent")).toHaveText(/^\d{1,3}%$/);
-  expect((await owner.getByTestId("dna-compare-summary").innerText()).length).toBeGreaterThan(20);
+  // The explanation is one of three sentence forms; the shortest real one ("You both lean warm.") is under 20 characters.
+  await expect(owner.getByTestId("dna-compare-summary")).toHaveText(/You both lean \w|You part ways on \w|Neither of you leaned/);
   await expect(owner.getByText("Where you agree")).toBeVisible();
   await expect(owner.getByText("Where you differ")).toBeVisible();
   await shot(owner, "06-compare");

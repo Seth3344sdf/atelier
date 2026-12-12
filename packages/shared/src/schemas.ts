@@ -226,6 +226,17 @@ export const generateRequestSchema = z
     upscale_factor: z.union([z.literal(2), z.literal(4)]).default(2),
     /** Where to place results on the board (generation slots). */
     anchor: z.object({ x: z.number(), y: z.number() }).optional(),
+    /** Editor (T6): what each chosen reference supplies (style, light, composition, colour, subject) and how strongly (0 to 100). */
+    reference_roles: z
+      .array(z.object({ asset_id: uuid, role: z.enum(["style", "light", "composition", "colour", "subject"]), strength: z.number().int().min(0).max(100).default(60) }))
+      .max(14)
+      .optional(),
+    /** Editor (T6): 0 = closer to my taste, 100 = more surprising; 50 when absent. */
+    creativity: z.number().int().min(0).max(100).optional(),
+    /** Editor (T6): a model picked by hand in Advanced; ignored unless the provider declares it for this request. */
+    model_override: z.string().max(120).optional(),
+    /** Editor (T6): repeat a request with the same key and the first generation is returned; nothing is charged twice. */
+    idempotency_key: z.string().min(8).max(120).regex(/^[\w.:-]+$/).optional(),
   })
   .superRefine((v, ctx) => {
     const needsSource = ["variation", "edit", "inpaint", "expand", "remove_bg", "upscale"];
@@ -235,7 +246,9 @@ export const generateRequestSchema = z
     if (v.mode === "inpaint" && !v.mask_data_url) {
       ctx.addIssue({ code: "custom", message: "inpaint requires a mask", path: ["mask_data_url"] });
     }
-    if (["generate", "edit", "inpaint", "references"].includes(v.mode) && v.prompt.trim().length < 3) {
+    // With reference images chosen, the prompt may be empty: the references and the taste say what to make.
+    const promptOptional = ["generate", "references"].includes(v.mode) && v.reference_asset_ids.length > 0;
+    if (["generate", "edit", "inpaint", "references"].includes(v.mode) && v.prompt.trim().length < 3 && !promptOptional) {
       ctx.addIssue({ code: "custom", message: "prompt is required", path: ["prompt"] });
     }
     if (v.mode === "references" && v.reference_asset_ids.length === 0) {

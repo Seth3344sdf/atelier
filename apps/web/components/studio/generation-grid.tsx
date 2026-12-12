@@ -1,7 +1,8 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Crosshair, Heart, ThumbsDown, ThumbsUp, AlertTriangle } from "lucide-react";
+import { Crosshair, Heart, ThumbsDown, ThumbsUp, AlertTriangle, ChevronDown } from "lucide-react";
+import { defectLabel } from "@/lib/editor/defects";
 import { TASTE_RULES } from "@atelier/shared";
 import { Badge, ErrorState, Skeleton } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/toast";
@@ -25,6 +26,11 @@ export interface GenOutput {
   rating: string | null;
   /** Claude's review (taste harness): one-line note, defects, and whether it was regenerated. */
   review?: { note: string; defects: string[]; refined: boolean } | null;
+  /** 1 = closest to the taste among this generation's drafts. */
+  rank?: number | null;
+  rank_reason?: string | null;
+  /** Defects found by the review or by the local checks. */
+  defects?: string[];
 }
 
 export interface Generation {
@@ -43,6 +49,38 @@ export interface Generation {
   credits_used: number;
   created_at: string;
   outputs: GenOutput[];
+  /** Drafts replaced by the review's retry. */
+  alternates?: Pick<GenOutput, "id" | "url" | "thumb_url" | "width" | "height" | "caption">[];
+  model?: string | null;
+  route?: { reason: string; warnings: string[] } | null;
+  creativity?: number | null;
+  editor?: { root_asset_id: string; parent_asset_id: string; label: string; candidates: number | null } | null;
+}
+
+/** Drafts in taste order (best first); unranked drafts keep their place after the ranked ones. */
+export function byRank<T extends { rank?: number | null }>(outputs: T[]): T[] {
+  return [...outputs].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
+}
+
+/** One small badge per detected defect (D23). Renders nothing when the image is clean. */
+export function DefectBadges({ defects, className }: { defects?: string[]; className?: string }) {
+  if (!defects?.length) return null;
+  return (
+    <span className={cn("flex flex-wrap gap-1", className)} data-testid="defect-badges">
+      {defects.map((d) => <Badge key={d} tone="warning" className="bg-background/85 backdrop-blur" title="Detected in this image. Open it and use Why? to fix it."><AlertTriangle className="mr-1 size-3" />{defectLabel(d)}</Badge>)}
+    </span>
+  );
+}
+
+/** "1 · Closest to your taste" on the best draft, the plain rank on the others; the reason is the tooltip (D12). */
+export function RankMark({ rank, reason, short }: { rank?: number | null; reason?: string | null; short?: boolean }) {
+  if (!rank) return null;
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 rounded-sm bg-background/85 px-1.5 py-0.5 text-xs backdrop-blur", rank === 1 ? "text-accent" : "text-muted-foreground")}
+      title={reason ?? undefined} data-testid={rank === 1 ? "closest-mark" : "rank-mark"} data-rank={rank}>
+      <span className="font-mono tabular-nums">{rank}</span>{rank === 1 && <span>{short ? "Closest" : "Closest to your taste"}</span>}
+    </span>
+  );
 }
 
 export function useGeneration(id: string | null) {
@@ -140,17 +178,24 @@ export function GenerationGrid({ generationId, columns = 4, selectable, selected
   const n = g?.num_outputs ?? 4;
   const ratio = g ? g.width / g.height : 4 / 5;
   const cols = { 2: "grid-cols-2", 3: "grid-cols-2 md:grid-cols-3", 4: "grid-cols-2 md:grid-cols-4" }[columns];
+  if (g?.status === "failed" && g.error === "Cancelled") return <p className="rounded-lg border border-border px-4 py-6 text-center text-sm text-muted-foreground" data-testid="generation-cancelled">Cancelled. Your credits were refunded.</p>;
   if (g?.status === "failed") return <ErrorState title="Generation failed — your credits were refunded" error={g.error ?? undefined} />;
+  const running = g?.status === "queued" || g?.status === "running";
   return (
+    <>
     <div className={cn("grid gap-3", cols)} data-testid="generation-grid" data-status={g?.status ?? "loading"}>
       {g?.status === "done"
-        ? g.outputs.map((o) => (
+        ? byRank(g.outputs).map((o) => (
             <figure key={o.id} className={cn("group relative overflow-hidden rounded-lg border bg-white", selected?.has(o.id) && "ring-2 ring-accent")} data-testid="gen-output">
               <button type="button" className="block w-full" onClick={() => (selectable ? onToggle?.(o.id) : onOpen?.(o))} aria-label={selectable ? "Select image" : "Open image"}>
                 <img src={o.thumb_url} alt={o.caption ?? "Generated image"} className="w-full" style={{ aspectRatio: `${o.width ?? g.width}/${o.height ?? g.height}` }} />
               </button>
-              <figcaption className="absolute inset-x-0 top-0 flex items-start justify-between p-2">
-                <BrandMatchBadge score={o.brand_match} flagged={o.flagged} review={o.review} />
+              <figcaption className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2">
+                <span className="flex flex-col items-start gap-1">
+                  <BrandMatchBadge score={o.brand_match} flagged={o.flagged} review={o.review} />
+                  <RankMark rank={o.rank} reason={o.rank_reason} />
+                  <DefectBadges defects={o.defects} />
+                </span>
                 {selectable && <input type="checkbox" checked={selected?.has(o.id) ?? false} onChange={() => onToggle?.(o.id)} aria-label="Pick" className="size-4" />}
               </figcaption>
               {guess && !picked && !guess.chosen_id && guess.predicted_id === o.id && (
@@ -168,6 +213,58 @@ export function GenerationGrid({ generationId, columns = 4, selectable, selected
               <span className="absolute inset-x-0 bottom-2 text-center text-xs text-muted-foreground">{g?.status === "running" ? "Generating…" : "Queued…"}</span>
             </div>
           ))}
+    </div>
+    {running && g && <CancelButton generationId={g.id} credits={g.credits_used} />}
+    {g?.status === "done" && Boolean(g.alternates?.length) && <MoreDrafts alternates={g.alternates!} onOpen={onOpen} />}
+    </>
+  );
+}
+
+/** Stop a generation that has not finished. The reserved credits come back. */
+export function CancelButton({ generationId, credits, className }: { generationId: string; credits?: number; className?: string }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  async function cancel() {
+    setBusy(true);
+    try {
+      const r = await apiFetch<{ cancelled: boolean }>(`/api/generations/${generationId}/cancel`, { method: "POST" });
+      toast.success(r.cancelled ? "Cancelled. Your credits were refunded." : "It had already finished.");
+      void qc.invalidateQueries({ queryKey: ["generation", generationId] });
+      void qc.invalidateQueries({ queryKey: ["credits"] });
+    } catch (e) {
+      toast.error(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <button type="button" onClick={cancel} disabled={busy} data-testid="cancel-generation"
+      className={cn("mt-3 text-xs text-muted-foreground underline decoration-ink/20 underline-offset-4 hover:text-ink disabled:opacity-50", className)}>
+      Cancel{credits ? ` and refund ${credits} credit${credits === 1 ? "" : "s"}` : ""}
+    </button>
+  );
+}
+
+/** Drafts the review replaced with a better attempt: still here, one click away (D13). */
+function MoreDrafts({ alternates, onOpen }: { alternates: NonNullable<Generation["alternates"]>; onOpen?: (o: GenOutput) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-3" data-testid="more-drafts">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-ink">
+        More drafts ({alternates.length}) <ChevronDown className={cn("size-3.5 transition", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="mt-2">
+          <p className="mb-2 text-xs text-muted-foreground">The review replaced these with a second attempt. They were not charged again.</p>
+          <div className="flex flex-wrap gap-2">
+            {alternates.map((a) => (
+              <button key={a.id} type="button" aria-label="Open draft" onClick={() => onOpen?.({ ...a, palette: null, tags: [], brand_match: null, flagged: false, rating: null })} className="overflow-hidden rounded-md">
+                <img src={a.thumb_url} alt={a.caption ?? "Earlier draft"} className="h-24 w-auto" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { ErrorState, Input, Label, Progress, Select } from "@/components/ui/prim
 import { toast } from "@/components/ui/toast";
 import { apiFetch, cn } from "@/lib/utils";
 import { useWorkspace } from "@/components/shell/workspace-context";
+import { ExportCheckPanel } from "@/components/director/export-check";
 
 export interface ExportFile { name: string; asset_id: string; preset: string; width: number; height: number; mode: string; subject_visible: boolean }
 export interface ExportView {
@@ -143,7 +144,14 @@ export function ExportDialog({ open, onOpenChange, assetIds, campaignId, default
                   </div>
                 </div>
               </section>
-              <p className="text-xs text-muted-foreground">Files are named <code>brand_campaign_preset_WxH.ext</code>. With an image provider configured, AI expand costs 1 credit per expanded file (blur-fill when you’re out of credits).</p>
+              <ExportCheckPanel
+                settings={{ assetIds, presets, fit, overlay: logo || text.trim() ? { logo, logo_position: logoPos, text: text.trim() || undefined, text_position: textPos } : null }}
+                onFix={(fix) => {
+                  if (fix.fit) setFit(fix.fit);
+                  if (fix.text_position) setTextPos(fix.text_position);
+                }}
+              />
+              <p className="text-xs text-muted-foreground">Files are named <code>brand_campaign_atl-id_preset_WxH.ext</code>; the <code>atl-</code> tag lets an ad results import find the image again. With an image provider configured, AI expand costs 1 credit per expanded file (blur-fill when you’re out of credits).</p>
               <div className="flex justify-end"><Button onClick={start} loading={busy} data-testid="start-export"><Download /> Export {total} file{total === 1 ? "" : "s"}</Button></div>
             </div>
           )}

@@ -17,6 +17,8 @@ import { ImportMenu } from "./import-menu";
 import { ExportDialog } from "@/components/export/export-dialog";
 import { WhyThisFits } from "@/components/taste/why-fits";
 import { RegionMarker } from "@/components/taste/region-marker";
+import { MoreMeButton } from "@/components/studio/more-me-button";
+import { DirectorButton } from "@/components/director/director-panel";
 
 export interface LibraryAsset {
   id: string;
@@ -479,7 +481,10 @@ function AssetDetail({ asset, onClose, onSimilar }: { asset: LibraryAsset | null
               <div className="flex flex-wrap gap-1">{asset.tags.map((t) => <Badge key={t}>{t}</Badge>)}</div>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => onSimilar(asset)}><Sparkles /> Find similar</Button>
-                <Button variant="outline" size="sm" asChild><Link href={`/w/${ws.slug}/studio?mode=variation&source=${asset.id}`} data-testid="open-in-studio"><Wand2 /> Open in Studio</Link></Button>
+                <Button variant="outline" size="sm" asChild><Link href={`/w/${ws.slug}/studio?image=${asset.id}`} data-testid="open-in-studio"><Wand2 /> Open in Studio</Link></Button>
+                {/* Not on saved web images or hotlinked stock: those are private references, not material to restyle. */}
+                {(!asset.media_kind || asset.media_kind === "image") && asset.license !== "third_party_saved" && asset.license !== "unsplash" && <MoreMeButton assetId={asset.id} />}
+                {(!asset.media_kind || asset.media_kind === "image") && <DirectorButton assetId={asset.id} />}
               </div>
               {(!asset.media_kind || asset.media_kind === "image") && <WhyThisFits assetId={asset.id} thumbUrl={asset.thumb_url} label="Why this fits your brand" />}
             </div>
